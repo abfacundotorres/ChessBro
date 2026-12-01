@@ -1,6 +1,4 @@
 import { BANDS } from '../content/curriculum'
-import { LESSONS } from '../content/lessons'
-import { styledLesson } from '../content/styled'
 import { REPERTOIRE } from '../content/repertoire'
 import { goalsFor, weekStart, type Goals, type TaskInput, DEFAULT_HOURS, clampHours } from '../engine/plan'
 import { db as defaultDb, type ChessBroDB } from './db'
@@ -32,6 +30,8 @@ export async function planSnapshot(today: string, db: ChessBroDB = defaultDb): P
   const style = (await getStyle(db)) ?? 'juego'
   const level = levelInfo(await getLevel(db))
   const startBand = level.startBand
+  // Las lecciones pesan: se bajan aparte, no con el paquete de arranque.
+  const [{ LESSONS }, { styledLesson }] = await Promise.all([import('../content/lessons'), import('../content/styled')])
   const [attempts, lessons, replines, repcards, games, reviews] = await Promise.all([
     db.attempts.where('date').aboveOrEqual(ws).toArray(),
     db.lessons.toArray(),

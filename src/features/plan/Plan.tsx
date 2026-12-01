@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { planSnapshot, WEEKLY_HOURS } from '../../data/plan'
@@ -7,7 +7,6 @@ import { toDateStr } from '../../engine/dates'
 import { MAX_HOURS, MIN_HOURS, fitToSession, goalsFor, todayTasks, weekProgress, type Task } from '../../engine/plan'
 import { StreakChip } from '../../ui/StreakChip'
 import { FOCUS, MIN_GAMES, type Patterns as PatternsData } from '../../engine/patterns'
-import { lessonById } from '../../content/lessons'
 import { Diagnosis } from '../home/Diagnosis'
 import { IconTile, iconForRoute } from '../../ui/Icon'
 
@@ -140,6 +139,16 @@ export function Progress() {
 }
 
 function Errors({ pat }: { pat: PatternsData }) {
+  const [lesson, setLesson] = useState<{ id: string; title: string }>()
+  const lessonId = pat.weakness ? FOCUS[pat.weakness.kind]?.lessonId : undefined
+  useEffect(() => {
+    let alive = true
+    if (!lessonId) return
+    void import('../../content/lessons').then((m) => alive && setLesson(m.lessonById(lessonId)))
+    return () => {
+      alive = false
+    }
+  }, [lessonId])
   if (pat.games < MIN_GAMES) {
     return (
       <div className="flex flex-col gap-2 text-sm">
@@ -153,7 +162,6 @@ function Errors({ pat }: { pat: PatternsData }) {
     )
   }
   const focus = pat.weakness ? FOCUS[pat.weakness.kind] : null
-  const lesson = focus?.lessonId ? lessonById(focus.lessonId) : undefined
   const max = pat.kinds[0]?.count ?? 1
   return (
     <div className="flex flex-col gap-3 text-sm">

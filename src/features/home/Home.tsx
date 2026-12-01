@@ -7,13 +7,14 @@ import { Mascot, type Mood } from '../../ui/Mascot'
 import { Icon } from '../../ui/Icon'
 import { StreakChip } from '../../ui/StreakChip'
 import { OPENINGS, openingById } from '../../content/openings'
-import { deepLinesOf } from '../../content/openingLines'
 import { getDaily, type DailyState } from '../../data/daily'
 import { dailyOpeningId, greetingFor } from '../../engine/daily'
 import { toDateStr } from '../../engine/dates'
 
 /** Aperturas con líneas a fondo: las únicas que sirven para «apertura del día» (las genéricas no tienen nada para entrenar). */
-const DAILY_OPENING_IDS = OPENINGS.filter((o) => deepLinesOf(o.id).length > 0).map((o) => o.id)
+/** Aperturas sin líneas a fondo (un test fija esta lista); así Hoy no arrastra las 88 líneas en el arranque. */
+const WITHOUT_DEEP = ['peon-rey', 'peon-dama']
+const DAILY_OPENING_IDS = OPENINGS.filter((o) => !WITHOUT_DEEP.includes(o.id)).map((o) => o.id)
 
 /** «Hoy»: te recibe el puzzle del día y la apertura del día. Lo de la semana y los errores vive en «Tu progreso». */
 export function Home() {

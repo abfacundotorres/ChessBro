@@ -74,3 +74,11 @@ describe('ejercicios de trampa', () => {
     expect(() => c.move(t.moves[at]!)).not.toThrow()
   })
 })
+
+import { OPENINGS as ALL_OPENINGS } from '../openings'
+import { deepLinesOf as linesOf } from '../openingLines'
+import { it as itDaily, expect as expectDaily } from 'vitest'
+
+itDaily('solo peon-rey y peon-dama no tienen líneas a fondo (lista fija en features/home/Home.tsx)', () => {
+  expectDaily(ALL_OPENINGS.filter((o) => linesOf(o.id).length === 0).map((o) => o.id)).toEqual(['peon-rey', 'peon-dama'])
+})

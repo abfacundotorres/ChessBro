@@ -1,8 +1,7 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Board } from '../../ui/Board'
 import { GROUP_LABELS, type Opening } from '../../content/openings'
-import { deepLinesOf } from '../../content/openingLines'
 import { replay, sanLineToUci, sanToFigurine, START_FEN } from '../../engine/game'
 
 /** La apertura del día: una tarjeta con la posición característica, la idea y el acceso al entrenamiento de 5 minutos. */
@@ -11,7 +10,15 @@ export function DailyOpening({ opening: o }: { opening: Opening }) {
     const ucis = sanLineToUci(START_FEN, o.moves) ?? []
     return replay(START_FEN, ucis.map((u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] as 'q' | 'r' | 'b' | 'n' | undefined })))
   }, [o.moves])
-  const lines = deepLinesOf(o.id).length
+  // Las líneas a fondo se bajan aparte: no entran en el paquete de arranque.
+  const [lines, setLines] = useState(0)
+  useEffect(() => {
+    let alive = true
+    void import('../../content/openingLines').then((m) => alive && setLines(m.deepLinesOf(o.id).length))
+    return () => {
+      alive = false
+    }
+  }, [o.id])
   const first = o.moves.map((m, k) => `${k % 2 === 0 ? `${k / 2 + 1}.` : ''}${sanToFigurine(m)}`).join(' ')
 
   return (

@@ -6,13 +6,13 @@ import { refreshAnalyses } from './data/games'
 import { toDateStr } from './engine/dates'
 import { useStyleChoice } from './data/style'
 import { useLevelChoice } from './data/level'
-import { Learn } from './features/learn/Learn'
 import { UpdateBanner } from './ui/UpdateBanner'
 import { ErrorBoundary } from './ui/ErrorBoundary'
 import { Icon, type IconName } from './ui/Icon'
 import { Progress } from './features/plan/Plan'
 
 /** Cada pantalla pesada se baja aparte (y queda en la caché sin conexión): el arranque carga solo Hoy y Aprender. */
+const Learn = lazy(() => import('./features/learn/Learn').then((m) => ({ default: m.Learn })))
 const Tactics = lazy(() => import('./features/tactics/Tactics').then((m) => ({ default: m.Tactics })))
 const Repertoire = lazy(() => import('./features/repertoire/Repertoire').then((m) => ({ default: m.Repertoire })))
 const LineView = lazy(() => import('./features/repertoire/LineView').then((m) => ({ default: m.LineView })))
