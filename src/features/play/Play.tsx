@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import { db } from '../../data/db'
 import { getSetting, setSetting } from '../../data/games'
-import { clearPlay, loadPlay, savePlay, type PlayState } from '../../data/play'
+import { adaptiveLevelNow, clearPlay, loadPlay, savePlay, type PlayState } from '../../data/play'
 import { DEFAULT_LEVEL, LEVELS, levelById } from '../../engine/opponent'
 import { PlayGame } from './PlayGame'
 
@@ -35,14 +35,16 @@ function Setup({ saved, onResume, onStart, onDiscard }: { saved: PlayState | nul
   const lastLevel = useLiveQuery(() => getSetting(LEVEL_KEY), [])
   const teach = useLiveQuery(async () => (await getSetting(TEACH_KEY)) !== 'off', [], true)
   const games = useLiveQuery(() => db.games.where('id').startsWith('app-').count(), [], 0)
-  const [level, setLevel] = useState<number | null>(null)
+  const adaptiveNow = useLiveQuery(() => adaptiveLevelNow(), [], DEFAULT_LEVEL)
+  const [pick, setPick] = useState<number | 'adaptive' | null>(null)
   const [color, setColor] = useState<'w' | 'b' | 'random'>('w')
-  const chosen = level ?? (lastLevel ? Number(lastLevel) : DEFAULT_LEVEL)
+  const chosen: number | 'adaptive' = pick ?? (lastLevel && lastLevel !== 'adaptive' ? Number(lastLevel) : 'adaptive')
 
   function start() {
     void setSetting(LEVEL_KEY, String(chosen))
+    const adaptive = chosen === 'adaptive'
     const me = color === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : color
-    onStart({ startedAt: Date.now(), level: chosen, me, moves: [] })
+    onStart({ startedAt: Date.now(), level: adaptive ? adaptiveNow : chosen, me, moves: [], ...(adaptive ? { adaptive: true } : {}) })
   }
 
   return (
@@ -73,13 +75,23 @@ function Setup({ saved, onResume, onStart, onDiscard }: { saved: PlayState | nul
           Nivel del rival
         </h2>
         <div role="radiogroup" aria-labelledby="lvl" className="flex flex-col gap-2">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={chosen === 'adaptive'}
+            onClick={() => setPick('adaptive')}
+            className={`min-h-12 rounded-xl border-2 p-3 text-left ${chosen === 'adaptive' ? 'border-accent bg-surface-2' : 'border-transparent bg-surface'}`}
+          >
+            <span className="font-semibold">Adaptativo · ahora nivel {adaptiveNow} ({levelById(adaptiveNow).name})</span>
+            <span className="block text-sm text-muted">Sube o baja solo según cómo te vaya: dos victorias seguidas suben, dos derrotas seguidas bajan.</span>
+          </button>
           {LEVELS.map((l) => (
             <button
               key={l.id}
               type="button"
               role="radio"
               aria-checked={chosen === l.id}
-              onClick={() => setLevel(l.id)}
+              onClick={() => setPick(l.id)}
               className={`min-h-12 rounded-xl border-2 p-3 text-left ${chosen === l.id ? 'border-accent bg-surface-2' : 'border-transparent bg-surface'}`}
             >
               <span className="font-semibold">

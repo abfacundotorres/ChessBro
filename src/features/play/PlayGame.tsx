@@ -12,6 +12,7 @@ import { checkSquareOf, replay, sanToFigurine, START_FEN, tryMove, type MoveInpu
 import { uciToMove } from '../../engine/puzzle'
 import type { PositionEval } from '../../engine/analysis'
 import { chooseMove, levelById } from '../../engine/opponent'
+import type { AdaptiveUpdate } from '../../engine/adaptive'
 import { feedbackFor, type Feedback } from '../../engine/playCoach'
 import { getEngine } from '../../lib/stockfish'
 import { terminalEval } from '../games/runAnalysis'
@@ -43,7 +44,7 @@ export function PlayGame({ initial, onExit }: { initial: PlayState; onExit: () =
   const [error, setError] = useState(false)
   const [retry, setRetry] = useState(0)
   const [resigned, setResigned] = useState(false)
-  const [result, setResult] = useState<{ id: string; cards: number } | null>(null)
+  const [result, setResult] = useState<{ id: string; cards: number; adaptive: AdaptiveUpdate | null } | null>(null)
   const [teach, setTeach] = useState(true)
   const [used, setUsed] = useState({ hints: 0, undos: 0 })
   const gen = useRef(0)
@@ -134,13 +135,13 @@ export function PlayGame({ initial, onExit }: { initial: PlayState; onExit: () =
       const fens = [START_FEN, ...view.moves.map((m) => m.fen)]
       const all: PositionEval[] = []
       for (const f of fens) all.push(await getEval(f))
-      setResult(await saveFinishedGame({ ...initial, moves }, endEnd, endWinner ?? null, all, EVAL_DEPTH))
+      setResult(await saveFinishedGame({ ...initial, moves }, endEnd, endWinner ?? null, all, EVAL_DEPTH, used.hints + used.undos))
     })().catch((e) => {
       console.error(e)
       savedOnce.current = false
       setError(true)
     })
-  }, [endEnd, endWinner, view, moves, initial, getEval])
+  }, [endEnd, endWinner, view, moves, initial, getEval, used])
 
   const onMove = useCallback(
     (m: MoveInput): boolean => {
@@ -232,7 +233,7 @@ export function PlayGame({ initial, onExit }: { initial: PlayState; onExit: () =
     <div className="flex flex-col gap-3">
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold">Contra ChessBro · {level.name}</h1>
+          <h1 className="text-xl font-bold">Contra ChessBro · {level.name}{initial.adaptive ? ' (adaptativo)' : ''}</h1>
           <p className="text-sm text-muted">Jugás con {me === 'w' ? 'blancas' : 'negras'}.</p>
         </div>
       </header>
@@ -280,7 +281,7 @@ export function PlayGame({ initial, onExit }: { initial: PlayState; onExit: () =
 
       {over ? (
         <section className="flex flex-col gap-2 rounded-xl bg-surface p-4" aria-label="Resultado">
-          <GameSummary id={result?.id ?? null} cards={result?.cards ?? 0} hints={used.hints} undos={used.undos} />
+          <GameSummary id={result?.id ?? null} cards={result?.cards ?? 0} adaptive={result?.adaptive ?? null} hints={used.hints} undos={used.undos} />
           <div className="grid grid-cols-2 gap-2">
             {result && (
               <Link to={`/partidas/${result.id}`} className="btn-primary flex items-center justify-center">
@@ -319,7 +320,7 @@ function sanOf(fen: string, uci: string | undefined): string {
   }
 }
 
-function GameSummary({ id, cards, hints, undos }: { id: string | null; cards: number; hints: number; undos: number }) {
+function GameSummary({ id, cards, adaptive, hints, undos }: { id: string | null; cards: number; adaptive: AdaptiveUpdate | null; hints: number; undos: number }) {
   const g = useLiveQuery(() => (id ? db.games.get(id) : undefined), [id])
   const a = g?.analysis?.summary
   if (!id) return <p className="text-sm text-muted">Guardando la partida…</p>
@@ -329,6 +330,17 @@ function GameSummary({ id, cards, hints, undos }: { id: string | null; cards: nu
       {a && (
         <p>
           Precisión {a.accuracy}% · {a.counts.blunder} {a.counts.blunder === 1 ? 'error grave' : 'errores graves'} · {a.counts.mistake} {a.counts.mistake === 1 ? 'error' : 'errores'} · {a.counts.inaccuracy} imprecisiones.
+        </p>
+      )}
+      {adaptive && (
+        <p className="font-medium">
+          {!adaptive.counted
+            ? 'Fue muy corta: no cambia tu nivel.'
+            : adaptive.to > adaptive.from
+              ? `Subís al nivel ${adaptive.to} (${levelById(adaptive.to).name}).`
+              : adaptive.to < adaptive.from
+                ? `Bajás al nivel ${adaptive.to} (${levelById(adaptive.to).name}): para afianzarte.`
+                : `Seguís en el nivel ${adaptive.to} (${levelById(adaptive.to).name}).`}
         </p>
       )}
       {cards > 0 && <p>{cards === 1 ? '1 ejercicio nuevo' : `${cards} ejercicios nuevos`} en Repaso, sacados de tus errores.</p>}
