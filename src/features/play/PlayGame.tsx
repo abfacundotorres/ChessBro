@@ -1,0 +1,342 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Chess } from 'chess.js'
+import { Board } from '../../ui/Board'
+import { MoveList } from '../../ui/MoveList'
+import { Speak } from '../../ui/Speak'
+import { db } from '../../data/db'
+import { getSetting } from '../../data/games'
+import { clearPlay, savePlay, saveFinishedGame, type PlayEnd, type PlayState } from '../../data/play'
+import { checkSquareOf, replay, sanToFigurine, START_FEN, tryMove, type MoveInput } from '../../engine/game'
+import { uciToMove } from '../../engine/puzzle'
+import type { PositionEval } from '../../engine/analysis'
+import { chooseMove, levelById } from '../../engine/opponent'
+import { feedbackFor, type Feedback } from '../../engine/playCoach'
+import { getEngine } from '../../lib/stockfish'
+import { terminalEval } from '../games/runAnalysis'
+import { TEACH_KEY } from './Play'
+
+/** Profundidad de las evaluaciones que alimentan los avisos y el análisis guardado. */
+const EVAL_DEPTH = 12
+const EVAL_TIMEOUT_MS = 20_000
+const REPLY_DELAY_MS = 350
+
+const uciOf = (m: MoveInput) => `${m.from}${m.to}${m.promotion ?? ''}`
+const legalUcis = (fen: string) => new Chess(fen).moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion ?? ''))
+
+const TONE_BORDER: Record<Feedback['tone'], string> = {
+  best: 'border-accent',
+  good: 'border-accent',
+  inaccuracy: 'border-rival',
+  mistake: 'border-red-500',
+  blunder: 'border-red-500',
+}
+
+export function PlayGame({ initial, onExit }: { initial: PlayState; onExit: () => void }) {
+  const level = levelById(initial.level)
+  const me = initial.me
+  const [moves, setMoves] = useState<string[]>(initial.moves)
+  const [feedback, setFeedback] = useState<{ ply: number; fb: Feedback; fenBefore: string } | 'pensando' | null>(null)
+  const [showBest, setShowBest] = useState(false)
+  const [hint, setHint] = useState<string | null>(null)
+  const [error, setError] = useState(false)
+  const [retry, setRetry] = useState(0)
+  const [resigned, setResigned] = useState(false)
+  const [result, setResult] = useState<{ id: string; cards: number } | null>(null)
+  const [teach, setTeach] = useState(true)
+  const [used, setUsed] = useState({ hints: 0, undos: 0 })
+  const gen = useRef(0)
+  const evals = useRef(new Map<string, Promise<PositionEval>>())
+  const savedOnce = useRef(false)
+
+  useEffect(() => {
+    void getSetting(TEACH_KEY).then((v) => setTeach(v !== 'off'))
+  }, [])
+
+  // Si una partida guardada tiene jugadas inválidas, la reproducción lanza: se muestra el aviso en vez de una pantalla en blanco.
+  const view = useMemo(() => {
+    try {
+      return replay(START_FEN, moves.map(uciToMove))
+    } catch (e) {
+      console.error('Partida en curso inválida', e)
+      return null
+    }
+  }, [moves])
+
+  /** Evaluación de una posición (cacheada, una sola vez por posición). */
+  const getEval = useCallback((fen: string): Promise<PositionEval> => {
+    const hit = evals.current.get(fen)
+    if (hit) return hit
+    const chess = new Chess(fen)
+    const p = chess.isGameOver() ? Promise.resolve(terminalEval(chess) ?? { score: { cp: 0 }, best: null, pv: [] }) : getEngine().evaluate(fen, EVAL_DEPTH, AbortSignal.timeout(EVAL_TIMEOUT_MS))
+    evals.current.set(fen, p)
+    p.catch(() => evals.current.delete(fen))
+    return p
+  }, [])
+
+  const status = view?.status ?? { kind: 'playing' as const }
+  const over = status.kind !== 'playing' || resigned
+  const myTurn = view !== null && view.turn === me && !over
+  const lastUserIdx = (() => {
+    for (let i = moves.length - 1; i >= 0; i--) if ((i % 2 === 0) === (me === 'w')) return i
+    return -1
+  })()
+
+  // Guarda la partida en curso en cada jugada.
+  useEffect(() => {
+    if (!over && view) void savePlay({ ...initial, moves }).catch(() => undefined)
+  }, [moves, over, view, initial])
+
+  // Mientras pensás, se evalúa tu posición (sirve para la pista y para el aviso de tu jugada).
+  useEffect(() => {
+    if (myTurn && view) getEval(view.fen).catch(() => undefined)
+  }, [myTurn, view, getEval])
+
+  // Jugada del rival.
+  useEffect(() => {
+    if (!view || over || view.turn === me) return
+    const n = moves.length
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), 10_000)
+    let cancelled = false
+    ;(async () => {
+      const legal = legalUcis(view.fen)
+      const lines = await getEngine().searchLines(view.fen, level.depth, Math.min(level.multipv, legal.length), ctrl.signal)
+      if (cancelled) return
+      const uci = chooseMove(lines, legal, level, Math.random)
+      await new Promise((r) => setTimeout(r, REPLY_DELAY_MS))
+      if (!cancelled && uci) setMoves((prev) => (prev.length === n ? [...prev, uci] : prev))
+    })()
+      .catch(() => !cancelled && setError(true))
+      .finally(() => clearTimeout(timer))
+    return () => {
+      cancelled = true
+      ctrl.abort()
+      clearTimeout(timer)
+    }
+  }, [view, over, me, moves.length, level, retry])
+
+  // Fin de la partida: se guarda una sola vez, con una evaluación por posición.
+  const endKind: { end: PlayEnd; winner: 'white' | 'black' | null } | null = !over
+    ? null
+    : resigned
+      ? { end: 'resign', winner: me === 'w' ? 'black' : 'white' }
+      : status.kind === 'checkmate'
+        ? { end: 'mate', winner: status.winner === 'w' ? 'white' : 'black' }
+        : { end: 'draw', winner: null }
+  const endEnd = endKind?.end
+  const endWinner = endKind?.winner
+  useEffect(() => {
+    if (!endEnd || savedOnce.current || !view) return
+    savedOnce.current = true
+    ;(async () => {
+      const fens = [START_FEN, ...view.moves.map((m) => m.fen)]
+      const all: PositionEval[] = []
+      for (const f of fens) all.push(await getEval(f))
+      setResult(await saveFinishedGame({ ...initial, moves }, endEnd, endWinner ?? null, all, EVAL_DEPTH))
+    })().catch((e) => {
+      console.error(e)
+      savedOnce.current = false
+      setError(true)
+    })
+  }, [endEnd, endWinner, view, moves, initial, getEval])
+
+  const onMove = useCallback(
+    (m: MoveInput): boolean => {
+      if (!view || !myTurn) return false
+      const played = tryMove(view.fen, m)
+      if (!played) return false
+      const fenBefore = view.fen
+      const prev = moves.at(-1) ?? null
+      const fenBeforePrev = moves.length >= 2 ? view.moves[moves.length - 2]!.fen : prev ? START_FEN : null
+      const ply = moves.length
+      const g = ++gen.current
+      setMoves([...moves, uciOf(m)])
+      setHint(null)
+      setShowBest(false)
+      setFeedback(teach ? 'pensando' : null)
+      void Promise.all([getEval(fenBefore), getEval(played.fen)])
+        .then(([before, after]) => {
+          if (g !== gen.current || !teach) return
+          setFeedback({ ply, fenBefore, fb: feedbackFor({ fenBefore, played: uciOf(m), before, after, prevUci: prev, fenBeforePrev }) })
+        })
+        .catch(() => g === gen.current && setFeedback(null))
+      return true
+    },
+    [view, myTurn, moves, teach, getEval],
+  )
+
+  async function askHint() {
+    if (!view || !myTurn) return
+    try {
+      const ev = await getEval(view.fen)
+      if (ev.best) {
+        setHint(ev.best)
+        setUsed((u) => ({ ...u, hints: u.hints + 1 }))
+      }
+    } catch {
+      setError(true)
+    }
+  }
+
+  function undo() {
+    if (lastUserIdx < 0 || over) return
+    gen.current++
+    setUsed((u) => ({ ...u, undos: u.undos + 1 }))
+    setMoves(moves.slice(0, lastUserIdx))
+    setFeedback(null)
+    setHint(null)
+    setShowBest(false)
+    setError(false)
+  }
+
+  function resign() {
+    if (over || !window.confirm('¿Te rendís? La partida se guarda como perdida.')) return
+    setResigned(true)
+  }
+
+  async function leave() {
+    await clearPlay()
+    onExit()
+  }
+
+  if (!view) {
+    return (
+      <div className="flex flex-col gap-3" role="alert">
+        <p>La partida guardada tiene jugadas que no se pueden reproducir.</p>
+        <button type="button" className="btn" onClick={() => void leave()}>
+          Descartar y volver
+        </button>
+      </div>
+    )
+  }
+
+  const fb = feedback && feedback !== 'pensando' ? feedback : null
+  const bestArrow = fb && showBest && fb.fb.bestUci ? uciToMove(fb.fb.bestUci) : null
+  const hintArrow = hint ? uciToMove(hint) : null
+  const arrows = [bestArrow ?? hintArrow].filter((a): a is MoveInput => a !== null).map((a) => ({ startSquare: a.from, endSquare: a.to, color: 'rgba(36, 120, 255, 0.85)' }))
+
+  const resultText =
+    endKind?.end === 'resign'
+      ? 'Te rendiste.'
+      : endKind?.end === 'mate'
+        ? endKind.winner === (me === 'w' ? 'white' : 'black')
+          ? '¡Mate! Ganaste.'
+          : 'Te dieron mate.'
+        : endKind
+          ? 'Tablas.'
+          : null
+
+  return (
+    <div className="flex flex-col gap-3">
+      <header className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold">Contra ChessBro · {level.name}</h1>
+          <p className="text-sm text-muted">Jugás con {me === 'w' ? 'blancas' : 'negras'}.</p>
+        </div>
+      </header>
+
+      <Board
+        fen={view.fen}
+        orientation={me === 'w' ? 'white' : 'black'}
+        lastMove={view.lastMove}
+        checkSquare={checkSquareOf(view.fen)}
+        movableColor={myTurn ? me : null}
+        onMove={onMove}
+        arrows={arrows}
+      />
+
+      <p className="text-center font-medium" aria-live="polite">
+        {error ? 'No respondió el motor.' : resultText ?? (myTurn ? 'Tu turno.' : 'ChessBro piensa…')}
+      </p>
+      {error && !over && (
+        <button type="button" className="btn" onClick={() => { setError(false); setRetry((n) => n + 1) }}>
+          Reintentar
+        </button>
+      )}
+
+      {teach && feedback === 'pensando' && <p className="rounded-xl bg-surface p-3 text-sm text-muted">Mirando tu jugada…</p>}
+      {teach && fb && (
+        <div key={fb.ply} className={`note-in flex flex-col gap-2 rounded-xl border-l-4 bg-surface p-3 text-sm ${TONE_BORDER[fb.fb.tone]}`} aria-live="polite">
+          <div className="flex items-start justify-between gap-2">
+            <p className="font-semibold">
+              {Math.floor(fb.ply / 2) + 1}
+              {fb.ply % 2 ? '…' : '.'} {sanOf(fb.fenBefore, moves[fb.ply])} · {fb.fb.headline}
+            </p>
+            <Speak text={`${fb.fb.headline}. ${fb.fb.text}`} />
+          </div>
+          <p>{fb.fb.text}</p>
+          {fb.fb.bestSan && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-muted">Mejor era {sanToFigurine(fb.fb.bestSan)}</span>
+              <button type="button" className="btn min-h-12 px-3" onClick={() => setShowBest((s) => !s)}>
+                {showBest ? 'Ocultar flecha' : 'Ver en el tablero'}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {over ? (
+        <section className="flex flex-col gap-2 rounded-xl bg-surface p-4" aria-label="Resultado">
+          <GameSummary id={result?.id ?? null} cards={result?.cards ?? 0} hints={used.hints} undos={used.undos} />
+          <div className="grid grid-cols-2 gap-2">
+            {result && (
+              <Link to={`/partidas/${result.id}`} className="btn-primary flex items-center justify-center">
+                Ver análisis
+              </Link>
+            )}
+            <button type="button" className="btn" onClick={() => void leave()}>
+              Otra partida
+            </button>
+          </div>
+        </section>
+      ) : (
+        <div className="grid grid-cols-3 gap-2">
+          <button type="button" className="btn" disabled={!myTurn} onClick={() => void askHint()}>
+            Pista
+          </button>
+          <button type="button" className="btn" disabled={lastUserIdx < 0} onClick={undo}>
+            Deshacer
+          </button>
+          <button type="button" className="btn" onClick={resign}>
+            Rendirme
+          </button>
+        </div>
+      )}
+      <MoveList startFen={START_FEN} moves={view.moves} />
+    </div>
+  )
+}
+
+function sanOf(fen: string, uci: string | undefined): string {
+  if (!uci) return ''
+  try {
+    return sanToFigurine(new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san)
+  } catch {
+    return uci
+  }
+}
+
+function GameSummary({ id, cards, hints, undos }: { id: string | null; cards: number; hints: number; undos: number }) {
+  const g = useLiveQuery(() => (id ? db.games.get(id) : undefined), [id])
+  const a = g?.analysis?.summary
+  if (!id) return <p className="text-sm text-muted">Guardando la partida…</p>
+  return (
+    <div className="flex flex-col gap-1 text-sm">
+      <p className="font-semibold">Partida guardada en Partidas.</p>
+      {a && (
+        <p>
+          Precisión {a.accuracy}% · {a.counts.blunder} {a.counts.blunder === 1 ? 'error grave' : 'errores graves'} · {a.counts.mistake} {a.counts.mistake === 1 ? 'error' : 'errores'} · {a.counts.inaccuracy} imprecisiones.
+        </p>
+      )}
+      {cards > 0 && <p>{cards === 1 ? '1 ejercicio nuevo' : `${cards} ejercicios nuevos`} en Repaso, sacados de tus errores.</p>}
+      {(hints > 0 || undos > 0) && (
+        <p className="text-muted">
+          Usaste {hints} {hints === 1 ? 'pista' : 'pistas'} y deshiciste {undos} {undos === 1 ? 'vez' : 'veces'}: la precisión es la de la partida final, sin contar lo deshecho.
+        </p>
+      )}
+    </div>
+  )
+}

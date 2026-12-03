@@ -8,7 +8,7 @@ import { toDateStr } from '../../engine/dates'
 /** Profundidad del análisis: ~0,2 s por posición en desktop, ~1 s en un celular medio. */
 export const ANALYSIS_DEPTH = 14
 
-function terminalEval(chess: Chess): PositionEval | null {
+export function terminalEval(chess: Chess): PositionEval | null {
   if (chess.isCheckmate()) return { score: { mate: 0 }, best: null, pv: [] }
   if (chess.isStalemate() || chess.isInsufficientMaterial()) return { score: { cp: 0 }, best: null, pv: [] }
   return null

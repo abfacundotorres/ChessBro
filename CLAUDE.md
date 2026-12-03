@@ -60,6 +60,7 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - `src/test/steps.test.ts` (`STEPS=1`, `STEPS_OUT`) vuelca los pasos de lectura de las lecciones con su hoja de hechos de chess.js; `content/__tests__/lessonSteps.test.ts` fija lo que esos pasos afirman de sus diagramas
   (toda jugada con figura que nombra un texto tiene que existir en el diagrama).
 - `src/engine/trend.ts` + `features/plan/Trend.tsx` (tendencia semanal de precisión), `engine/backupReminder.ts` + `features/home/BackupReminder.tsx` (aviso de backup; `data/backupFile.ts` baja el archivo), `data/diag.ts` (contadores del arrastre colgado, visibles en Ajustes).
+- `src/engine/opponent.ts` (niveles del rival y elección de jugada con errores a propósito), `engine/playCoach.ts` (aviso tras tu jugada), `features/play/` (pestaña Jugar), `data/play.ts` (partida en curso y guardado); `Engine.searchLines` (MultiPV) en `lib/stockfish.ts`. Herramienta: `src/test/levels.test.ts` (`LEVELS=1`, `LEVEL_GAMES`, `LEVELS_OUT`: cada nivel contra el anterior).
 - `src/engine/commentary.ts` (explicación de errores), `src/engine/speak.ts` (texto → voz), `src/lib/speech.ts` y `src/ui/Speak.tsx` (voz del navegador).
 
 ## Convenciones
@@ -116,3 +117,4 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - [x] H29 Arrastre colgado: si el navegador pierde el «soltar», el tablero cancela solo el arrastre (la pieza ya no queda atenuada ni se comen los toques)
 - [x] H30 Paquete de arranque de 686 a 425 KB (lecciones y líneas de aperturas se bajan aparte; `Learn` perezoso)
 - [x] H31 Diagnóstico del arrastre colgado (contador en Ajustes), recordatorio de backup en Hoy y tendencia semanal de precisión en «Tu progreso»
+- [x] H32 Pestaña «Jugar»: partida contra la app con 6 niveles y un aviso tras cada jugada tuya (reusa el análisis y los comentarios de errores); se guarda en Partidas y sus errores van a Repaso

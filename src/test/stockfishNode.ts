@@ -58,6 +58,30 @@ class NodeEngine {
     this.queue = run.catch(() => undefined)
     return run
   }
+
+  /** Las `multipv` mejores jugadas, como `Engine.searchLines` del navegador. */
+  search(fen: string, depth: number, multipv: number): Promise<{ uci: string; score: Score }[]> {
+    const run = this.queue.then(
+      () =>
+        new Promise<{ uci: string; score: Score }[]>((resolve) => {
+          const byIdx = new Map<number, { uci: string; score: Score }>()
+          this.lines = (l) => {
+            const info = parseInfo(l)
+            if (info?.pv[0]) byIdx.set(Number(/\bmultipv (\d+)/.exec(l)?.[1] ?? 1), { uci: info.pv[0], score: info.score })
+            if (l.startsWith('bestmove')) {
+              this.send('setoption name MultiPV value 1')
+              resolve([...byIdx.entries()].sort(([a], [b]) => a - b).map(([, v]) => v))
+            }
+          }
+          this.send('ucinewgame')
+          this.send(`setoption name MultiPV value ${multipv}`)
+          this.send(`position fen ${fen}`)
+          this.send(`go depth ${depth}`)
+        }),
+    )
+    this.queue = run.catch(() => undefined)
+    return run
+  }
 }
 
 export function nodeEngine(): Promise<NodeEngine> {

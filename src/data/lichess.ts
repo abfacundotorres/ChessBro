@@ -34,7 +34,7 @@ export interface GamePlayer {
 export interface ImportedGame {
   id: string
   /** De dónde vino (las partidas viejas no lo traen: son de Lichess). */
-  source?: 'lichess' | 'chesscom'
+  source?: 'lichess' | 'chesscom' | 'app'
   createdAt: number
   speed: string
   rated: boolean

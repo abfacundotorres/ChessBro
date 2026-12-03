@@ -98,6 +98,43 @@ export class Engine {
     })
   }
 
+  /**
+   * Las `multipv` mejores jugadas (de mejor a peor) a esa profundidad, con su evaluación desde el punto de vista
+   * de quien mueve. Se usa para que el rival elija entre varias candidatas (ver `engine/opponent.ts`).
+   */
+  searchLines(fen: string, depth: number, multipv: number, signal?: AbortSignal): Promise<{ uci: string; score: Score }[]> {
+    return this.enqueue(async () => {
+      await this.ready
+      if (signal?.aborted) throw new DOMException('Cancelado', 'AbortError')
+      return Promise.race([this.dead, new Promise<{ uci: string; score: Score }[]>((resolve, reject) => {
+        const byIdx = new Map<number, { uci: string; score: Score }>()
+        const onAbort = () => this.post('stop')
+        signal?.addEventListener('abort', onAbort, { once: true })
+        const l = (line: string) => {
+          if (line.startsWith('info ')) {
+            const info = parseInfo(line)
+            const idx = Number(/\bmultipv (\d+)/.exec(line)?.[1] ?? 1)
+            if (info && info.pv[0]) byIdx.set(idx, { uci: info.pv[0], score: info.score })
+            return
+          }
+          if (!line.startsWith('bestmove')) return
+          this.listeners.delete(l)
+          signal?.removeEventListener('abort', onAbort)
+          this.post('setoption name MultiPV value 1')
+          if (signal?.aborted) {
+            reject(new DOMException('Cancelado', 'AbortError'))
+            return
+          }
+          resolve([...byIdx.entries()].sort(([a], [b]) => a - b).map(([, v]) => v))
+        }
+        this.listeners.add(l)
+        this.post(`setoption name MultiPV value ${multipv}`)
+        this.post(`position fen ${fen}`)
+        this.post(`go depth ${depth}`)
+      })])
+    })
+  }
+
   private enqueue<T>(job: () => Promise<T>): Promise<T> {
     const run = this.queue.then(job, job)
     this.queue = run.catch(() => undefined)

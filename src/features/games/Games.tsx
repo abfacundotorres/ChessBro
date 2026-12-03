@@ -15,8 +15,8 @@ export function resultText(g: GameRecord): { text: string; tone: 'win' | 'loss' 
   return won ? { text: 'Ganaste', tone: 'win' } : { text: 'Perdiste', tone: 'loss' }
 }
 
-const SPEED: Record<string, string> = { blitz: 'Blitz', rapid: 'Rápida', classical: 'Clásica', correspondence: 'Por correspondencia', daily: 'Diaria' }
-const SOURCE: Record<string, string> = { lichess: 'Lichess', chesscom: 'Chess.com' }
+const SPEED: Record<string, string> = { blitz: 'Blitz', rapid: 'Rápida', classical: 'Clásica', correspondence: 'Por correspondencia', daily: 'Diaria', practice: 'Práctica' }
+const SOURCE: Record<string, string> = { lichess: 'Lichess', chesscom: 'Chess.com', app: 'Contra ChessBro' }
 /** Cuántas partidas se analizan por tanda (cada una tarda un par de minutos en un celular). */
 const BATCH = 5
 

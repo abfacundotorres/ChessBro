@@ -13,6 +13,7 @@ import { Progress } from './features/plan/Plan'
 
 /** Cada pantalla pesada se baja aparte (y queda en la caché sin conexión): el arranque carga solo Hoy y Aprender. */
 const Learn = lazy(() => import('./features/learn/Learn').then((m) => ({ default: m.Learn })))
+const Play = lazy(() => import('./features/play/Play').then((m) => ({ default: m.Play })))
 const Tactics = lazy(() => import('./features/tactics/Tactics').then((m) => ({ default: m.Tactics })))
 const Repertoire = lazy(() => import('./features/repertoire/Repertoire').then((m) => ({ default: m.Repertoire })))
 const LineView = lazy(() => import('./features/repertoire/LineView').then((m) => ({ default: m.LineView })))
@@ -31,6 +32,7 @@ const Settings = lazy(() => import('./features/settings/Settings').then((m) => (
 const NAV: { to: string; label: string; icon: IconName; match: string[] }[] = [
   { to: '/', label: 'Hoy', icon: 'hoy', match: ['/', '/progreso'] },
   { to: '/aprender', label: 'Aprender', icon: 'aprender', match: ['/aprender', '/lecciones', '/tactica', '/aperturas', '/repertorio', '/finales', '/tablero'] },
+  { to: '/jugar', label: 'Jugar', icon: 'jugar', match: ['/jugar'] },
   { to: '/partidas', label: 'Partidas', icon: 'partidas', match: ['/partidas'] },
   { to: '/ajustes', label: 'Ajustes', icon: 'ajustes', match: ['/ajustes'] },
 ]
@@ -55,6 +57,7 @@ function RoutedScreens() {
         <Route path="/lecciones/:id" element={<LessonView />} />
         <Route path="/finales/:id" element={<EndgamePlay />} />
         <Route path="/tactica" element={<Tactics />} />
+        <Route path="/jugar" element={<Play />} />
         <Route path="/partidas" element={<Games />} />
         <Route path="/partidas/:id" element={<GameDetail />} />
         <Route path="/tablero" element={<FreeBoard />} />
@@ -71,7 +74,7 @@ function TabBar() {
   const active = NAV.find((n) => n.match.some((m) => (m === '/' ? pathname === '/' : pathname === m || pathname.startsWith(`${m}/`)))) ?? NAV[0]
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]">
-      <ul className="mx-auto grid max-w-lg grid-cols-4">
+      <ul className="mx-auto grid max-w-lg grid-cols-5">
         {NAV.map((n) => (
           <li key={n.to}>
             <Link
