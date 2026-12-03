@@ -6,6 +6,7 @@ import { TodayTasks } from '../plan/Plan'
 import { Mascot, type Mood } from '../../ui/Mascot'
 import { Icon } from '../../ui/Icon'
 import { StreakChip } from '../../ui/StreakChip'
+import { BackupReminder } from './BackupReminder'
 import { OPENINGS, openingById } from '../../content/openings'
 import { getDaily, type DailyState } from '../../data/daily'
 import { dailyOpeningId, greetingFor } from '../../engine/daily'
@@ -69,6 +70,7 @@ export function Home() {
         </div>
       </div>
       <StreakChip />
+      <BackupReminder />
 
       {daily === 'cargando' && !error && <p className="rounded-3xl bg-surface p-8 text-center text-muted">Preparando tu puzzle…</p>}
       {error && <p className="rounded-3xl bg-surface p-6 text-center">No se pudo cargar el puzzle de hoy. Podés probar desde <Link to="/tactica" className="underline">Táctica</Link>.</p>}

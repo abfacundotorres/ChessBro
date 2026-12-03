@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
-import { exportBackup, importBackup } from '../../data/backup'
-import { toDateStr } from '../../engine/dates'
+import { importBackup } from '../../data/backup'
+import { downloadBackup } from '../../data/backupFile'
+import { LAST_BACKUP } from '../../engine/backupReminder'
+import { STUCK_CANCELLED, STUCK_LAST, STUCK_REMOUNTED } from '../../data/diag'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { CHESSCOM_USER, LICHESS_USER, getSetting, setSetting } from '../../data/games'
 import { setStyle, useStyle, type Style } from '../../data/style'
@@ -16,16 +18,10 @@ export function Settings() {
   const [msg, setMsg] = useState<string | null>(null)
   const style = useStyle()
   const level = useLevel()
+  const lastBackup = useLiveQuery(() => getSetting(LAST_BACKUP), [])
 
   async function onExport() {
-    const data = await exportBackup()
-    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `chessbro-${toDateStr(new Date())}.json`
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    const data = await downloadBackup()
     setMsg(`Backup exportado: ${data.attempts.length} intentos, ${data.reviews.length} en repaso, ${data.games.length} partidas.`)
   }
 
@@ -92,6 +88,7 @@ export function Settings() {
             if (f) void onImport(f)
           }}
         />
+        <p className="text-muted">{lastBackup ? `Último backup: ${lastBackup}.` : 'Todavía no hiciste ningún backup.'}</p>
         {msg && <p aria-live="polite">{msg}</p>}
       </section>
 
@@ -99,6 +96,8 @@ export function Settings() {
 
       <UserField id="lichess" label="Usuario de Lichess" settingKey={LICHESS_USER} re={USERNAME_RE} onMsg={setMsg} />
       <UserField id="chesscom" label="Usuario de Chess.com" settingKey={CHESSCOM_USER} re={CHESSCOM_USERNAME_RE} onMsg={setMsg} />
+
+      <StuckDragInfo />
 
       <section className="rounded-xl bg-surface p-4 text-sm text-muted">
         <p>ChessBro v{__APP_VERSION__}</p>
@@ -109,6 +108,25 @@ export function Settings() {
   )
 }
 
+
+/** Cuántas veces el seguro del tablero tuvo que cancelar un arrastre colgado (ver H29). 0 = nunca hizo falta. */
+function StuckDragInfo() {
+  const d = useLiveQuery(async () => {
+    const [c, r, l] = await Promise.all([getSetting(STUCK_CANCELLED), getSetting(STUCK_REMOUNTED), getSetting(STUCK_LAST)])
+    return { cancelled: Number(c ?? 0), remounted: Number(r ?? 0), last: l ? new Date(Number(l)) : null }
+  }, [])
+  if (!d) return null
+  return (
+    <section className="rounded-xl bg-surface p-4 text-sm">
+      <p className="font-semibold">Diagnóstico del tablero</p>
+      <p className="text-muted">
+        Arrastres colgados cancelados: <span className="tabular-nums font-semibold text-text">{d.cancelled}</span>
+        {' · '}tablero vuelto a montar: <span className="tabular-nums font-semibold text-text">{d.remounted}</span>
+      </p>
+      <p className="text-muted">{d.last ? `Último: ${d.last.toLocaleString('es-AR')}.` : 'Si queda en 0, la pieza nunca se quedó clavada.'}</p>
+    </section>
+  )
+}
 
 function UserField({ id, label, settingKey, re, onMsg }: { id: string; label: string; settingKey: string; re: RegExp; onMsg: (m: string) => void }) {
   const saved = useLiveQuery(() => getSetting(settingKey), [settingKey])

@@ -59,6 +59,7 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
   conectadas») sobre partidas de ejemplo y líneas a fondo, más las correcciones del H26 fijadas con chess.js. `src/test/evalfens.test.ts` (`EVALFENS=1`, `FENS_IN`/`FENS_OUT`) evalúa posiciones con Stockfish para revisar textos.
 - `src/test/steps.test.ts` (`STEPS=1`, `STEPS_OUT`) vuelca los pasos de lectura de las lecciones con su hoja de hechos de chess.js; `content/__tests__/lessonSteps.test.ts` fija lo que esos pasos afirman de sus diagramas
   (toda jugada con figura que nombra un texto tiene que existir en el diagrama).
+- `src/engine/trend.ts` + `features/plan/Trend.tsx` (tendencia semanal de precisión), `engine/backupReminder.ts` + `features/home/BackupReminder.tsx` (aviso de backup; `data/backupFile.ts` baja el archivo), `data/diag.ts` (contadores del arrastre colgado, visibles en Ajustes).
 - `src/engine/commentary.ts` (explicación de errores), `src/engine/speak.ts` (texto → voz), `src/lib/speech.ts` y `src/ui/Speak.tsx` (voz del navegador).
 
 ## Convenciones
@@ -114,3 +115,4 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - [x] H28 Puzzles que se trababan tras un error: soltar en casilla ilegal ya no cuenta como fallo y la consulta al motor en ejercicios de partidas tiene tope de 8 s
 - [x] H29 Arrastre colgado: si el navegador pierde el «soltar», el tablero cancela solo el arrastre (la pieza ya no queda atenuada ni se comen los toques)
 - [x] H30 Paquete de arranque de 686 a 425 KB (lecciones y líneas de aperturas se bajan aparte; `Learn` perezoso)
+- [x] H31 Diagnóstico del arrastre colgado (contador en Ajustes), recordatorio de backup en Hoy y tendencia semanal de precisión en «Tu progreso»

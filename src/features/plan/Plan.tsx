@@ -8,6 +8,7 @@ import { MAX_HOURS, MIN_HOURS, fitToSession, goalsFor, todayTasks, weekProgress,
 import { StreakChip } from '../../ui/StreakChip'
 import { FOCUS, MIN_GAMES, type Patterns as PatternsData } from '../../engine/patterns'
 import { Diagnosis } from '../home/Diagnosis'
+import { Trend } from './Trend'
 import { IconTile, iconForRoute } from '../../ui/Icon'
 
 const HOURS = Array.from({ length: MAX_HOURS - MIN_HOURS + 1 }, (_, i) => MIN_HOURS + i)
@@ -102,6 +103,10 @@ export function Progress() {
 
       <Details title="Tus errores">
         <Errors pat={pat} />
+      </Details>
+
+      <Details title="Tus partidas en el tiempo">
+        <Trend />
       </Details>
 
       <Details title="Tu banda">

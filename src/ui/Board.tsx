@@ -1,3 +1,4 @@
+import { STUCK_CANCELLED, STUCK_REMOUNTED, bumpDiag } from '../data/diag'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Chessboard, defaultPieces, type Arrow } from 'react-chessboard'
 import {
@@ -82,9 +83,11 @@ export function Board({ fen, orientation = 'white', lastMove, checkSquare, movab
       if (!dragging.current) return
       setSelected(null)
       window.dispatchEvent(new Event('resize'))
+      void bumpDiag(STUCK_CANCELLED).catch(() => {})
       fallback = setTimeout(() => {
         if (!dragging.current) return
         dragging.current = false
+        void bumpDiag(STUCK_REMOUNTED).catch(() => {})
         setEpoch((n) => n + 1)
       }, STUCK_FALLBACK_MS)
     }

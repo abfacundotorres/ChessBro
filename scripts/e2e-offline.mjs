@@ -41,6 +41,20 @@ page.on('console', (m) => {
   if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errors.push(m.text())
 })
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
+const diagCount = (key) =>
+  page.evaluate(
+    (k) =>
+      new Promise((res, rej) => {
+        const r = indexedDB.open('chessbro')
+        r.onerror = () => rej(r.error)
+        r.onsuccess = () => {
+          const q = r.result.transaction('settings').objectStore('settings').get(k)
+          q.onsuccess = () => res(Number(q.result?.value ?? 0))
+          q.onerror = () => rej(q.error)
+        }
+      }),
+    key,
+  )
 const sq = (s) => page.locator(`[data-square="${s}"]`)
 const go = (route) => page.goto(`${BASE}#${route}`)
 
@@ -104,6 +118,7 @@ await page.waitForTimeout(900)
   const msg = await page.locator('p[aria-live=polite]').first().innerText()
   check(/encontrá la mejor jugada/.test(msg) && (await sq(from).locator(`[data-piece="${king}"]`).count()) === 1, `soltar en una casilla ilegal (${from}→${to}) no cuenta como error (mensaje: «${msg}»)`)
 }
+check((await diagCount('diag.stuckDrag.cancelled')) === 0, 'diagnóstico: los arrastres normales (legales e ilegales) no cuentan como colgados')
 // Arrastre colgado: si el navegador pierde el «soltar», la pieza de origen no puede quedar atenuada para siempre.
 {
   const first = await page.evaluate(() => document.querySelector('[data-square]').getAttribute('data-square'))
@@ -125,6 +140,7 @@ await page.waitForTimeout(900)
   await page.waitForTimeout(1200)
   const dimmed = await page.evaluate(() => [...document.querySelectorAll('[data-square], [data-square] *')].filter((el) => getComputedStyle(el).opacity !== '1').length)
   check(dimmed === 0, `arrastre colgado (se pierde el «soltar»): el tablero se recupera solo (${dimmed} elementos atenuados)`)
+  check((await diagCount('diag.stuckDrag.cancelled')) >= 1, 'diagnóstico: el arrastre colgado quedó contado')
 }
 await page.click('text=Ver solución')
 await page.waitForSelector('text=Siguiente')
