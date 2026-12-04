@@ -5,17 +5,17 @@ import { getSetting, saveAnalysis, setSetting } from './games'
 import { getLevel } from './level'
 import { levelInfo } from '../engine/level'
 import { toDateStr } from '../engine/dates'
-import { levelById } from '../engine/opponent'
+import { DEFAULT_POINTS, clampPoints, levelAt, pointsOfLevelValue } from '../engine/opponent'
 import { START_FEN, type Color } from '../engine/game'
-import { adaptiveLevel, startAdaptive, updateAdaptive, type AdaptiveUpdate, type Outcome } from '../engine/adaptive'
+import { startPoints, updateAdaptive, type AdaptiveUpdate, type Outcome } from '../engine/adaptive'
 
 /** Partida en curso contra la app: se guarda en cada jugada para sobrevivir a que el navegador cierre la pestaña. */
 export interface PlayState {
   startedAt: number
-  /** Id del nivel del rival (`engine/opponent.ts`). */
-  level: number
+  /** Dificultad del rival en la escala propia 400–1800 (`engine/opponent.ts`). */
+  points: number
   me: Color
-  /** Si el nivel viene del modo adaptativo: al terminar, el resultado lo mueve. */
+  /** Con el modo adaptativo activado, al terminar el resultado mueve la dificultad guardada. */
   adaptive?: boolean
   /** Jugadas en UCI. */
   moves: string[]
@@ -26,8 +26,10 @@ const KEY = 'play.current'
 export async function loadPlay(db: ChessBroDB = defaultDb): Promise<PlayState | null> {
   try {
     const v = JSON.parse((await getSetting(KEY, db)) ?? 'null') as Partial<PlayState> | null
-    if (!v || typeof v.startedAt !== 'number' || typeof v.level !== 'number' || (v.me !== 'w' && v.me !== 'b') || !Array.isArray(v.moves) || !v.moves.every((m) => typeof m === 'string')) return null
-    return { startedAt: v.startedAt, level: v.level, me: v.me, moves: v.moves, ...(v.adaptive === true ? { adaptive: true } : {}) }
+    if (!v || typeof v.startedAt !== 'number' || (typeof v.points !== 'number' && typeof (v as { level?: unknown }).level !== 'number') || (v.me !== 'w' && v.me !== 'b') || !Array.isArray(v.moves) || !v.moves.every((m) => typeof m === 'string')) return null
+    // Partidas guardadas con el modelo viejo (nivel 1 a 6): se pasan a puntos.
+    const points = typeof v.points === 'number' ? clampPoints(v.points) : pointsOfLevelValue((v as unknown as { level: number }).level)
+    return { startedAt: v.startedAt, points, me: v.me, moves: v.moves, ...(v.adaptive === true ? { adaptive: true } : {}) }
   } catch {
     return null
   }
@@ -36,15 +38,32 @@ export async function loadPlay(db: ChessBroDB = defaultDb): Promise<PlayState | 
 export const savePlay = (s: PlayState, db: ChessBroDB = defaultDb) => setSetting(KEY, JSON.stringify(s), db)
 export const clearPlay = (db: ChessBroDB = defaultDb) => setSetting(KEY, null, db)
 
-const ADAPTIVE_KEY = 'play.adaptive'
+const POINTS_KEY = 'play.points'
+const ADAPTIVE_ON_KEY = 'play.adaptiveOn'
+// Claves del modelo anterior (nivel 1 a 6): `play.adaptive` (valor con decimales) y `play.level` ('adaptive' o un id).
+const OLD_ADAPTIVE_KEY = 'play.adaptive'
+const OLD_LEVEL_KEY = 'play.level'
 
-/** Valor adaptativo guardado; la primera vez sale del nivel de partida elegido al instalar. */
-export async function getAdaptive(db: ChessBroDB = defaultDb): Promise<number> {
-  const v = Number(await getSetting(ADAPTIVE_KEY, db))
-  return Number.isFinite(v) && v >= 1 ? v : startAdaptive(levelInfo(await getLevel(db)).rating)
+/** Dificultad guardada (la usan los dos modos); la primera vez sale del nivel de partida elegido al instalar. */
+export async function getPoints(db: ChessBroDB = defaultDb): Promise<number> {
+  const v = Number(await getSetting(POINTS_KEY, db))
+  if (Number.isFinite(v) && v >= 400) return clampPoints(v)
+  const old = Number(await getSetting(OLD_ADAPTIVE_KEY, db))
+  if (Number.isFinite(old) && old >= 1) return pointsOfLevelValue(old)
+  const fixed = Number(await getSetting(OLD_LEVEL_KEY, db))
+  if (Number.isFinite(fixed) && fixed >= 1) return pointsOfLevelValue(fixed)
+  return startPoints(levelInfo(await getLevel(db)).rating) || DEFAULT_POINTS
 }
+export const setPoints = (p: number, db: ChessBroDB = defaultDb) => setSetting(POINTS_KEY, String(clampPoints(p)), db)
 
-export const adaptiveLevelNow = async (db: ChessBroDB = defaultDb) => adaptiveLevel(await getAdaptive(db))
+/** ¿Está activado el modo adaptativo? Por defecto sí (salvo que antes hayas elegido un nivel fijo). */
+export async function getAdaptiveOn(db: ChessBroDB = defaultDb): Promise<boolean> {
+  const v = await getSetting(ADAPTIVE_ON_KEY, db)
+  if (v !== null) return v === 'on'
+  const old = await getSetting(OLD_LEVEL_KEY, db)
+  return old === null || old === 'adaptive'
+}
+export const setAdaptiveOn = (on: boolean, db: ChessBroDB = defaultDb) => setSetting(ADAPTIVE_ON_KEY, on ? 'on' : 'off', db)
 
 export type PlayEnd = 'mate' | 'draw' | 'resign'
 
@@ -62,10 +81,10 @@ export async function saveFinishedGame(
   now = Date.now(),
   db: ChessBroDB = defaultDb,
 ): Promise<{ id: string; cards: number; adaptive: AdaptiveUpdate | null }> {
-  const lv = levelById(s.level)
+  const lv = levelAt(s.points)
   const myRating = levelInfo(await getLevel(db)).rating
   const me = { name: 'Vos', rating: myRating }
-  const rival = { name: `ChessBro · ${lv.name}`, rating: null }
+  const rival = { name: `ChessBro · ${s.points} (${lv.name})`, rating: null }
   const game: GameRecord = {
     id: `app-${s.startedAt}`,
     source: 'app',
@@ -88,8 +107,8 @@ export async function saveFinishedGame(
   if (s.adaptive) {
     const outcome: Outcome = winner === null ? 'draw' : (winner === 'white') === (s.me === 'w') ? 'win' : 'loss'
     const myMoves = s.moves.filter((_, i) => (i % 2 === 0) === (s.me === 'w')).length
-    adaptive = updateAdaptive(await getAdaptive(db), outcome, myMoves, assists)
-    await setSetting(ADAPTIVE_KEY, String(adaptive.value), db)
+    adaptive = updateAdaptive(await getPoints(db), outcome, myMoves, assists)
+    await setPoints(adaptive.to, db)
   }
   await clearPlay(db)
   return { id: game.id, cards: res.cards, adaptive }

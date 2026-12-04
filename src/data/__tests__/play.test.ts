@@ -1,8 +1,9 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { ChessBroDB } from '../db'
-import { getAdaptive, loadPlay, savePlay, saveFinishedGame, type PlayState } from '../play'
+import { getAdaptiveOn, getPoints, loadPlay, savePlay, saveFinishedGame, setAdaptiveOn, setPoints, type PlayState } from '../play'
 import { setLevel } from '../level'
+import { setSetting } from '../games'
 import type { PositionEval } from '../../engine/analysis'
 
 let db: ChessBroDB
@@ -13,7 +14,7 @@ beforeEach(() => {
 const ev = (cp = 0): PositionEval => ({ score: { cp }, best: null, pv: [] })
 // 6 jugadas tuyas (blancas) y 5 del rival: 11 jugadas, 12 evaluaciones. Ninguna es un error (todas con la misma eval).
 const MOVES = ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'g8f6', 'd2d3', 'f8c5', 'c2c3', 'd7d6', 'b1d2']
-const state = (over: Partial<PlayState> = {}): PlayState => ({ startedAt: 1_800_000_000_000, level: 2, me: 'w', moves: MOVES, adaptive: true, ...over })
+const state = (over: Partial<PlayState> = {}): PlayState => ({ startedAt: 1_800_000_000_000, points: 600, me: 'w', moves: MOVES, adaptive: true, ...over })
 const evals = () => Array.from({ length: MOVES.length + 1 }, () => ev())
 
 describe('partida contra la app', () => {
@@ -22,25 +23,43 @@ describe('partida contra la app', () => {
     expect(await loadPlay(db)).toEqual(state({ moves: ['e2e4'] }))
   })
 
-  it('el valor adaptativo arranca según el nivel elegido al instalar', async () => {
-    expect(await getAdaptive(db)).toBe(2) // sin nivel guardado, getLevel cae en «Hasta 800»
+  it('la dificultad arranca según el nivel elegido al instalar y se puede fijar', async () => {
+    expect(await getPoints(db)).toBe(600) // sin nivel guardado, getLevel cae en «Hasta 800»
     await setLevel('alto', db)
-    expect(await getAdaptive(db)).toBe(4)
+    expect(await getPoints(db)).toBe(1000)
+    await setPoints(1013, db)
+    expect(await getPoints(db)).toBe(1025)
+  })
+
+  it('el modo adaptativo está activado por defecto y se puede apagar', async () => {
+    expect(await getAdaptiveOn(db)).toBe(true)
+    await setAdaptiveOn(false, db)
+    expect(await getAdaptiveOn(db)).toBe(false)
+  })
+
+  it('migra lo guardado con el modelo viejo (nivel 1 a 6)', async () => {
+    await setSetting('play.adaptive', '2.5', db)
+    expect(await getPoints(db)).toBe(700)
+    await setSetting('play.level', '4', db)
+    expect(await getAdaptiveOn(db)).toBe(false) // había elegido un nivel fijo
+    await db.settings.put({ key: 'play.current', value: JSON.stringify({ startedAt: 1, level: 3, me: 'b', moves: ['e2e4'] }) })
+    expect(await loadPlay(db)).toEqual({ startedAt: 1, points: 800, me: 'b', moves: ['e2e4'] })
   })
 
   it('guarda la partida con origen app y mueve el nivel con el resultado', async () => {
     const r1 = await saveFinishedGame(state(), 'mate', 'white', evals(), 12, 0, 1_800_000_100_000, db)
-    expect(r1.adaptive).toMatchObject({ counted: true, from: 2, to: 2 })
+    expect(r1.adaptive).toEqual({ counted: true, from: 600, to: 650 })
+    expect(await getPoints(db)).toBe(650)
     const g = await db.games.get(r1.id)
     expect(g?.source).toBe('app')
     expect(g?.analysis).toBeDefined()
-    // segunda victoria seguida: sube a 3
-    const r2 = await saveFinishedGame(state({ startedAt: 1_800_000_200_000 }), 'mate', 'white', evals(), 12, 0, 1_800_000_300_000, db)
-    expect(r2.adaptive).toMatchObject({ from: 2, to: 3 })
+    // una derrota baja 50
+    const r2 = await saveFinishedGame(state({ startedAt: 1_800_000_200_000 }), 'resign', 'black', evals(), 12, 0, 1_800_000_300_000, db)
+    expect(r2.adaptive).toEqual({ counted: true, from: 650, to: 600 })
     expect(await loadPlay(db)).toBeNull()
   })
 
-  it('sin modo adaptativo no toca el nivel, y rendirse rápido tampoco', async () => {
+  it('sin modo adaptativo no toca la dificultad, y rendirse rápido tampoco', async () => {
     const r = await saveFinishedGame(state({ adaptive: undefined }), 'mate', 'white', evals(), 12, 0, 1_800_000_100_000, db)
     expect(r.adaptive).toBeNull()
     const short = state({ startedAt: 1_800_000_400_000, moves: MOVES.slice(0, 4) })

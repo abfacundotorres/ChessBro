@@ -1,10 +1,11 @@
 // Comprueba que cada nivel del rival le gana al anterior. LEVELS=1 npx vitest run src/test/levels.test.ts (tarda varios minutos).
+// LEVEL_PAIRS="700:600,625:600" compara esos puntos de la escala fina (el primero contra el segundo) en vez de los 6 niveles.
 // LEVEL_GAMES = partidas por par (por defecto 10, mitad con cada color). Escribe el marcador de cada par en LEVELS_OUT (por defecto levels.txt).
 import { describe, expect, it } from 'vitest'
 import { writeFileSync } from 'node:fs'
 import { Chess } from 'chess.js'
 import { nodeEngine } from './stockfishNode'
-import { LEVELS, chooseMove, type Level } from '../engine/opponent'
+import { LEVELS, chooseMove, levelAt, type Level } from '../engine/opponent'
 import { toCp, winPercent } from '../engine/analysis'
 
 const run = process.env.LEVELS ? describe : describe.skip
@@ -37,7 +38,23 @@ async function play(a: Level, b: Level, aWhite: boolean, seed: number): Promise<
 }
 
 run('niveles del rival', () => {
-  it('cada nivel le gana al anterior', async () => {
+  it.skipIf(!process.env.LEVEL_PAIRS)('pares de la escala fina', async () => {
+    const lines: string[] = []
+    for (const [k, pair] of (process.env.LEVEL_PAIRS ?? '').split(',').entries()) {
+      const [a, b] = pair.split(':').map(Number) as [number, number]
+      let w = 0
+      let l = 0
+      for (let g = 0; g < GAMES; g++) {
+        const r = await play(levelAt(a), levelAt(b), g % 2 === 0, 7000 * (k + 1) + g)
+        if (r > 0) w++
+        if (r < 0) l++
+      }
+      lines.push(`${a} vs ${b}: ${w} ganadas, ${GAMES - w - l} tablas, ${l} perdidas`)
+      writeFileSync(process.env.LEVELS_OUT ?? 'levels.txt', `${lines.join('\n')}\n`)
+    }
+  }, 3_000_000)
+
+  it.skipIf(!!process.env.LEVEL_PAIRS)('cada nivel le gana al anterior', async () => {
     const lines: string[] = []
     for (let i = 1; i < LEVELS.length; i++) {
       let score = 0

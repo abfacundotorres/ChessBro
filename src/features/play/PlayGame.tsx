@@ -11,7 +11,7 @@ import { clearPlay, savePlay, saveFinishedGame, type PlayEnd, type PlayState } f
 import { checkSquareOf, replay, sanToFigurine, START_FEN, tryMove, type MoveInput } from '../../engine/game'
 import { uciToMove } from '../../engine/puzzle'
 import type { PositionEval } from '../../engine/analysis'
-import { chooseMove, levelById } from '../../engine/opponent'
+import { chooseMove, levelAt } from '../../engine/opponent'
 import type { AdaptiveUpdate } from '../../engine/adaptive'
 import { feedbackFor, type Feedback } from '../../engine/playCoach'
 import { getEngine } from '../../lib/stockfish'
@@ -35,7 +35,7 @@ const TONE_BORDER: Record<Feedback['tone'], string> = {
 }
 
 export function PlayGame({ initial, onExit }: { initial: PlayState; onExit: () => void }) {
-  const level = levelById(initial.level)
+  const level = levelAt(initial.points)
   const me = initial.me
   const [moves, setMoves] = useState<string[]>(initial.moves)
   const [feedback, setFeedback] = useState<{ ply: number; fb: Feedback; fenBefore: string } | 'pensando' | null>(null)
@@ -233,7 +233,7 @@ export function PlayGame({ initial, onExit }: { initial: PlayState; onExit: () =
     <div className="flex flex-col gap-3">
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold">Contra ChessBro · {level.name}{initial.adaptive ? ' (adaptativo)' : ''}</h1>
+          <h1 className="text-xl font-bold">Contra ChessBro · {level.points}{initial.adaptive ? ' (adaptativo)' : ''}</h1>
           <p className="text-sm text-muted">Jugás con {me === 'w' ? 'blancas' : 'negras'}.</p>
         </div>
       </header>
@@ -335,12 +335,12 @@ function GameSummary({ id, cards, adaptive, hints, undos }: { id: string | null;
       {adaptive && (
         <p className="font-medium">
           {!adaptive.counted
-            ? 'Fue muy corta: no cambia tu nivel.'
+            ? 'Fue muy corta: no cambia tu dificultad.'
             : adaptive.to > adaptive.from
-              ? `Subís al nivel ${adaptive.to} (${levelById(adaptive.to).name}).`
+              ? `Sube tu dificultad: ${adaptive.from} → ${adaptive.to}.`
               : adaptive.to < adaptive.from
-                ? `Bajás al nivel ${adaptive.to} (${levelById(adaptive.to).name}): para afianzarte.`
-                : `Seguís en el nivel ${adaptive.to} (${levelById(adaptive.to).name}).`}
+                ? `Baja tu dificultad: ${adaptive.from} → ${adaptive.to}.`
+                : `Tu dificultad sigue en ${adaptive.to}.`}
         </p>
       )}
       {cards > 0 && <p>{cards === 1 ? '1 ejercicio nuevo' : `${cards} ejercicios nuevos`} en Repaso, sacados de tus errores.</p>}

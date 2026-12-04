@@ -148,8 +148,8 @@ check(true, 'puzzle sin conexión: solución mostrada y registrada')
 
 // Jugar contra la app: partida sin conexión, aviso tras tu jugada y respuesta del rival.
 await go('/jugar')
-await page.waitForSelector('text=Nivel del rival')
-await page.click('[role=radio]:has-text("Principiante")')
+await page.waitForSelector('text=Dificultad del rival')
+await page.locator('input[type=range]').fill('400')
 await page.click('[role=radio]:has-text("Blancas")')
 await page.click('text=Empezar partida')
 await page.waitForSelector('text=Tu turno.')
