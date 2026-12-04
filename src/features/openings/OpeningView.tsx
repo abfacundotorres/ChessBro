@@ -1,3 +1,4 @@
+import { StepNav } from '../../ui/StepNav'
 import { useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -48,20 +49,7 @@ function Stepper({ moves, orientation }: { moves: string[]; orientation: 'white'
   return (
     <div className="flex flex-col gap-3">
       <Board fen={view.fen} orientation={orientation} lastMove={view.lastMove} checkSquare={view.checkSquare} movableColor={null} />
-      <div className="grid grid-cols-4 gap-2">
-        <button type="button" className="btn" aria-label="Inicio" disabled={i === 0} onClick={() => setI(0)}>
-          ⏮
-        </button>
-        <button type="button" className="btn" aria-label="Anterior" disabled={i === 0} onClick={() => setI(i - 1)}>
-          ◀
-        </button>
-        <button type="button" className="btn" aria-label="Siguiente" disabled={i === moves.length} onClick={() => setI(i + 1)}>
-          ▶
-        </button>
-        <button type="button" className="btn" aria-label="Final" disabled={i === moves.length} onClick={() => setI(moves.length)}>
-          ⏭
-        </button>
-      </div>
+      <StepNav pos={i} max={moves.length} onGo={setI} />
       <MoveList startFen={START_FEN} moves={view.moves} />
     </div>
   )

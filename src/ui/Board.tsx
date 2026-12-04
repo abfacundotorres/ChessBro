@@ -170,7 +170,7 @@ export function Board({ fen, orientation = 'white', lastMove, checkSquare, movab
   }
 
   return (
-    <div className="relative w-full select-none" style={{ touchAction: 'none' }}>
+    <div className="board-wrap relative w-full select-none" data-drag={canMove && !pendingPromo ? turn : 'none'}>
       <Chessboard
         key={epoch}
         options={{

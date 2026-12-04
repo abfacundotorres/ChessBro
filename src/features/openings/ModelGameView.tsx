@@ -1,3 +1,4 @@
+import { StepNav } from '../../ui/StepNav'
 import { useMemo, useState } from 'react'
 import { Board } from '../../ui/Board'
 import { MoveList } from '../../ui/MoveList'
@@ -62,20 +63,7 @@ function Game({ game }: { game: ModelGame }) {
           <Speak text={note} auto className="shrink-0" />
         </div>
       )}
-      <div className="grid grid-cols-4 gap-2">
-        <button type="button" className="btn" aria-label="Inicio" disabled={i === 0} onClick={() => setI(0)}>
-          ⏮
-        </button>
-        <button type="button" className="btn" aria-label="Anterior" disabled={i === 0} onClick={() => setI(i - 1)}>
-          ◀
-        </button>
-        <button type="button" className="btn" aria-label="Siguiente" disabled={i === game.moves.length} onClick={() => setI(i + 1)}>
-          ▶
-        </button>
-        <button type="button" className="btn" aria-label="Final" disabled={i === game.moves.length} onClick={() => setI(game.moves.length)}>
-          ⏭
-        </button>
-      </div>
+      <StepNav pos={i} max={game.moves.length} onGo={setI} />
       <button type="button" className="btn" disabled={nextKey === undefined} onClick={() => nextKey !== undefined && setI(nextKey + 1)}>
         Próximo momento clave
       </button>

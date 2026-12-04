@@ -1,3 +1,4 @@
+import { StepNav } from '../../ui/StepNav'
 import { useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -112,12 +113,7 @@ export function GameDetail() {
         </span>
         {evalHere && <span className="font-mono tabular-nums">{scoreText(evalHere.score, fen.split(' ')[1] === 'w')}</span>}
       </div>
-      <div className="grid grid-cols-4 gap-2">
-        <button type="button" className="btn" aria-label="Inicio" onClick={() => go(0)}>⏮</button>
-        <button type="button" className="btn" aria-label="Anterior" onClick={() => go(ply - 1)}>◀</button>
-        <button type="button" className="btn" aria-label="Siguiente" onClick={() => go(ply + 1)}>▶</button>
-        <button type="button" className="btn" aria-label="Final" onClick={() => go(total)}>⏭</button>
-      </div>
+      <StepNav pos={ply} max={total} onGo={go} />
 
       {focus && ply === focus.ply && <Coach key={`${game.id}-${focus.ply}`} error={focus} />}
 

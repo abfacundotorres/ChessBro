@@ -1,3 +1,4 @@
+import { StepNav } from '../../ui/StepNav'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Board } from '../../ui/Board'
@@ -83,20 +84,7 @@ function Study({ line, onPractice }: { line: RepLine; onPractice: () => void }) 
         )}
       </p>
       {cur && note && <NoteCard ply={cur.ply} san={cur.san} mine={cur.mine} note={note} />}
-      <div className="grid grid-cols-4 gap-2">
-        <button type="button" className="btn" aria-label="Inicio" disabled={i === 0} onClick={() => setI(0)}>
-          ⏮
-        </button>
-        <button type="button" className="btn" aria-label="Anterior" disabled={i === 0} onClick={() => setI(i - 1)}>
-          ◀
-        </button>
-        <button type="button" className="btn" aria-label="Siguiente" disabled={i === steps.length} onClick={() => setI(i + 1)}>
-          ▶
-        </button>
-        <button type="button" className="btn" aria-label="Final" disabled={i === steps.length} onClick={() => setI(steps.length)}>
-          ⏭
-        </button>
-      </div>
+      <StepNav pos={i} max={steps.length} onGo={setI} />
       <MoveList startFen={steps[0]!.fenBefore} moves={view.moves} />
       <details className="rounded-xl bg-surface p-4 text-sm">
         <summary className="cursor-pointer font-semibold">La idea y el plan</summary>

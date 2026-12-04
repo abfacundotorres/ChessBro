@@ -50,26 +50,28 @@ export function Home() {
         : 'Te dejé un puzzle para hoy. ¿Lo encontrás?'
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="flex items-start justify-between gap-3">
+    <div className="flex flex-col gap-3">
+      <header className="flex items-center justify-between gap-3">
         <div>
           <p className="text-sm text-muted first-letter:uppercase">{fecha}</p>
-          <h1 className="text-3xl font-bold">Hoy</h1>
+          <h1 className="text-2xl font-bold">Hoy</h1>
         </div>
-        <Link to="/progreso" aria-label="Tu progreso" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-surface text-accent">
-          <Icon name="progreso" size={22} />
-        </Link>
+        <div className="flex items-center gap-2">
+          <StreakChip compact />
+          <Link to="/progreso" aria-label="Tu progreso" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-surface text-accent">
+            <Icon name="progreso" size={22} />
+          </Link>
+        </div>
       </header>
 
-      <div className="flex items-end gap-3">
-        <Mascot mood={mood} />
-        <div className="relative mb-2 flex-1 rounded-2xl rounded-bl-sm bg-surface p-3 text-[15px] leading-snug">
+      <div className="flex items-center gap-3">
+        <Mascot mood={mood} size={56} />
+        <div className="relative flex-1 rounded-2xl rounded-bl-sm bg-surface px-3 py-2 text-sm leading-snug">
           <p>
             <span className="font-semibold">{greetingFor(hora)}</span> {opening ? `${frase} Y de paso, conocé la ${opening.name}.` : frase}
           </p>
         </div>
       </div>
-      <StreakChip />
       <BackupReminder />
 
       {daily === 'cargando' && !error && <p className="rounded-3xl bg-surface p-8 text-center text-muted">Preparando tu puzzle…</p>}

@@ -22,6 +22,8 @@ const BASE = process.argv[2] ?? 'http://localhost:4173/ChessBro/'
 const OUT = process.argv[3] ?? '.'
 mkdirSync(OUT, { recursive: true })
 
+// «Ignored attempt to cancel a touchend event with cancelable=false»: aviso inocuo de Chrome cuando la librería del tablero llama a
+// preventDefault() al soltar mientras ya hay un scroll en curso (pasa justo al scrollear desde el tablero, que es lo que se prueba).
 const failures = []
 const check = (ok, what) => {
   console.log(`${ok ? '✓' : '✗'} ${what}`)
@@ -38,7 +40,7 @@ const errors = []
 const ctx = await browser.newContext({ ...devices['Pixel 7'], viewport: { width: 360, height: 740 } })
 const page = await ctx.newPage()
 page.on('console', (m) => {
-  if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errors.push(m.text())
+  if (m.type() === 'error' && !/Failed to load resource|net::ERR|Ignored attempt to cancel a touchend event/.test(m.text())) errors.push(m.text())
 })
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
 const diagCount = (key) =>
@@ -145,6 +147,33 @@ check((await diagCount('diag.stuckDrag.cancelled')) === 0, 'diagnóstico: los ar
 await page.click('text=Ver solución')
 await page.waitForSelector('text=Siguiente')
 check(true, 'puzzle sin conexión: solución mostrada y registrada')
+
+// Scroll sobre el tablero: un deslizamiento vertical que empieza en una casilla vacía o en una pieza que NO se puede mover tiene que scrollear
+// la página (antes el tablero entero frenaba el scroll y la pantalla «se congelaba»). Con toques reales por CDP.
+{
+  await go('/')
+  await page.waitForSelector('[data-square]', { timeout: 30000 })
+  await page.waitForTimeout(800)
+  const cdp = await ctx.newCDPSession(page)
+  const swipeFrom = async (t) => {
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await page.waitForTimeout(200)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: t.x, y: t.y }] })
+    for (let k = 1; k <= 10; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: t.x, y: t.y - 15 * k }] })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await page.waitForTimeout(400)
+    return page.evaluate(() => scrollY)
+  }
+  const pick = await page.evaluate(() => {
+    const sq = [...document.querySelectorAll('[data-square]')].slice(0, 64)
+    const solver = /Juegan negras/.test(document.body.innerText) ? 'b' : 'w'
+    const c = (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } }
+    return { empty: c(sq.find((e) => !e.querySelector('[data-piece]'))), enemy: c(sq.find((e) => e.querySelector('[data-piece]')?.getAttribute('data-piece')[0] !== solver && e.querySelector('[data-piece]'))) }
+  })
+  const yEmpty = await swipeFrom(pick.empty)
+  const yEnemy = await swipeFrom(pick.enemy)
+  check(yEmpty > 50 && yEnemy > 50, `scroll desde el tablero: casilla vacía (${Math.round(yEmpty)} px) y pieza rival (${Math.round(yEnemy)} px) scrollean la página`)
+}
 
 // Jugar contra la app: partida sin conexión, aviso tras tu jugada y respuesta del rival.
 await go('/jugar')

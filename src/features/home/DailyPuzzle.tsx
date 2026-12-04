@@ -110,14 +110,12 @@ export function DailyPuzzle({ daily, onOutcome }: { daily: DailyState; onOutcome
       : `Juegan ${side}: encontrá la mejor jugada.`
 
   return (
-    <section className="flex flex-col gap-3 rounded-3xl bg-surface p-4" aria-labelledby="daily-puzzle-title">
+    <section className="flex flex-col gap-2 rounded-3xl bg-surface p-3" aria-labelledby="daily-puzzle-title">
       <header className="flex items-center justify-between gap-2">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-accent">Puzzle del día</p>
-          <h2 id="daily-puzzle-title" className="text-xl font-bold">
-            {done ? (keys.length > 0 ? keys.map(themeLabel).join(' · ') : 'Táctica') : 'Un desafío para hoy'}
-          </h2>
-        </div>
+        <h2 id="daily-puzzle-title" className="min-w-0 text-base font-bold">
+          <span className="text-accent">Puzzle del día</span>
+          {done && <span className="font-semibold"> · {keys.length > 0 ? keys.map(themeLabel).join(' · ') : 'Táctica'}</span>}
+        </h2>
         <span className="shrink-0 whitespace-nowrap rounded-full bg-surface-2 px-3 py-1 text-sm font-semibold tabular-nums" title="Dificultad del puzzle">
           ★ {puzzle.rating}
         </span>
@@ -135,7 +133,7 @@ export function DailyPuzzle({ daily, onOutcome }: { daily: DailyState; onOutcome
 
       <p
         key={done ? 'done' : wrong ? 'wrong' : 'play'}
-        className={`text-center text-lg font-semibold ${won ? 'pop text-accent' : wrong && !done ? 'text-red-500' : ''}`}
+        className={`text-center text-base font-semibold ${won ? 'pop text-accent' : wrong && !done ? 'text-red-500' : ''}`}
         aria-live="polite"
       >
         {message}
