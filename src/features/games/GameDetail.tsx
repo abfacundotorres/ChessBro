@@ -106,6 +106,7 @@ export function GameDetail() {
       </header>
 
       <Board fen={fen} orientation={game.me === 'w' ? 'white' : 'black'} lastMove={last} checkSquare={null} movableColor={null} arrows={arrows} />
+      <StepNav pos={ply} max={total} onGo={go} />
 
       <div className="flex items-center justify-between text-sm">
         <span className="text-muted">
@@ -113,7 +114,6 @@ export function GameDetail() {
         </span>
         {evalHere && <span className="font-mono tabular-nums">{scoreText(evalHere.score, fen.split(' ')[1] === 'w')}</span>}
       </div>
-      <StepNav pos={ply} max={total} onGo={go} />
 
       {focus && ply === focus.ply && <Coach key={`${game.id}-${focus.ply}`} error={focus} />}
 

@@ -69,6 +69,7 @@ function Study({ line, onPractice }: { line: RepLine; onPractice: () => void }) 
         movableColor={null}
         arrows={cur ? [moveArrow(cur.from, cur.to, cur.mine)] : undefined}
       />
+      <StepNav pos={i} max={steps.length} onGo={setI} />
       <LineProgress steps={steps} done={i} />
       <p className="min-h-6 text-center text-sm" aria-live="polite">
         {cur ? (
@@ -84,7 +85,6 @@ function Study({ line, onPractice }: { line: RepLine; onPractice: () => void }) 
         )}
       </p>
       {cur && note && <NoteCard ply={cur.ply} san={cur.san} mine={cur.mine} note={note} />}
-      <StepNav pos={i} max={steps.length} onGo={setI} />
       <MoveList startFen={steps[0]!.fenBefore} moves={view.moves} />
       <details className="rounded-xl bg-surface p-4 text-sm">
         <summary className="cursor-pointer font-semibold">La idea y el plan</summary>

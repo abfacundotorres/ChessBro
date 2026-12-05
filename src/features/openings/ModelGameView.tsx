@@ -47,6 +47,7 @@ function Game({ game }: { game: ModelGame }) {
         </p>
       </div>
       <Board fen={view.fen} orientation={game.color === 'w' ? 'white' : 'black'} lastMove={view.lastMove} checkSquare={view.checkSquare} movableColor={null} />
+      <StepNav pos={i} max={game.moves.length} onGo={setI} />
       <p className="min-h-6 text-center text-sm">
         {cur ? (
           <span className="font-mono font-semibold">
@@ -63,7 +64,6 @@ function Game({ game }: { game: ModelGame }) {
           <Speak text={note} auto className="shrink-0" />
         </div>
       )}
-      <StepNav pos={i} max={game.moves.length} onGo={setI} />
       <button type="button" className="btn" disabled={nextKey === undefined} onClick={() => nextKey !== undefined && setI(nextKey + 1)}>
         Próximo momento clave
       </button>

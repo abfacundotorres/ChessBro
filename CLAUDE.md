@@ -33,7 +33,7 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - `src/content/` — contenido estático (currículo, temas, lecciones). Toda posición/solución
   se valida en tests con chess.js (y con Stockfish desde H2).
 - `src/features/<pantalla>/` — pantallas. `src/ui/` — componentes reutilizables (Board, MoveList).
-- `src/lib/` — integración con el navegador (PWA, motor). `src/ui/ErrorBoundary.tsx` — límite de error por pantalla (evita la pantalla en blanco). `src/ui/Icon.tsx` — íconos propios (barra y tarjetas). Colores: solo tokens de `index.css` (nada de colores sueltos; el tablero usa `--board-*`). `src/ui/StepNav.tsx` — barra fija de avance ◀ ▶ (nunca se mueve con el contenido). `src/ui/NoteCard.tsx` — tarjeta de la nota de cada jugada (flecha, etiquetas de `engine/moveTags.ts`, barra de avance).
+- `src/lib/` — integración con el navegador (PWA, motor). `src/ui/ErrorBoundary.tsx` — límite de error por pantalla (evita la pantalla en blanco). `src/ui/Icon.tsx` — íconos propios (barra y tarjetas). Colores: solo tokens de `index.css` (nada de colores sueltos; el tablero usa `--board-*`). `src/ui/StepNav.tsx` — barra de avance ◀ ▶ grande, pegada debajo del tablero (no se mueve con la nota). `src/ui/NoteCard.tsx` — tarjeta de la nota de cada jugada (flecha, etiquetas de `engine/moveTags.ts`, barra de avance).
 - `src/features/games/` — importación de Lichess, análisis y detalle de partida.
 - `src/features/lessons/`, `src/features/endgames/` — lecciones con ejercicios y finales contra el motor.
 - `src/test/` — utilidades de tests (Stockfish en Node, `verifyExercise`, `verifyMoveChallenge`) y herramientas
@@ -120,4 +120,4 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - [x] H32 Pestaña «Jugar»: partida contra la app con 6 niveles y un aviso tras cada jugada tuya (reusa el análisis y los comentarios de errores); se guarda en Partidas y sus errores van a Repaso
 - [x] H33 Nivel adaptativo en «Jugar»: sube con dos victorias seguidas y baja con dos derrotas seguidas; arranca según el nivel elegido al instalar
 - [x] H34 «Jugar»: dificultad fija o adaptativa en una escala propia de 400 a 1800 con pasos de 25 (deslizador y botones −/+)
-- [x] H35 Scroll sobre el tablero (ya no se congela la pantalla), «Hoy» más compacto y barra de avance fija con ◀ ▶ grandes en líneas, aperturas y partidas
+- [x] H35 Scroll sobre el tablero (ya no se congela la pantalla), «Hoy» más compacto y barra de avance ◀ ▶ grande pegada al tablero en líneas, aperturas y partidas
