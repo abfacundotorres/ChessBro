@@ -6,7 +6,7 @@
   (la española R/D/T/A/C no se usa online). Internamente se guarda SAN inglés y jugadas from/to.
 - **Estado de partida = posición inicial + lista de jugadas**, y la vista se deriva con
   `replay()`. Así funcionan deshacer y la triple repetición (que necesita historia).
-- **El tablero acepta clic-clic y arrastre.** Clic-clic es más cómodo con una mano en el celular.
+- **(Reemplazado en H36: solo clic-clic.)** El tablero aceptaba clic-clic y arrastre. Clic-clic es más cómodo con una mano en el celular.
 - **Coronación con selector** (no se corona dama automáticamente: la subpromoción es parte de la táctica).
 - **Colores del tablero gris azulado** (alto contraste, cómodo en claro y oscuro).
 - **Tema claro/oscuro según el sistema**, sin selector manual por ahora.
@@ -828,3 +828,8 @@
 - **Barra de avance pegada al tablero** (`ui/StepNav.tsx`, usada en estudiar líneas, aperturas, partidas de ejemplo y análisis de partidas): ◀ ▶ grandes (64 px de alto, casi todo el ancho; ⏮ ⏭ más chicos) **justo debajo del tablero**, antes de la barra de progreso, el texto de la jugada y la nota. Como el tablero siempre mide lo mismo, los botones quedan en el mismo lugar sin importar el largo de la nota, el mensaje o la lista de jugadas (antes iban después de la nota y se corrían). Una primera versión los fijaba abajo de la pantalla, sobre la barra de pestañas; Facu pidió «pegadas al tablero» y se cambió. Probado en una línea del repertorio: la barra queda a 8 px del tablero, entra completa sobre la barra de pestañas y no se mueve en 11 pasos. También avanzan con ← y → del teclado.
 - **Verificación**: e2e sin conexión suma «scroll desde el tablero» (toques por CDP: casilla vacía y pieza rival); y se ignora el aviso inocuo de Chrome «Ignored attempt to cancel a touchend event» (aparece justo al scrollear desde el tablero). **No probado en el Xiaomi real.**
 - **Si sigue molestando**: la alternativa es que en pantallas táctiles las piezas se muevan solo tocando (origen y destino) y el arrastre quede como opción. No lo hice sin consultarte porque cambia cómo jugás.
+
+## H36 — Sin arrastre
+- **Pedido**: «Quita el arrastre, yo juego con clicks». `allowDragging: false` en `ui/Board.tsx`; las jugadas son tocar la pieza y tocar el destino (con los puntos de casillas legales).
+- **Consecuencias**: ya no hace falta `touch-action: none` en ninguna pieza (el dedo sobre cualquier casilla scrollea la página, también sobre piezas propias); se eliminaron el seguro del arrastre colgado (H29), `data/diag.ts` y el bloque «Diagnóstico del tablero» de Ajustes (H31). Las claves `diag.*` que ya estén guardadas quedan inertes en la base.
+- **e2e**: los casos de arrastre se reemplazaron por «tocar una casilla ilegal no cuenta como error», «el tablero no se arrastra» y scroll desde pieza propia.

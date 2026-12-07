@@ -59,7 +59,7 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
   conectadas») sobre partidas de ejemplo y líneas a fondo, más las correcciones del H26 fijadas con chess.js. `src/test/evalfens.test.ts` (`EVALFENS=1`, `FENS_IN`/`FENS_OUT`) evalúa posiciones con Stockfish para revisar textos.
 - `src/test/steps.test.ts` (`STEPS=1`, `STEPS_OUT`) vuelca los pasos de lectura de las lecciones con su hoja de hechos de chess.js; `content/__tests__/lessonSteps.test.ts` fija lo que esos pasos afirman de sus diagramas
   (toda jugada con figura que nombra un texto tiene que existir en el diagrama).
-- `src/engine/trend.ts` + `features/plan/Trend.tsx` (tendencia semanal de precisión), `engine/backupReminder.ts` + `features/home/BackupReminder.tsx` (aviso de backup; `data/backupFile.ts` baja el archivo), `data/diag.ts` (contadores del arrastre colgado, visibles en Ajustes).
+- `src/engine/trend.ts` + `features/plan/Trend.tsx` (tendencia semanal de precisión), `engine/backupReminder.ts` + `features/home/BackupReminder.tsx` (aviso de backup; `data/backupFile.ts` baja el archivo).
 - `src/engine/opponent.ts` (niveles del rival y elección de jugada con errores a propósito), `engine/playCoach.ts` (aviso tras tu jugada), `engine/adaptive.ts` (dificultad adaptativa; la escala 400–1800 en pasos de 25 vive en `opponent.ts`), `features/play/` (pestaña Jugar), `data/play.ts` (partida en curso y guardado); `Engine.searchLines` (MultiPV) en `lib/stockfish.ts`. Herramienta: `src/test/levels.test.ts` (`LEVELS=1`, `LEVEL_GAMES`, `LEVELS_OUT`: cada nivel contra el anterior).
 - `src/engine/commentary.ts` (explicación de errores), `src/engine/speak.ts` (texto → voz), `src/lib/speech.ts` y `src/ui/Speak.tsx` (voz del navegador).
 
@@ -121,3 +121,4 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - [x] H33 Nivel adaptativo en «Jugar»: sube con dos victorias seguidas y baja con dos derrotas seguidas; arranca según el nivel elegido al instalar
 - [x] H34 «Jugar»: dificultad fija o adaptativa en una escala propia de 400 a 1800 con pasos de 25 (deslizador y botones −/+)
 - [x] H35 Scroll sobre el tablero (ya no se congela la pantalla), «Hoy» más compacto y barra de avance ◀ ▶ grande pegada al tablero en líneas, aperturas y partidas
+- [x] H36 Sin arrastre: el tablero se juega solo tocando origen y destino (el dedo sobre cualquier casilla scrollea la página); se quitan el seguro del arrastre colgado y su contador en Ajustes

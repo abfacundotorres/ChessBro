@@ -43,20 +43,6 @@ page.on('console', (m) => {
   if (m.type() === 'error' && !/Failed to load resource|net::ERR|Ignored attempt to cancel a touchend event/.test(m.text())) errors.push(m.text())
 })
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
-const diagCount = (key) =>
-  page.evaluate(
-    (k) =>
-      new Promise((res, rej) => {
-        const r = indexedDB.open('chessbro')
-        r.onerror = () => rej(r.error)
-        r.onsuccess = () => {
-          const q = r.result.transaction('settings').objectStore('settings').get(k)
-          q.onsuccess = () => res(Number(q.result?.value ?? 0))
-          q.onerror = () => rej(q.error)
-        }
-      }),
-    key,
-  )
 const sq = (s) => page.locator(`[data-square="${s}"]`)
 const go = (route) => page.goto(`${BASE}#${route}`)
 
@@ -103,52 +89,33 @@ check(/♖e4 \S+/.test(list), `el motor respondió sin conexión (${list})`)
 await go('/tactica')
 await page.waitForSelector('text=encontrá la mejor jugada', { timeout: 20000 })
 await page.waitForTimeout(900)
-// Soltar una pieza en una casilla ilegal (el rey, cuatro columnas más allá): vuelve a su lugar y NO cuenta como error.
+// Tocar una pieza y después una casilla a la que no puede ir: no mueve nada y NO cuenta como error.
 {
   const first = await page.evaluate(() => document.querySelector('[data-square]').getAttribute('data-square'))
   const king = first === 'a8' ? 'wK' : 'bK'
   const from = await page.evaluate((k) => document.querySelector(`[data-piece="${k}"]`)?.closest('[data-square]')?.getAttribute('data-square') ?? null, king)
   const col = 'abcdefgh'.indexOf(from[0])
   const to = `${'abcdefgh'[col < 4 ? col + 4 : col - 4]}${from[1]}`
+  await sq(from).click()
+  await sq(to).click()
+  await page.waitForTimeout(500)
+  const msg = await page.locator('p[aria-live=polite]').first().innerText()
+  check(/encontrá la mejor jugada/.test(msg) && (await sq(from).locator(`[data-piece="${king}"]`).count()) === 1, `tocar una casilla ilegal (${from}→${to}) no cuenta como error (mensaje: «${msg}»)`)
+  // Sin arrastre: apretar y mover el mouse sobre una pieza propia no la levanta.
   const a = await sq(from).boundingBox()
   const b = await sq(to).boundingBox()
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2)
   await page.mouse.down()
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 })
   await page.mouse.up()
-  await page.waitForTimeout(500)
-  const msg = await page.locator('p[aria-live=polite]').first().innerText()
-  check(/encontrá la mejor jugada/.test(msg) && (await sq(from).locator(`[data-piece="${king}"]`).count()) === 1, `soltar en una casilla ilegal (${from}→${to}) no cuenta como error (mensaje: «${msg}»)`)
-}
-check((await diagCount('diag.stuckDrag.cancelled')) === 0, 'diagnóstico: los arrastres normales (legales e ilegales) no cuentan como colgados')
-// Arrastre colgado: si el navegador pierde el «soltar», la pieza de origen no puede quedar atenuada para siempre.
-{
-  const first = await page.evaluate(() => document.querySelector('[data-square]').getAttribute('data-square'))
-  const king = first === 'a8' ? 'wK' : 'bK'
-  const from = await page.evaluate((k) => document.querySelector(`[data-piece="${k}"]`)?.closest('[data-square]')?.getAttribute('data-square') ?? null, king)
-  const col = 'abcdefgh'.indexOf(from[0])
-  const to = `${'abcdefgh'[col < 4 ? col + 1 : col - 1]}${from[1] === '1' ? '2' : '7'}`
-  await page.evaluate(() => {
-    window.__block = true
-    for (const t of ['pointerup', 'pointercancel', 'mouseup', 'touchend', 'touchcancel']) window.addEventListener(t, (e) => window.__block && e.stopImmediatePropagation(), true)
-  })
-  const a = await sq(from).boundingBox()
-  const b = await sq(to).boundingBox()
-  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2)
-  await page.mouse.down()
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 })
-  await page.mouse.up() // el evento de soltar no le llega a la librería
-  await page.evaluate(() => { window.__block = false })
-  await page.waitForTimeout(1200)
-  const dimmed = await page.evaluate(() => [...document.querySelectorAll('[data-square], [data-square] *')].filter((el) => getComputedStyle(el).opacity !== '1').length)
-  check(dimmed === 0, `arrastre colgado (se pierde el «soltar»): el tablero se recupera solo (${dimmed} elementos atenuados)`)
-  check((await diagCount('diag.stuckDrag.cancelled')) >= 1, 'diagnóstico: el arrastre colgado quedó contado')
+  await page.waitForTimeout(300)
+  check((await sq(from).locator(`[data-piece="${king}"]`).count()) === 1, 'el tablero no se arrastra')
 }
 await page.click('text=Ver solución')
 await page.waitForSelector('text=Siguiente')
 check(true, 'puzzle sin conexión: solución mostrada y registrada')
 
-// Scroll sobre el tablero: un deslizamiento vertical que empieza en una casilla vacía o en una pieza que NO se puede mover tiene que scrollear
+// Scroll sobre el tablero: un deslizamiento vertical que empieza en cualquier casilla (vacía, pieza rival o pieza propia) tiene que scrollear
 // la página (antes el tablero entero frenaba el scroll y la pantalla «se congelaba»). Con toques reales por CDP.
 {
   await go('/')
@@ -168,11 +135,12 @@ check(true, 'puzzle sin conexión: solución mostrada y registrada')
     const sq = [...document.querySelectorAll('[data-square]')].slice(0, 64)
     const solver = /Juegan negras/.test(document.body.innerText) ? 'b' : 'w'
     const c = (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } }
-    return { empty: c(sq.find((e) => !e.querySelector('[data-piece]'))), enemy: c(sq.find((e) => e.querySelector('[data-piece]')?.getAttribute('data-piece')[0] !== solver && e.querySelector('[data-piece]'))) }
+    return { empty: c(sq.find((e) => !e.querySelector('[data-piece]'))), enemy: c(sq.find((e) => e.querySelector('[data-piece]')?.getAttribute('data-piece')[0] !== solver && e.querySelector('[data-piece]'))), own: c(sq.find((e) => e.querySelector('[data-piece]')?.getAttribute('data-piece')[0] === solver)) }
   })
   const yEmpty = await swipeFrom(pick.empty)
   const yEnemy = await swipeFrom(pick.enemy)
-  check(yEmpty > 50 && yEnemy > 50, `scroll desde el tablero: casilla vacía (${Math.round(yEmpty)} px) y pieza rival (${Math.round(yEnemy)} px) scrollean la página`)
+  const yOwn = await swipeFrom(pick.own)
+  check(yEmpty > 50 && yEnemy > 50 && yOwn > 50, `scroll desde el tablero: casilla vacía (${Math.round(yEmpty)} px), pieza rival (${Math.round(yEnemy)} px) y pieza propia (${Math.round(yOwn)} px) scrollean la página`)
 }
 
 // Jugar contra la app: partida sin conexión, aviso tras tu jugada y respuesta del rival.

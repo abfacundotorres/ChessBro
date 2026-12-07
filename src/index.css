@@ -116,14 +116,11 @@ body {
 }
 
 /*
- * Tablero y scroll. La librería marca TODAS las piezas con `touch-action: none`, y un tablero con piezas en casi todo el
- * ancho dejaba la pantalla «congelada» al querer scrollear. Acá solo las piezas que se pueden arrastrar en este momento
- * (las del bando que mueve, con el tablero activo) frenan el scroll; el resto del tablero deja pasar el scroll vertical.
+ * Tablero y scroll. La librería marca las piezas con `touch-action: none`; como el tablero ya no se arrastra (solo se toca origen y
+ * destino), se lo pisa para que el dedo sobre cualquier casilla o pieza deje pasar el scroll vertical.
  */
 .board-wrap { touch-action: pan-y; }
 .board-wrap [data-piece] { touch-action: pan-y !important; }
-.board-wrap[data-drag='w'] [data-piece^='w'],
-.board-wrap[data-drag='b'] [data-piece^='b'] { touch-action: none !important; }
 
 @keyframes note-in {
   from {
