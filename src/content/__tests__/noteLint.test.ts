@@ -29,7 +29,7 @@ describe('notas de jugadas: afirmaciones comprobables', () => {
     }
     expect(n).toBeGreaterThan(2000)
     expect(problems).toEqual([])
-  })
+  }, 30_000) // recorre +2000 notas con chess.js: en el CI pasaba los 5 s por defecto
 
   it('el detector detecta lo que tiene que detectar', () => {
     const m = ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6']
