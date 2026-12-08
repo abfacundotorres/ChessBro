@@ -839,3 +839,8 @@
 - **Datos**: las partidas contra la app guardan `play: {points, assists}` (campo opcional, sin migración de Dexie; el backup lo conserva porque el esquema es `loose`). Las anteriores a H37 salen del número del nombre del rival («ChessBro · 650 (Fácil)»), con ayudas = 0.
 - **Lectura**: franjas de 200 puntos (la última, 1400–1800). Con menos de 3 partidas por franja no se concluye nada. «Te va bien hasta X» = la franja más alta con ≥ 60 % de puntaje; «te cuesta» = la primera franja por encima con < 40 %. No es un Elo: es resultado observado.
 - **Pendiente real**: con ~10–20 partidas suyas revisar `STEP_WIN`/`STEP_LOSS` y las anclas de `opponent.ts`.
+
+## H38 — Momentos clave al terminar una partida
+- **Qué**: el resumen de «Jugar» lista los 3 errores que más probabilidad de ganar costaron (en el orden de la partida), cada uno con la explicación «qué pasó» del coach (`coachAnswer(..., 'what')`) y un enlace. Si un tipo de error se repite (≥ 2), se nombra y se da el consejo «cómo lo evito».
+- **Enlace**: `/partidas/:id?ply=N` abre el detalle parado en ese error, con el coach abierto (`GameDetail` lee `?ply` una sola vez, ajustando estado durante el render porque la regla de lint prohíbe `setState` en efectos).
+- **Sin cambios de análisis**: reusa los errores que ya se calculan (umbrales 5/10/20). Sin errores, el resumen dice que no hubo.

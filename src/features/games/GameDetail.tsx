@@ -1,6 +1,6 @@
 import { StepNav } from '../../ui/StepNav'
 import { useMemo, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { Board } from '../../ui/Board'
@@ -30,6 +30,19 @@ export function GameDetail() {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const abort = useRef<AbortController | null>(null)
+  // `?ply=N` (desde el resumen de «Jugar»): abre la partida parada en ese error, con su explicación.
+  const [params] = useSearchParams()
+  const wanted = params.get('ply')
+  const [seeded, setSeeded] = useState<string | null>(null)
+  if (wanted !== null && seeded !== wanted && game?.analysis) {
+    // Se ajusta durante el render (patrón de React para derivar estado de lo que llega): una sola vez por `?ply`.
+    setSeeded(wanted)
+    const e = game.analysis.summary.errors.find((x) => x.ply === Number(wanted))
+    if (e) {
+      setPly(e.ply)
+      setFocus(e)
+    }
+  }
 
   const view = useMemo(() => {
     if (!game) return null
