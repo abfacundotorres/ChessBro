@@ -268,6 +268,38 @@ const BASE_LESSONS: Lesson[] = [
     exercises: lichess('skewer', 'El rey o la pieza valiosa tiene que moverse y deja a la de atrás sin protección.', 3),
   },
   {
+    id: 'amenazas',
+    band: 'b1',
+    title: '¿Qué quiere hacer el rival?',
+    summary: 'Leer la amenaza antes de seguir con tu plan y las cuatro formas de pararla.',
+    practice: 'defensiveMove',
+    steps: [
+      {
+        title: 'La pregunta antes de tu plan',
+        text: 'Casi todos los errores de tu nivel pasan por lo mismo: el rival acaba de jugar algo y vos seguís con tu idea sin mirar. Antes de mover, preguntate siempre qué quiere hacer con su última jugada. A veces la respuesta es «nada»; cuando es «algo», es lo más importante de la posición.',
+        challenge: choice(
+          '¿Qué conviene mirar primero antes de mover?',
+          ['Qué quiere hacer el rival con su última jugada', 'Cuál es mi jugada más linda', 'Cuántas piezas quedan en el tablero'],
+          0,
+          'La última jugada del rival suele traer una amenaza. Si la ignorás, perdés material o la partida, sin importar lo bueno que sea tu plan.',
+        ),
+      },
+      {
+        title: 'Cómo leer la amenaza',
+        text: 'Tres cosas para mirar después de cada jugada rival:\n\n1) ¿Qué pieza se movió y qué ataca ahora?\n2) ¿Abrió una línea (columna, fila o diagonal) para otra pieza?\n3) ¿Puede dar jaque o mate en la próxima?\n\nSi alguna respuesta es «sí», ya tenés la amenaza.',
+      },
+      {
+        title: 'Cuatro formas de pararla',
+        text: 'Cuando hay una amenaza, casi siempre se responde de una de cuatro formas:\n\n• Mover la pieza amenazada.\n• Defenderla.\n• Tapar la línea de ataque con otra pieza.\n• Capturar a la pieza que amenaza.\n\nElegí la que no te deja otra debilidad. A veces la mejor respuesta es una amenaza más fuerte (un jaque, por ejemplo), pero calculala hasta el final.',
+      },
+      {
+        title: 'En los ejercicios',
+        text: 'En cada ejercicio el rival acaba de jugar algo y hay que responder. No busques tu ataque: buscá primero qué amenaza tiene y cuál es la respuesta que la para sin regalar nada. La que ves a primera vista puede no ser la mejor.',
+      },
+    ],
+    exercises: lichess('defensiveMoveEasy', 'Primero leé la amenaza del rival y después buscá la respuesta que la para sin dejarte otra debilidad.', 6),
+  },
+  {
     id: 'sacrificios',
     band: 'b1',
     title: 'Sacrificios que ganan',
@@ -528,7 +560,7 @@ const BASE_LESSONS: Lesson[] = [
 /** Orden de las lecciones en pantalla (dentro de cada banda). */
 export const ORDER = [
   'piezas-mov', 'reglas-esp', 'jaque-mate', 'seguridad', 'balanza', 'mate1', 'mate-dama', 'apertura', 'carrera', 'mi-primera-apertura', 'aperturas-negras', 'trampas',
-  'mate2', 'mates-clasicos', 'horquilla', 'clavada', 'ensartada', 'sacrificios', 'mate-torre',
+  'amenazas', 'mate2', 'mates-clasicos', 'horquilla', 'clavada', 'ensartada', 'sacrificios', 'mate-torre',
   'peones', 'piezas', 'torre', 'refugio', 'descubierta', 'desviacion', 'defensor', 'atrapada', 'cuadrado', 'oposicion', 'cerrar',
   'lucena', 'philidor', 'torre-final', 'calculo', 'profilaxis', 'transicion',
 ]
