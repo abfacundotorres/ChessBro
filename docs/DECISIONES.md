@@ -833,3 +833,9 @@
 - **Pedido**: «Quita el arrastre, yo juego con clicks». `allowDragging: false` en `ui/Board.tsx`; las jugadas son tocar la pieza y tocar el destino (con los puntos de casillas legales).
 - **Consecuencias**: ya no hace falta `touch-action: none` en ninguna pieza (el dedo sobre cualquier casilla scrollea la página, también sobre piezas propias); se eliminaron el seguro del arrastre colgado (H29), `data/diag.ts` y el bloque «Diagnóstico del tablero» de Ajustes (H31). Las claves `diag.*` que ya estén guardadas quedan inertes en la base.
 - **e2e**: los casos de arrastre se reemplazaron por «tocar una casilla ilegal no cuenta como error», «el tablero no se arrastra» y scroll desde pieza propia.
+
+## H37 — Historial en «Jugar»
+- **Por qué**: la escala 400–1800 y los pasos del adaptativo (±50) son números míos sin datos de Facu; la única forma honesta de calibrarlos es con sus partidas. Esta entrega junta esos datos y se los muestra; **no cambia ningún número del adaptativo** (sin partidas reales, cualquier ajuste sería inventado).
+- **Datos**: las partidas contra la app guardan `play: {points, assists}` (campo opcional, sin migración de Dexie; el backup lo conserva porque el esquema es `loose`). Las anteriores a H37 salen del número del nombre del rival («ChessBro · 650 (Fácil)»), con ayudas = 0.
+- **Lectura**: franjas de 200 puntos (la última, 1400–1800). Con menos de 3 partidas por franja no se concluye nada. «Te va bien hasta X» = la franja más alta con ≥ 60 % de puntaje; «te cuesta» = la primera franja por encima con < 40 %. No es un Elo: es resultado observado.
+- **Pendiente real**: con ~10–20 partidas suyas revisar `STEP_WIN`/`STEP_LOSS` y las anclas de `opponent.ts`.

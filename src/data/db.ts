@@ -37,6 +37,8 @@ export interface ReviewRecord extends ReviewCard {
 
 export interface GameRecord extends ImportedGame {
   importedAt: number
+  /** Solo en partidas contra la app: dificultad del rival (escala 400–1800) y ayudas usadas (pistas + deshacer). */
+  play?: { points: number; assists: number }
   analysis?: {
     depth: number
     evals: PositionEval[]
