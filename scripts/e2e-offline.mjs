@@ -160,6 +160,10 @@ page.once('dialog', (d) => d.accept())
 await page.click('button:has-text("Rendirme")')
 await page.waitForSelector('text=Partida guardada en Partidas', { timeout: 60000 })
 check(true, 'jugar: la partida rendida se guarda y se analiza')
+await go('/jugar')
+await page.reload() // el cambio de hash no desmonta la pantalla del resumen
+await page.waitForSelector('text=Tu historial contra ChessBro', { timeout: 20000 })
+check(true, 'jugar: el historial muestra la partida guardada')
 
 // 5) Lección con mini-juego.
 await go('/lecciones/peones')

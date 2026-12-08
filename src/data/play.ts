@@ -7,6 +7,7 @@ import { levelInfo } from '../engine/level'
 import { toDateStr } from '../engine/dates'
 import { DEFAULT_POINTS, clampPoints, levelAt, pointsOfLevelValue } from '../engine/opponent'
 import { START_FEN, type Color } from '../engine/game'
+import { pointsOfGame, type PlayGameInfo } from '../engine/playStats'
 import { startPoints, updateAdaptive, type AdaptiveUpdate, type Outcome } from '../engine/adaptive'
 
 /** Partida en curso contra la app: se guarda en cada jugada para sobrevivir a que el navegador cierre la pestaña. */
@@ -100,6 +101,7 @@ export async function saveFinishedGame(
     moves: s.moves,
     opening: null,
     importedAt: now,
+    play: { points: s.points, assists },
   }
   await db.games.put(game)
   const res = await saveAnalysis(game.id, evals, depth, toDateStr(new Date(now)), now, db)
@@ -112,4 +114,17 @@ export async function saveFinishedGame(
   }
   await clearPlay(db)
   return { id: game.id, cards: res.cards, adaptive }
+}
+
+/** Partidas terminadas contra la app, de la más vieja a la más nueva (las viejas sin marca salen del nombre del rival). */
+export async function loadPlayGames(db: ChessBroDB = defaultDb): Promise<PlayGameInfo[]> {
+  const rows = await db.games.where('id').startsWith('app-').toArray()
+  const out: PlayGameInfo[] = []
+  for (const g of rows) {
+    const points = pointsOfGame(g)
+    if (points === null) continue
+    const result: PlayGameInfo['result'] = g.winner === null ? 'draw' : (g.winner === 'white') === (g.me === 'w') ? 'win' : 'loss'
+    out.push({ points, result, accuracy: g.analysis?.summary.accuracy ?? null, assists: g.play?.assists ?? 0, createdAt: g.createdAt })
+  }
+  return out.sort((a, b) => a.createdAt - b.createdAt)
 }

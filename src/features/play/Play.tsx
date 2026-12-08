@@ -6,6 +6,7 @@ import { getSetting, setSetting } from '../../data/games'
 import { clearPlay, getAdaptiveOn, getPoints, loadPlay, savePlay, setAdaptiveOn, setPoints, type PlayState } from '../../data/play'
 import { DEFAULT_POINTS, MAX_POINTS, MIN_POINTS, STEP_POINTS, clampPoints, levelAt } from '../../engine/opponent'
 import { PlayGame } from './PlayGame'
+import { PlayStats } from './PlayStats'
 
 const TEACH_KEY = 'play.teach'
 
@@ -145,6 +146,7 @@ function Setup({ saved, onResume, onStart, onDiscard }: { saved: PlayState | nul
       <button type="button" className="btn-primary" onClick={start}>
         Empezar partida
       </button>
+      <PlayStats />
       {games > 0 && (
         <p className="text-center text-sm text-muted">
           Jugaste {games} {games === 1 ? 'partida' : 'partidas'} contra ChessBro. Las ves en <Link to="/partidas" className="underline">Partidas</Link>.

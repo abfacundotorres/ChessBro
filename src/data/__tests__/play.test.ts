@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { ChessBroDB } from '../db'
-import { getAdaptiveOn, getPoints, loadPlay, savePlay, saveFinishedGame, setAdaptiveOn, setPoints, type PlayState } from '../play'
+import { getAdaptiveOn, getPoints, loadPlay, loadPlayGames, savePlay, saveFinishedGame, setAdaptiveOn, setPoints, type PlayState } from '../play'
 import { setLevel } from '../level'
 import { setSetting } from '../games'
 import type { PositionEval } from '../../engine/analysis'
@@ -65,5 +65,20 @@ describe('partida contra la app', () => {
     const short = state({ startedAt: 1_800_000_400_000, moves: MOVES.slice(0, 4) })
     const r2 = await saveFinishedGame(short, 'resign', 'black', evals().slice(0, 5), 12, 0, 1_800_000_500_000, db)
     expect(r2.adaptive).toMatchObject({ counted: false })
+  })
+
+  it('el historial lee la dificultad y el resultado de las partidas guardadas (también las viejas, por el nombre del rival)', async () => {
+    await saveFinishedGame(state({ adaptive: false }), 'mate', 'white', evals(), 12, 2, 1_800_000_100_000, db)
+    await saveFinishedGame(state({ startedAt: 1_800_000_200_000, points: 800, adaptive: false }), 'resign', 'black', evals(), 12, 0, 1_800_000_300_000, db)
+    // Una partida guardada antes de H37: sin `play`, solo con el nombre del rival.
+    const old = await db.games.get('app-1800000000000')
+    await db.games.put({ ...old!, id: 'app-1700000000000', createdAt: 1_700_000_000_000, play: undefined, black: { name: 'ChessBro · 450 (Principiante)', rating: null } })
+    const h = await loadPlayGames(db)
+    expect(h.map((x) => [x.points, x.result, x.assists])).toEqual([
+      [450, 'win', 0],
+      [600, 'win', 2],
+      [800, 'loss', 0],
+    ])
+    expect(h[1]!.accuracy).not.toBeNull()
   })
 })
