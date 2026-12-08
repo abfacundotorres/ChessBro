@@ -10,7 +10,9 @@ import { getSetting } from '../../data/games'
 import { clearPlay, savePlay, saveFinishedGame, type PlayEnd, type PlayState } from '../../data/play'
 import { checkSquareOf, replay, sanToFigurine, START_FEN, tryMove, type MoveInput } from '../../engine/game'
 import { uciToMove } from '../../engine/puzzle'
-import type { PositionEval } from '../../engine/analysis'
+import { KIND_LABELS, type MoveError, type PositionEval } from '../../engine/analysis'
+import { coachAnswer } from '../../engine/commentary'
+import { keyMoments, repeatedKind } from '../../engine/keyMoments'
 import { chooseMove, levelAt } from '../../engine/opponent'
 import type { AdaptiveUpdate } from '../../engine/adaptive'
 import { feedbackFor, type Feedback } from '../../engine/playCoach'
@@ -343,10 +345,45 @@ function GameSummary({ id, cards, adaptive, hints, undos }: { id: string | null;
                 : `Tu dificultad sigue en ${adaptive.to}.`}
         </p>
       )}
+      {a && <KeyMoments id={id} errors={a.errors} />}
       {cards > 0 && <p>{cards === 1 ? '1 ejercicio nuevo' : `${cards} ejercicios nuevos`} en Repaso, sacados de tus errores.</p>}
       {(hints > 0 || undos > 0) && (
         <p className="text-muted">
           Usaste {hints} {hints === 1 ? 'pista' : 'pistas'} y deshiciste {undos} {undos === 1 ? 'vez' : 'veces'}: la precisión es la de la partida final, sin contar lo deshecho.
+        </p>
+      )}
+    </div>
+  )
+}
+
+const SEV_MARK = { blunder: '??', mistake: '?', inaccuracy: '?!' } as const
+
+/** Los errores más caros de la partida, cada uno con una línea que explica qué pasó y un enlace para verlo en el tablero. */
+function KeyMoments({ id, errors }: { id: string; errors: MoveError[] }) {
+  const moments = keyMoments(errors)
+  if (moments.length === 0) return <p className="font-medium">Sin errores marcados: buena partida.</p>
+  const rep = repeatedKind(errors)
+  return (
+    <div className="mt-1 flex flex-col gap-2">
+      <p className="font-semibold">{moments.length === 1 ? 'Tu momento clave' : `Tus ${moments.length} momentos clave`}</p>
+      <ul className="flex flex-col gap-2">
+        {moments.map((e) => (
+          <li key={e.ply}>
+            <Link to={`/partidas/${id}?ply=${e.ply}`} className="flex flex-col gap-0.5 rounded-xl bg-surface-2 p-3 active:scale-[0.99]">
+              <span className="font-mono font-semibold">
+                {Math.floor(e.ply / 2) + 1}
+                {e.ply % 2 ? '…' : '.'} {sanToFigurine(e.san)}
+                {SEV_MARK[e.severity]} <span className="font-sans font-normal text-muted">· mejor {sanToFigurine(e.bestSan)}</span>
+              </span>
+              <span>{coachAnswer(e, 'what')}</span>
+              <span className="text-xs text-muted">Tocá para verlo en el tablero</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {rep && (
+        <p className="text-muted">
+          Se repite: {rep.count} errores de «{KIND_LABELS[rep.kind]}». {coachAnswer(errors.find((e) => e.kind === rep.kind)!, 'avoid')}
         </p>
       )}
     </div>
