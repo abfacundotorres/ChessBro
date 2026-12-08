@@ -1,6 +1,6 @@
 import type { Challenge } from '../engine/challenge'
 import type { Exercise } from '../engine/lesson'
-import { lichess, mate1, pos } from './lessonKit'
+import { choice, lichess, mate1, pos } from './lessonKit'
 import { NEW_LESSONS } from './lessonsNuevas'
 import { ADVANCED_LESSONS } from './lessonsAvanzadas'
 import { BEGINNER_LESSONS } from './lessonsPrincipiantes'
@@ -268,6 +268,38 @@ const BASE_LESSONS: Lesson[] = [
     exercises: lichess('skewer', 'El rey o la pieza valiosa tiene que moverse y deja a la de atrás sin protección.', 3),
   },
   {
+    id: 'sacrificios',
+    band: 'b1',
+    title: 'Sacrificios que ganan',
+    summary: 'Cuándo entregar material vale la pena: tres cuentas antes de regalar.',
+    practice: 'sacrifice',
+    steps: [
+      {
+        title: 'No es regalar',
+        text: 'Un sacrificio es entregar material a propósito para conseguir algo que vale más: un mate, más material después o un ataque que no se puede parar. Si lo que recibís no es seguro, no es un sacrificio: es un error.',
+      },
+      {
+        title: 'Las tres cuentas',
+        text: 'Antes de sacrificar, hacé tres cuentas.\n\n1) ¿Cuánto entrego? (en puntos: peón 1, caballo 3, alfil 3, torre 5, dama 9).\n2) ¿Qué consigo, y es forzado? Un jaque o una captura obligan al rival a responder; una idea lenta no.\n3) ¿Qué puede contestar el rival? Si tiene una defensa que te deja sin nada, no sirve.',
+        challenge: choice(
+          '¿Cuándo vale la pena un sacrificio?',
+          ['Cuando lo que consigo después es forzado y vale más', 'Siempre que la jugada dé jaque', 'Cuando el rival tiene poco tiempo en el reloj'],
+          0,
+          'Un jaque solo no alcanza: tiene que llevar a algo concreto (mate o más material) que el rival no pueda evitar.',
+        ),
+      },
+      {
+        title: 'Qué hacen por dentro',
+        text: 'Los sacrificios de tu nivel casi siempre hacen una de estas tres cosas: sacan a una pieza que defiende, abren una columna o diagonal hacia el rey, o fuerzan una captura que deja al rey sin casillas de escape. Cuando ves una, buscá cuál de las tres está pasando.',
+      },
+      {
+        title: 'Cómo practicar',
+        text: 'En los ejercicios, mirá primero los jaques y las capturas. Si una te cuesta una pieza pero obliga al rival a responder, calculá hasta el final: el sacrificio tiene que terminar en algo concreto. Si no lo encontrás, no lo fuerces: a veces la mejor jugada es otra.',
+      },
+    ],
+    exercises: lichess('sacrifice', 'Entregás material, pero lo que viene después es forzado y vale más. Calculá la respuesta del rival hasta el final antes de soltar la pieza.', 6),
+  },
+  {
     id: 'apertura',
     band: 'b0',
     title: 'Principios de apertura',
@@ -494,9 +526,9 @@ const BASE_LESSONS: Lesson[] = [
 ]
 
 /** Orden de las lecciones en pantalla (dentro de cada banda). */
-const ORDER = [
+export const ORDER = [
   'piezas-mov', 'reglas-esp', 'jaque-mate', 'seguridad', 'balanza', 'mate1', 'mate-dama', 'apertura', 'carrera', 'mi-primera-apertura', 'aperturas-negras', 'trampas',
-  'mate2', 'horquilla', 'clavada', 'ensartada', 'mate-torre',
+  'mate2', 'mates-clasicos', 'horquilla', 'clavada', 'ensartada', 'sacrificios', 'mate-torre',
   'peones', 'piezas', 'torre', 'refugio', 'descubierta', 'desviacion', 'defensor', 'atrapada', 'cuadrado', 'oposicion', 'cerrar',
   'lucena', 'philidor', 'torre-final', 'calculo', 'profilaxis', 'transicion',
 ]

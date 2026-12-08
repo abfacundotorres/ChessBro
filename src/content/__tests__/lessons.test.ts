@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
-import { LESSONS } from '../lessons'
+import { LESSONS, ORDER } from '../lessons'
 import { ENDGAMES } from '../endgames'
 import { BANDS } from '../curriculum'
 import { themeByKey } from '../themes'
@@ -23,6 +23,12 @@ describe('estructura de las lecciones', () => {
     expect(new Set(LESSONS.map((l) => l.id)).size).toBe(LESSONS.length)
     expect(new Set(allExercises.map((x) => x.ex.id)).size).toBe(allExercises.length)
     for (const l of LESSONS) expect(BANDS.some((b) => b.id === l.band)).toBe(true)
+  })
+
+  it('toda lección está en el orden de pantalla (si falta, `indexOf` da -1 y queda primera de todas)', () => {
+    for (const l of LESSONS) expect(ORDER, l.id).toContain(l.id)
+    expect(new Set(ORDER).size).toBe(ORDER.length)
+    expect(ORDER.length).toBe(LESSONS.length)
   })
 
   it('cada lección tiene pasos, y los diagramas son válidos', () => {
