@@ -22,6 +22,7 @@ export const LESSON_ICONS: Record<string, IconName> = {
   horquilla: 'rayo',
   clavada: 'rayo',
   ensartada: 'rayo',
+  sacrificios: 'rayo',
   descubierta: 'rayo',
   desviacion: 'rayo',
   defensor: 'rayo',
