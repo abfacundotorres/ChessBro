@@ -844,3 +844,9 @@
 - **Qué**: el resumen de «Jugar» lista los 3 errores que más probabilidad de ganar costaron (en el orden de la partida), cada uno con la explicación «qué pasó» del coach (`coachAnswer(..., 'what')`) y un enlace. Si un tipo de error se repite (≥ 2), se nombra y se da el consejo «cómo lo evito».
 - **Enlace**: `/partidas/:id?ply=N` abre el detalle parado en ese error, con el coach abierto (`GameDetail` lee `?ply` una sola vez, ajustando estado durante el render porque la regla de lint prohíbe `setState` en efectos).
 - **Sin cambios de análisis**: reusa los errores que ya se calculan (umbrales 5/10/20). Sin errores, el resumen dice que no hubo.
+
+## H39 — Lección «Mates clásicos»
+- **Qué**: lección `mates-clasicos` (banda 800–1100, después de «Mate en 2»): tres patrones que se repiten (Anastasia, árabe, Boden), cada uno con diagrama y dos ejercicios de mate en 1 (uno por lado del tablero). El estilo «serio» usa el mismo texto (como `mate1` y `mate2`, no tiene personajes).
+- **Qué ya existía**: el pasillo, la escalera, la coz (mate ahogado) y el pastor están en «Mate en 1: cinco patrones»; por eso no se repiten acá.
+- **Verificación**: cada ejercicio tiene un único mate en 1 (Stockfish, `verifyExercise`); los textos largos y los pasos se comprueban con chess.js (casillas que cubre cada pieza, quién protege a quién). Hubo dos errores propios atrapados antes de publicar: en el primer borrador de «árabe» la torre ya daba jaque (posición ilegal) y yo decía que la torre «cubría h8», cosa que chess.js no cuenta con el rey en medio; se reescribió como «da jaque por la columna».
+- **Fuentes**: ninguna enlazada (no pude abrir páginas externas para confirmar un enlace; no inventé uno).

@@ -12,6 +12,7 @@ export const LESSON_ICONS: Record<string, IconName> = {
   mate1: 'corona',
   'mate-dama': 'corona',
   mate2: 'corona',
+  'mates-clasicos': 'corona',
   'mate-torre': 'corona',
   seguridad: 'escudo',
   balanza: 'escudo',
