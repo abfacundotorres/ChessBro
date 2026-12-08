@@ -14,6 +14,18 @@ export const HAND_MORE: Record<string, string> = {
     'Con la dama y el rey contra el rey solo, el mate sale cuando tu rey ayuda a cubrir casillas y protege a la dama, como acá, con el rey en f7. Por eso el rey negro no puede capturarla. Ojo con el ahogado: si jugás Dg6, el rey negro no está en jaque pero tampoco tiene ninguna jugada legal, y la partida es tablas. Antes de mover, comprobá que le des jaque o que le quede al menos una jugada.',
   'm1-coz':
     'El rey negro está en h8, con su torre en g8 y sus peones en g7 y h7: él mismo se tapó todas las salidas. El caballo salta a f7 y da jaque; como el jaque de un caballo no se puede tapar y ninguna pieza negra puede capturarlo, es mate. Se llama «mate de la coz» (o mate ahogado). Cuidá que tu rey no quede encerrado en el rincón por tus propias piezas, y vigilá los caballos rivales.',
+  'mc-anastasia-1':
+    'El caballo de e7 cubre g8 y g6, el peón de g7 le tapa el paso al rey por delante y la torre da jaque por la columna h desde h3. El rey no puede quedarse en esa columna (h6 y h8 no sirven) ni ir a g8, g6 o g7, y nadie puede tapar ni capturar la torre. Es el mate de Anastasia. Para evitarlo, no dejes que un caballo rival se instale en e7 delante de tu rey enrocado.',
+  'mc-anastasia-2':
+    'Es la misma forma, pero del lado de la dama: el caballo de d7 cubre b8 y b6, el peón de b7 tapa al rey y la torre da jaque por la columna a desde a3. El rey de a7 no puede quedarse en esa columna (a6 y a8 no sirven) ni ir a b8 o b6, y en b7 está su propio peón. La torre de c8 no llega a defender. Buscá siempre qué casillas le quedan al rey antes de dar el jaque.',
+  'mc-arabe-1':
+    'El rey negro está en h8 y la torre llega a h7, a su lado. Normalmente el rey la capturaría, pero el caballo de f6 la protege. Además el caballo cubre g8 y la torre cubre g7, así que el rey no tiene adónde ir. Es el mate árabe: torre y caballo trabajando juntos contra un rey en el rincón.',
+  'mc-arabe-2':
+    'Es el mate árabe del lado de la dama: el rey está en a8 y la torre llega a a7, protegida por el caballo de c6. El caballo cubre también b8 y la torre cubre b7, así que el rey no tiene salida. Sin el caballo, la torre sola se perdería: el rey la capturaría. Cuando tengas torre y caballo cerca del rincón rival, buscá este patrón.',
+  'mc-boden-1':
+    'El rey negro está en c8 y las dos piezas que lo rodean, la torre de d8 y el caballo de d7, le tapan esas casillas. El alfil de f4 cubre b8 y c7, y el alfil que llega a a6 da jaque por la diagonal a6–c8. No hay forma de tapar la diagonal ni de capturar el alfil. Es el mate de Boden: dos alfiles en diagonales que se cruzan.',
+  'mc-boden-2':
+    'Es el mate de Boden del otro lado del tablero: el rey está en f8, con la torre en e8 y el caballo en e7 pegados. El alfil de c4 cubre g8 y f7, y el que llega a h6 da jaque por la diagonal h6–f8. El rey no tiene casillas libres ni nadie puede capturar el alfil. Para no caer, no dejes a tu rey rodeado de tus propias piezas y con dos diagonales abiertas.',
   'sq-1':
     'La regla del cuadrado: imaginá un cuadrado cuyo lado es la cantidad de casillas que le faltan al peón para coronar, a partir de la casilla del peón. Acá al peón de a4 le faltan tres jugadas, así que el cuadrado va de a4 a d1. Si el rey entra en el cuadrado cuando le toca mover, alcanza al peón; si queda afuera, el peón corona. El rey de e1 está justo afuera, pero como te toca a vos, Rd1 o Rd2 lo meten adentro.',
   'sq-3':

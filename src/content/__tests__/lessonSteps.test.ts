@@ -90,6 +90,30 @@ describe('pasos de lectura: afirmaciones concretas', () => {
     expect(after(board('mate1', 4), 'Nf7#').isCheckmate()).toBe(true)
   })
 
+  it('mates clásicos: las flechas son mate y los textos dicen lo que cubre cada pieza', () => {
+    const covers = (c: Chess, from: Square) => c.moves({ square: from, verbose: true }).map((m) => m.to)
+    // Anastasia: el caballo de e7 cubre g8 y g6; la torre de h3 cierra h8 y h6.
+    const an = board('mates-clasicos', 2)
+    expect(after(an, 'Rh3#').isCheckmate()).toBe(true)
+    const knightE7 = new Chess('7k/4N3/8/8/8/8/8/K7 w - - 0 1')
+    expect(covers(knightE7, 'e7')).toEqual(expect.arrayContaining(['g8', 'g6']))
+    expect(an.get('g7')).toMatchObject({ type: 'p', color: 'b' })
+    // Árabe: el caballo de f6 protege h7 y cubre g8; la torre de h7 cubre g7.
+    const ar = board('mates-clasicos', 3)
+    expect(ar.attackers('h7', 'w')).toContain('f6')
+    expect(ar.attackers('g8', 'w')).toContain('f6')
+    expect(after(ar, 'Rh7#').isCheckmate()).toBe(true)
+    expect(after(ar, 'Rh7#').attackers('g7', 'w')).toContain('h7')
+    // Boden: el alfil de f4 cubre b8 y c7; el de a6 da jaque; d8 y d7 son piezas del propio rey.
+    const bo = board('mates-clasicos', 4)
+    const afterBoden = after(bo, 'Ba6#')
+    expect(afterBoden.isCheckmate()).toBe(true)
+    expect(afterBoden.attackers('b8', 'w')).toContain('f4')
+    expect(afterBoden.attackers('c7', 'w')).toContain('f4')
+    expect(bo.get('d8')).toMatchObject({ type: 'r', color: 'b' })
+    expect(bo.get('d7')).toMatchObject({ type: 'n', color: 'b' })
+  })
+
   it('mate de dama: ♕c7 ahoga', () => {
     expect(after(board('mate-dama', 2), 'Qc7').isStalemate()).toBe(true)
   })

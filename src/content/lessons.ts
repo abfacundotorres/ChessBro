@@ -158,6 +158,52 @@ const BASE_LESSONS: Lesson[] = [
     exercises: lichess('mateIn2', 'Buscá primero los jaques: la jugada que deja una sola respuesta suele llevar al mate.'),
   },
   {
+    id: 'mates-clasicos',
+    band: 'b1',
+    title: 'Mates clásicos: Anastasia, árabe y Boden',
+    summary: 'Tres mates que se repiten en las partidas de tu nivel: cómo se arman y cómo no caer.',
+    practice: 'mateIn1',
+    steps: [
+      {
+        title: 'Mates con forma',
+        text: 'Muchos mates se repiten con la misma forma. Si los reconocés, los ves venir: para dártelos vos y para no caer en ellos. En los tres de esta lección, el rey está tapado por sus propias piezas (o por el borde), y un solo golpe cierra lo que queda.\n\nPreguntas para buscarlos: ¿qué casillas libres tiene el rey? ¿Cuáles puedo cubrir con un solo jaque?',
+      },
+      {
+        title: 'Mate de Anastasia',
+        text: 'Un caballo en e7 cubre g8 y g6, y el peón de g7 le tapa el paso al propio rey. Solo falta el jaque por la columna h: la torre baja a h3 y el rey no tiene adónde ir. Con la dama pasa igual.',
+        fen: '5r2/4N1pk/8/8/8/3R4/PPP5/1K6 w - - 0 1',
+        arrows: [{ from: 'd3', to: 'h3', kind: 'good' }],
+        highlights: ['e7', 'g8', 'g6'],
+      },
+      {
+        title: 'Mate árabe',
+        text: 'Rey en la esquina, un caballo en f6 y una torre que llega a h7 con jaque. El caballo protege la torre (el rey no puede capturarla) y cubre g8; la torre cubre g7. Sin caballo no hay mate: la torre sola se la come el rey.',
+        fen: '7k/p1R5/5N2/8/8/8/8/K7 w - - 0 1',
+        arrows: [{ from: 'c7', to: 'h7', kind: 'good' }],
+        highlights: ['f6', 'g8', 'g7'],
+      },
+      {
+        title: 'Mate de Boden',
+        text: 'Contra un rey que enrocó largo (queda en c8), dos alfiles que se cruzan: el de f4 cubre b8 y c7, y el que llega a a6 da jaque por la diagonal. La torre y el caballo del propio rey le tapan d8 y d7. Dos alfiles en diagonales distintas bastan.',
+        fen: '2kr4/p2n4/8/8/5B2/8/8/5BK1 w - - 0 1',
+        arrows: [{ from: 'f1', to: 'a6', kind: 'good' }],
+        highlights: ['b8', 'c7'],
+      },
+      {
+        title: 'Cómo no caer',
+        text: 'Los tres usan el mismo defecto: las piezas del propio rey le quitan las casillas de escape. Antes de enrocar, o de dejar la torre y el caballo pegados al rey, preguntate si te queda una casilla libre. Y si ves un caballo rival que puede llegar a e7 (o a f6), una torre en la columna del rey o dos alfiles apuntando a tu rincón, ahí tenés que actuar.',
+      },
+    ],
+    exercises: [
+      mate1('mc-anastasia-1', '5r2/4N1pk/8/8/8/3R4/PPP5/1K6 w - - 0 1', 'd3h3', ['d3h3'], 'Anastasia: el caballo de e7 cubre g8 y g6, el peón de g7 tapa al rey y la torre da jaque por la columna h.'),
+      mate1('mc-anastasia-2', '2r5/kp1N4/8/8/8/4R3/5PPP/6K1 w - - 0 1', 'e3a3', ['e3a3'], 'Anastasia del otro lado: el caballo de d7 cubre b8 y b6, el peón de b7 tapa al rey y la torre da jaque por la columna a.'),
+      mate1('mc-arabe-1', '7k/p1R5/5N2/8/8/8/8/K7 w - - 0 1', 'c7h7', ['c7h7'], 'Mate árabe: la torre llega a h7 protegida por el caballo de f6, que además cubre g8.'),
+      mate1('mc-arabe-2', 'k7/5R1p/2N5/8/8/8/8/6K1 w - - 0 1', 'f7a7', ['f7a7'], 'Mate árabe del otro lado: la torre llega a a7 protegida por el caballo de c6, que además cubre b8.'),
+      mate1('mc-boden-1', '2kr4/p2n4/8/8/5B2/8/8/5BK1 w - - 0 1', 'f1a6', ['f1a6'], 'Boden: el alfil de f4 cubre b8 y c7, el de a6 da jaque y la torre y el caballo rivales tapan d8 y d7.'),
+      mate1('mc-boden-2', '4rk2/4n2p/8/8/2B5/8/8/K1B5 w - - 0 1', 'c1h6', ['c1h6'], 'Boden al revés: el alfil de c4 cubre g8 y f7, el de h6 da jaque y la torre y el caballo rivales tapan e8 y e7.'),
+    ],
+  },
+  {
     id: 'horquilla',
     band: 'b1',
     title: 'Horquilla',

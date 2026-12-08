@@ -124,3 +124,4 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - [x] H36 Sin arrastre: el tablero se juega solo tocando origen y destino (el dedo sobre cualquier casilla scrollea la página); se quitan el seguro del arrastre colgado y su contador en Ajustes
 - [x] H37 «Jugar»: historial por franja de dificultad (ganadas-tablas-perdidas, precisión) y una lectura honesta de dónde te va bien y dónde te cuesta
 - [x] H38 Resumen al terminar una partida de «Jugar»: los 3 momentos clave (el error más caro de cada tramo), el tipo de error que se repite y enlace a cada uno en el tablero
+- [x] H39 Lección «Mates clásicos» (Anastasia, árabe y Boden): 3 diagramas y 6 ejercicios de mate en 1, comprobados con chess.js y Stockfish
