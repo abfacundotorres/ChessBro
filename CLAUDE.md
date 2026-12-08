@@ -22,7 +22,7 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - `node scripts/build-lesson-puzzles.mjs` — regenerar `src/content/lessonPuzzles.json` (ejercicios tácticos de las lecciones)
 - `node scripts/e2e-offline.mjs [url] [carpeta]` — prueba de punta a punta sin conexión (corre en el CI; necesita Playwright y la app
   servida con `vite preview`; ver la cabecera del script)
-- `node scripts/add-lesson-puzzles.mjs` — agrega el tema `sacrifice` a `lessonPuzzles.json` desde los subconjuntos de `public/puzzles/` (no necesita el CSV)
+- `node scripts/add-lesson-puzzles.mjs` — agrega los temas `sacrifice` y `defensiveMoveEasy` a `lessonPuzzles.json` desde los subconjuntos de `public/puzzles/` (no necesita el CSV)
 - `node scripts/build-puzzles.mjs` — regenerar `public/puzzles/` desde `data-raw/lichess_db_puzzle.csv`
   (ver cabecera del script para la descarga y descompresión)
 
@@ -127,3 +127,4 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - [x] H38 Resumen al terminar una partida de «Jugar»: los 3 momentos clave (el error más caro de cada tramo), el tipo de error que se repite y enlace a cada uno en el tablero
 - [x] H39 Lección «Mates clásicos» (Anastasia, árabe y Boden): 3 diagramas y 6 ejercicios de mate en 1, comprobados con chess.js y Stockfish
 - [x] H40 Lección «Sacrificios que ganan» (6 puzzles de Lichess verificados con Stockfish) y arreglo del orden de lecciones: «Mates clásicos» (H39) quedaba primera de todas por faltar en `ORDER`; ahora un test lo impide
+- [x] H41 Lección «¿Qué quiere hacer el rival?» (leer la amenaza y las cuatro formas de pararla) con 6 puzzles defensivos de Lichess verificados con Stockfish

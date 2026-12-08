@@ -1,8 +1,8 @@
-// Agrega a src/content/lessonPuzzles.json ejercicios de un tema sacados de los subconjuntos que ya están en public/puzzles
+// Agrega a src/content/lessonPuzzles.json ejercicios de varios temas sacados de los subconjuntos que ya están en public/puzzles
 // (no hace falta bajar la base completa de Lichess, CC0). Determinístico: menor RD, después rating, después id.
-// Uso: node scripts/add-lesson-puzzles.mjs   (idempotente: reemplaza el tema)
-// Criterio: tema principal `sacrifice`, 1 o 2 jugadas del usuario, rating 850–1150, sin otros motivos tácticos mezclados
-// (solo etiquetas de fase, mate y ataque al rey), sin repetir puzzles de otros temas. Cada puzzle se verifica con chess.js.
+// Uso: node scripts/add-lesson-puzzles.mjs   (idempotente: reemplaza cada tema y no toca los demás)
+// Criterio: 1 o 2 jugadas del usuario, RD ≤ 80, solo las etiquetas permitidas de cada tema (así no se mezclan motivos
+// tácticos), sin repetir puzzles de otros temas. Cada puzzle se verifica con chess.js.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { Chess } from 'chess.js'
 
@@ -12,29 +12,22 @@ const OUT = new URL('src/content/lessonPuzzles.json', ROOT)
 const have = JSON.parse(readFileSync(OUT, 'utf8'))
 const T = idx.themes
 const has = (mask, t) => Math.floor(mask / 2 ** T.indexOf(t)) % 2 === 1
-const ALLOWED = new Set(['sacrifice', 'mate', 'mateIn1', 'mateIn2', 'opening', 'middlegame', 'endgame', 'kingsideAttack', 'clearance', 'short', 'oneMove'])
 
-// tema → [rating mín, máx, cantidad de mate-en-2, cantidad sin mate]
-const THEME = 'sacrifice'
-const [LO, HI, WITH_MATE, WITHOUT] = [850, 1150, 4, 2]
+// Un tema por entrada. `key`: clave en lessonPuzzles.json. `source`: tema de Lichess. `allowed`: las únicas etiquetas que puede
+// tener el puzzle. `noEndgame`: descarta finales. `withMate` / `without`: cuántos puzzles con y sin mate.
+const BASE = ['mate', 'mateIn1', 'mateIn2', 'opening', 'middlegame', 'endgame', 'kingsideAttack', 'clearance', 'short', 'oneMove']
+const CONFIGS = [
+  { key: 'sacrifice', source: 'sacrifice', lo: 850, hi: 1150, withMate: 4, without: 2, allowed: new Set(['sacrifice', ...BASE]), noEndgame: false },
+  // Defenderse de una amenaza (lección «¿Qué quiere hacer el rival?»): solo de apertura y medio juego.
+  { key: 'defensiveMoveEasy', source: 'defensiveMove', lo: 700, hi: 1100, withMate: 0, without: 6, allowed: new Set(['defensiveMove', 'opening', 'middlegame', 'short', 'oneMove']), noEndgame: true },
+]
 
-// Los puzzles de otros temas no se repiten; los del propio tema se reemplazan (por eso el script es idempotente).
-const taken = new Set(Object.entries(have).filter(([k]) => k !== THEME).flatMap(([, v]) => v.map((p) => p.id)))
-const cands = []
-for (const f of ['p0800', 'p1000', 'p1200']) {
-  for (const [id, fen, moves, rating, rd, mask] of JSON.parse(readFileSync(new URL(`public/puzzles/${f}.json`, ROOT), 'utf8'))) {
-    if (!has(mask, THEME) || rating < LO || rating > HI || rd > 80 || taken.has(id)) continue
-    const m = moves.split(' ')
-    if (m.length < 2 || m.length > 4 || m.length % 2 !== 0) continue
-    if (T.some((t) => has(mask, t) && !ALLOWED.has(t))) continue
-    cands.push({ id, fen, moves: m, rating, rd, mate: has(mask, 'mate') })
-  }
-}
-cands.sort((a, b) => a.rd - b.rd || a.rating - b.rating || (a.id < b.id ? -1 : 1))
+const files = ['p0400', 'p0600', 'p0800', 'p1000', 'p1200'].map((f) => JSON.parse(readFileSync(new URL(`public/puzzles/${f}.json`, ROOT), 'utf8')))
 
-const pick = (list, n) => {
+function pick(list, n) {
   const out = []
   for (const p of list) {
+    if (out.length === n) break
     const c = new Chess(p.fen)
     try {
       c.move({ from: p.moves[0].slice(0, 2), to: p.moves[0].slice(2, 4), promotion: p.moves[0][4] })
@@ -44,11 +37,27 @@ const pick = (list, n) => {
     } catch {
       continue
     }
-    if (out.length === n) break
   }
   return out
 }
-const picked = [...pick(cands.filter((p) => p.mate), WITH_MATE), ...pick(cands.filter((p) => !p.mate), WITHOUT)].sort((a, b) => a.rating - b.rating)
-have[THEME] = picked
+
+for (const cfg of CONFIGS) {
+  // Los puzzles de otros temas no se repiten; los del propio tema se reemplazan (por eso el script es idempotente).
+  const taken = new Set(Object.entries(have).filter(([k]) => k !== cfg.key).flatMap(([, v]) => v.map((p) => p.id)))
+  const cands = []
+  for (const rows of files) {
+    for (const [id, fen, moves, rating, rd, mask] of rows) {
+      if (!has(mask, cfg.source) || rating < cfg.lo || rating > cfg.hi || rd > 80 || taken.has(id)) continue
+      const m = moves.split(' ')
+      if (m.length < 2 || m.length > 4 || m.length % 2 !== 0) continue
+      if (T.some((t) => has(mask, t) && !cfg.allowed.has(t))) continue
+      if (cfg.noEndgame && has(mask, 'endgame')) continue
+      cands.push({ id, fen, moves: m, rating, rd, mate: has(mask, 'mate') })
+    }
+  }
+  cands.sort((a, b) => a.rd - b.rd || a.rating - b.rating || (a.id < b.id ? -1 : 1))
+  const picked = [...pick(cands.filter((p) => p.mate), cfg.withMate), ...pick(cands.filter((p) => !p.mate), cfg.without)].sort((a, b) => a.rating - b.rating)
+  have[cfg.key] = picked
+  console.log(`${cfg.key}: ${picked.length} (${picked.map((p) => `${p.id}:${p.rating}`).join(', ')}) de ${cands.length} candidatos`)
+}
 writeFileSync(OUT, JSON.stringify(have, null, 1) + '\n')
-console.log(`${THEME}: ${picked.length} (${picked.map((p) => `${p.id}:${p.rating}`).join(', ')}) de ${cands.length} candidatos`)

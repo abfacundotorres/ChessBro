@@ -8,7 +8,7 @@ import { THEME_MORE } from './themeBlurbs'
 /** Herramientas para escribir lecciones. */
 
 /** Temas de los puzzles de lección que se explican con la clave de otro tema. */
-const THEME_KEY: Record<string, string> = { mateIn3: 'mateLong' }
+const THEME_KEY: Record<string, string> = { mateIn3: 'mateLong', defensiveMoveEasy: 'defensiveMove' }
 
 type RawPuzzle = { id: string; fen: string; line: string[]; rating: number }
 

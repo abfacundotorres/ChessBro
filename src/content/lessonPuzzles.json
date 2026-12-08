@@ -698,5 +698,67 @@
    ],
    "rating": 1066
   }
+ ],
+ "defensiveMoveEasy": [
+  {
+   "id": "kuNzO",
+   "fen": "5r2/1p2k1Q1/p1p2p2/2Ppp1p1/NP1b2q1/P5B1/5P2/4R1K1 b - - 1 32",
+   "line": [
+    "f8f7",
+    "g7f7",
+    "e7f7"
+   ],
+   "rating": 729
+  },
+  {
+   "id": "FA9PQ",
+   "fen": "rn2kbnr/ppp2ppp/8/3p4/3P2bq/5P2/PPP1B1PP/RNBQK1NR w KQkq - 1 7",
+   "line": [
+    "g2g3",
+    "h4e7",
+    "f3g4"
+   ],
+   "rating": 920
+  },
+  {
+   "id": "8LfJ7",
+   "fen": "r3k2r/pp1b2pp/4p3/3p2PQ/2p1qP1P/2P1P2B/PP6/R3K2R b KQkq - 4 18",
+   "line": [
+    "g7g6",
+    "h5e2",
+    "e4h1"
+   ],
+   "rating": 971
+  },
+  {
+   "id": "9uFkL",
+   "fen": "3r2k1/p6p/P1r1b1p1/R5q1/4p3/7P/1P3QP1/3B2K1 w - - 0 37",
+   "line": [
+    "a5g5",
+    "d8d1",
+    "g1h2"
+   ],
+   "rating": 991
+  },
+  {
+   "id": "SONIh",
+   "fen": "r3k2r/1p1b1pp1/p2Pp2p/4P3/3P3q/5Q2/PP4PP/2R1KR2 w kq - 1 18",
+   "line": [
+    "g2g3",
+    "h4g5",
+    "f3f7"
+   ],
+   "rating": 1089
+  },
+  {
+   "id": "1Vx8F",
+   "fen": "r2qkb1r/ppp2pp1/4b3/1Bn1P2p/4Q3/2P4P/PP1N1PP1/R1B1K2R b KQkq - 4 12",
+   "line": [
+    "c7c6",
+    "b5c6",
+    "b7c6"
+   ],
+   "rating": 1094
+  }
  ]
 }
