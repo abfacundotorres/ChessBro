@@ -7,13 +7,14 @@ import type { MissionRules } from '../engine/missions'
  * ya hizo su jugada y toca ganar material). Un test de simulación con Stockfish (`MISSIONS=1`) comprueba que cada misión
  * se puede cumplir dentro del límite de jugadas contra el rival que le toca.
  */
-export type MissionGroup = 'finales' | 'mates' | 'tacticas' | 'aventuras'
+export type MissionGroup = 'finales' | 'mates' | 'tacticas' | 'aventuras' | 'retos'
 
 export const GROUP_LABEL: Record<MissionGroup, string> = {
   finales: 'Finales: la técnica',
   mates: 'Mates en pocas jugadas',
   tacticas: 'Tácticas: ganá material',
   aventuras: 'Aventuras: cada pieza tiene su historia',
+  retos: 'Retos relámpago: rival más fuerte',
 }
 
 export interface Mission extends MissionRules {
@@ -509,9 +510,129 @@ export const MISSIONS: Mission[] = [
     tip: 'Antes de la jugada obvia, preguntate: ¿tengo un jaque o una amenaza que obligue al rival a contestar primero?',
     win: '¡Jugada intermedia! Primero el jaque, después el botín.',
   },
+  {
+    id: 'reto-ataque',
+    group: 'retos',
+    title: 'Reto: ataque al rey',
+    guide: 'dama',
+    // Puzzle de Lichess 7m8KT (kingsideAttack), juegan blancas.
+    fen: 'r4rk1/pppqn2p/3p2pB/3Pb3/2B1b3/3Q4/P1P2RPP/5RK1 w - - 0 18',
+    me: 'w',
+    objective: { kind: 'mate', maxMoves: 3 },
+    points: 1000,
+    intro: '¡Primer reto relámpago! Esta vez el rival juega más fuerte. Su rey está en apuros: tu ataque tiene que ser preciso, sin jugadas de relleno.',
+    goal: 'Dá mate en 3 jugadas o menos.',
+    tip: 'Pensá en jaques y en amenazas de mate: cada jugada tiene que obligarlo a responder.',
+    win: '¡Ataque perfecto! Mate sin darle respiro.',
+  },
+  {
+    id: 'reto-pasillo',
+    group: 'retos',
+    title: 'Reto: el pasillo, otra vez',
+    guide: 'torre',
+    // Puzzle de Lichess p8v9E (backRankMate), juegan blancas.
+    fen: '2N3k1/6pp/4p3/p2p4/3P4/P3P2P/r3n1PK/5R2 w - - 5 38',
+    me: 'w',
+    objective: { kind: 'mate', maxMoves: 3 },
+    points: 1000,
+    intro: 'Ya conocés el pasillo. Ahora el rival juega mejor: contá bien antes de mover, porque el mate está a pocas jugadas.',
+    goal: 'Dá mate en 3 jugadas o menos.',
+    tip: 'Buscá jaques en la última fila y fijate qué casillas le quedan al rey.',
+    win: '¡Pasillo conquistado! Sin defensor no hay defensa.',
+  },
+  {
+    id: 'reto-rayos',
+    group: 'retos',
+    title: 'Reto: rayos X',
+    guide: 'alfil',
+    // Puzzle de Lichess Kn7ET (xRayAttack), juegan negras.
+    fen: '4r1k1/5pp1/3R3p/1p6/p4B2/P5Pb/P4P1P/2rR2K1 b - - 11 37',
+    me: 'b',
+    objective: { kind: 'mate', maxMoves: 3 },
+    points: 1000,
+    intro: 'Rayos X nivel experto: una pieza mía mira a través de otra. Hay que acordarse de que el ataque sigue ahí aunque no se vea.',
+    goal: 'Dá mate en 3 jugadas o menos.',
+    tip: 'Mirá qué pieza tuya está en línea detrás de otra y qué pasa cuando se mueve la de adelante.',
+    win: '¡Rayos X! Atravesó la defensa.',
+  },
+  {
+    id: 'reto-via',
+    group: 'retos',
+    title: 'Reto: vía libre',
+    guide: 'torre',
+    // Puzzle de Lichess FLtMR (clearance), juegan blancas.
+    fen: 'r4rk1/4qpp1/bp2pn1p/p7/3PN3/P2Q4/1PB2PPP/R4RK1 w - - 1 19',
+    me: 'w',
+    objective: { kind: 'mate', maxMoves: 3 },
+    points: 1000,
+    intro: 'A veces el camino al mate está tapado por tu propia gente. ¡Hay que despejar con ritmo!',
+    goal: 'Dá mate en 3 jugadas o menos.',
+    tip: 'Buscá qué pieza tuya tapa una línea de ataque y adónde puede irse con tempo.',
+    win: '¡Despejado! El mate llegó solo.',
+  },
+  {
+    id: 'reto-corona',
+    group: 'retos',
+    title: 'Reto: corona a toda costa',
+    guide: 'peon',
+    // Puzzle de Lichess IVaIM (promotion), juegan negras.
+    fen: '1k6/8/PKP5/8/6p1/7p/6PP/8 b - - 0 45',
+    me: 'b',
+    objective: { kind: 'promote', maxMoves: 6 },
+    points: 1000,
+    intro: 'Un peón y mucha determinación. El rival va a intentar frenarme: no te distraigas, cada jugada tiene que acercarme a la octava fila.',
+    goal: 'Corona un peón en 6 jugadas o menos.',
+    tip: 'Contá las jugadas del peón y las del rey rival: ¿quién llega antes?',
+    win: '¡Corona lograda! Con calma y cuentas.',
+  },
+  {
+    id: 'reto-descubierta',
+    group: 'retos',
+    title: 'Reto: descubierta y corona',
+    guide: 'alfil',
+    // Puzzle de Lichess 7HXxu (discoveredAttack), juegan negras.
+    fen: '8/p7/1p1KP3/3P4/8/2P3pB/PP3k1b/8 b - - 0 38',
+    me: 'b',
+    objective: { kind: 'promote', maxMoves: 5 },
+    points: 1000,
+    intro: 'Dos temas en uno: un ataque descubierto que ocupa al rival y, mientras, un peón que corre hacia la corona.',
+    goal: 'Corona un peón en 5 jugadas o menos.',
+    tip: 'Primero la amenaza que lo distrae; después el peón avanza sin que lo puedan parar.',
+    win: '¡Doble premio! El ataque abrió el camino.',
+  },
+  {
+    id: 'reto-caceria',
+    group: 'retos',
+    title: 'Reto: la gran cacería',
+    guide: 'caballo',
+    // Puzzle de Lichess uxNFE (trappedPiece), juegan blancas.
+    fen: '5r2/4p1kp/pp1p1rp1/3P4/2P2P2/2Q1P1Rb/P4KPq/R7 w - - 3 34',
+    me: 'w',
+    objective: { kind: 'material', gain: 5, maxMoves: 6 },
+    points: 1000,
+    intro: 'La cacería de nivel difícil: la pieza rival tiene un par de salidas, pero ninguna es buena. Hay que verlas todas.',
+    goal: 'Ganá al menos 5 puntos de material en 6 jugadas.',
+    tip: 'Para cada salida de la pieza rival, preguntate si podés capturarla ahí.',
+    win: '¡Cazada! Todas sus salidas eran trampas.',
+  },
+  {
+    id: 'reto-entrometido',
+    group: 'retos',
+    title: 'Reto: el entrometido',
+    guide: 'alfil',
+    // Puzzle de Lichess fSGpy (interference), juegan blancas.
+    fen: 'r6r/1p2kp2/1bpR4/1P2p1p1/2q5/P4P1P/1Q4KN/5R2 w - - 3 32',
+    me: 'w',
+    objective: { kind: 'material', gain: 5, maxMoves: 6 },
+    points: 1000,
+    intro: 'Interferencia nivel experto: el rival conecta dos piezas por una línea y yo me meto justo en el medio.',
+    goal: 'Ganá al menos 5 puntos de material en 6 jugadas.',
+    tip: 'Buscá una línea con dos piezas rivales que se protegen y una casilla entre ellas.',
+    win: '¡Cortado! Ya no se protegen entre sí.',
+  },
 ]
 
-const GROUP_ORDER: MissionGroup[] = ['finales', 'mates', 'tacticas', 'aventuras']
+const GROUP_ORDER: MissionGroup[] = ['finales', 'mates', 'tacticas', 'aventuras', 'retos']
 // Orden de la lista y de «siguiente misión»: por grupo (la sort es estable, dentro de cada grupo queda el orden escrito).
 MISSIONS.sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group))
 
