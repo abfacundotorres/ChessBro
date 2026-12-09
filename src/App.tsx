@@ -14,6 +14,7 @@ import { Progress } from './features/plan/Plan'
 /** Cada pantalla pesada se baja aparte (y queda en la caché sin conexión): el arranque carga solo Hoy y Aprender. */
 const Learn = lazy(() => import('./features/learn/Learn').then((m) => ({ default: m.Learn })))
 const Play = lazy(() => import('./features/play/Play').then((m) => ({ default: m.Play })))
+const Missions = lazy(() => import('./features/missions/Missions').then((m) => ({ default: m.Missions })))
 const Tactics = lazy(() => import('./features/tactics/Tactics').then((m) => ({ default: m.Tactics })))
 const Repertoire = lazy(() => import('./features/repertoire/Repertoire').then((m) => ({ default: m.Repertoire })))
 const LineView = lazy(() => import('./features/repertoire/LineView').then((m) => ({ default: m.LineView })))
@@ -58,6 +59,8 @@ function RoutedScreens() {
         <Route path="/finales/:id" element={<EndgamePlay />} />
         <Route path="/tactica" element={<Tactics />} />
         <Route path="/jugar" element={<Play />} />
+        <Route path="/misiones" element={<Missions />} />
+        <Route path="/misiones/:id" element={<Missions />} />
         <Route path="/partidas" element={<Games />} />
         <Route path="/partidas/:id" element={<GameDetail />} />
         <Route path="/tablero" element={<FreeBoard />} />

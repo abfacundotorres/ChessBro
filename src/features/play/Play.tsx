@@ -7,6 +7,10 @@ import { clearPlay, getAdaptiveOn, getPoints, loadPlay, savePlay, setAdaptiveOn,
 import { DEFAULT_POINTS, MAX_POINTS, MIN_POINTS, STEP_POINTS, clampPoints, levelAt } from '../../engine/opponent'
 import { PlayGame } from './PlayGame'
 import { PlayStats } from './PlayStats'
+import { useStyle } from '../../data/style'
+import { getMissionProgress } from '../../data/missions'
+import { MISSIONS } from '../../content/missions'
+import { Guide } from '../../ui/Guides'
 
 const TEACH_KEY = 'play.teach'
 
@@ -43,6 +47,8 @@ function Setup({ saved, onResume, onStart, onDiscard }: { saved: PlayState | nul
   const lv = levelAt(points)
   const bump = (d: number) => setPickPoints(clampPoints(points + d))
   const [color, setColor] = useState<'w' | 'b' | 'random'>('w')
+  const juego = useStyle() === 'juego'
+  const missions = useLiveQuery(() => getMissionProgress(), [], {} as Record<string, number>)
 
   function start() {
     void setPoints(points)
@@ -57,6 +63,19 @@ function Setup({ saved, onResume, onStart, onDiscard }: { saved: PlayState | nul
         <h1 className="text-3xl font-bold">Jugar</h1>
         <p className="text-sm text-muted">Una partida contra ChessBro. Después de cada jugada tuya te dice cómo salió y por qué.</p>
       </header>
+
+      {juego && (
+        <Link to="/misiones" className="flex min-h-16 items-center gap-3 rounded-2xl bg-surface p-3 active:scale-[0.99]">
+          <Guide name="caballo" size={52} />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold leading-tight">Misiones con guía</span>
+            <span className="block text-sm text-muted">Partidas cortas con un objetivo: dar mate, coronar, ganar una pieza.</span>
+          </span>
+          <span className="shrink-0 text-sm tabular-nums text-muted">
+            {MISSIONS.filter((m) => (missions[m.id] ?? 0) > 0).length}/{MISSIONS.length}
+          </span>
+        </Link>
+      )}
 
       {saved && (
         <section className="flex flex-col gap-2 rounded-2xl bg-surface p-4" aria-label="Partida en curso">

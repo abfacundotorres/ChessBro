@@ -62,6 +62,7 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
   (toda jugada con figura que nombra un texto tiene que existir en el diagrama).
 - `src/engine/trend.ts` + `features/plan/Trend.tsx` (tendencia semanal de precisión), `engine/backupReminder.ts` + `features/home/BackupReminder.tsx` (aviso de backup; `data/backupFile.ts` baja el archivo).
 - `src/engine/opponent.ts` (niveles del rival y elección de jugada con errores a propósito), `engine/playCoach.ts` (aviso tras tu jugada), `engine/adaptive.ts` (dificultad adaptativa; la escala 400–1800 en pasos de 25 vive en `opponent.ts`), `engine/playStats.ts` + `features/play/PlayStats.tsx` (historial por franja de dificultad), `engine/keyMoments.ts` (3 errores más caros al terminar una partida; enlazan a `/partidas/:id?ply=N`), `features/play/` (pestaña Jugar), `data/play.ts` (partida en curso y guardado); `Engine.searchLines` (MultiPV) en `lib/stockfish.ts`. Herramienta: `src/test/levels.test.ts` (`LEVELS=1`, `LEVEL_GAMES`, `LEVELS_OUT`: cada nivel contra el anterior).
+- `src/engine/missions.ts` (juez de misiones: mate, coronar o ganar material en N jugadas; estrellas) + `content/missions.ts` (8 misiones con guía) + `data/missions.ts` (estrellas guardadas) + `features/missions/` (lista y partida con el guía que explica antes y después de cada jugada; solo estilo Juego, enlace desde «Jugar»). Herramienta: `src/test/missions.test.ts` (`MISSIONS=1`, `MISSION_RUNS`, `MISSIONS_OUT`: un jugador fuerte las cumple contra el rival de cada una).
 - `src/engine/commentary.ts` (explicación de errores), `src/engine/speak.ts` (texto → voz), `src/lib/speech.ts` y `src/ui/Speak.tsx` (voz del navegador).
 
 ## Convenciones
@@ -128,3 +129,4 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - [x] H39 Lección «Mates clásicos» (Anastasia, árabe y Boden): 3 diagramas y 6 ejercicios de mate en 1, comprobados con chess.js y Stockfish
 - [x] H40 Lección «Sacrificios que ganan» (6 puzzles de Lichess verificados con Stockfish) y arreglo del orden de lecciones: «Mates clásicos» (H39) quedaba primera de todas por faltar en `ORDER`; ahora un test lo impide
 - [x] H41 Lección «¿Qué quiere hacer el rival?» (leer la amenaza y las cuatro formas de pararla) con 6 puzzles defensivos de Lichess verificados con Stockfish
+- [x] H42 Misiones con guía: 8 mini-partidas con objetivo (mate, coronar, ganar material) contra la app, con un guía que habla antes y comenta cada jugada, estrellas y avance guardado

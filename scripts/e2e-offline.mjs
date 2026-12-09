@@ -167,6 +167,18 @@ await page.reload() // el cambio de hash no desmonta la pantalla del resumen
 await page.waitForSelector('text=Tu historial contra ChessBro', { timeout: 20000 })
 check(true, 'jugar: el historial muestra la partida guardada')
 
+// Misiones: partida corta con guía, sin conexión. «La pieza colgada»: ♕xh8 gana una torre.
+await go('/misiones/peon-cuelga')
+await page.waitForSelector('text=dice:', { timeout: 20000 })
+await sq('d4').click()
+await sq('h8').click()
+await page.waitForSelector('[aria-label=Resultado]', { timeout: 40000 })
+check(/Gratis/.test(await page.locator('[aria-label=Resultado]').innerText()), 'misiones: ganar la misión muestra el resultado y las estrellas')
+await go('/jugar')
+await page.reload()
+await page.waitForSelector('text=Misiones con guía', { timeout: 20000 })
+check(/1\/8/.test(await page.locator('a[href="#/misiones"]').innerText()), 'misiones: el avance se guarda (1/8)')
+
 // 5) Lección con mini-juego.
 await go('/lecciones/peones')
 await page.click('text=Siguiente')
