@@ -13,6 +13,27 @@ const run = process.env.MISSIONS ? describe : describe.skip
 const RUNS = Number(process.env.MISSION_RUNS ?? 3)
 const USER_DEPTH = 10
 
+// Distancia en jugadas de una pieza (caballo o rey) en tablero vacío: sirve para guiar al «jugador» en las misiones de llegar.
+function geoDist(piece: string, from: string, to: string): number {
+  const f = [from.charCodeAt(0) - 97, Number(from[1]) - 1]
+  const t = [to.charCodeAt(0) - 97, Number(to[1]) - 1]
+  if (piece === 'k') return Math.max(Math.abs(f[0]! - t[0]!), Math.abs(f[1]! - t[1]!))
+  const steps = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]]
+  const seen = new Set([f.join()])
+  let layer = [f]
+  for (let d = 0; layer.length; d++) {
+    if (layer.some((c) => c[0] === t[0] && c[1] === t[1])) return d
+    const next: number[][] = []
+    for (const c of layer) for (const [dx, dy] of steps) {
+      const n = [c[0]! + dx!, c[1]! + dy!]
+      if (n[0]! < 0 || n[0]! > 7 || n[1]! < 0 || n[1]! > 7 || seen.has(n.join())) continue
+      seen.add(n.join()); next.push(n)
+    }
+    layer = next
+  }
+  return 99
+}
+
 function rngOf(seed: number) {
   return () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296)
 }
@@ -33,7 +54,15 @@ run('misiones: se pueden cumplir', () => {
         while (state.status === 'playing' && moves.length < 80) {
           const legal = chess.moves({ verbose: true }).map((x) => x.from + x.to + (x.promotion ?? ''))
           let uci: string | undefined
-          if (chess.turn() === m.me) uci = (await eng.search(chess.fen(), USER_DEPTH, 1))[0]?.uci
+          const o = m.objective
+          if (chess.turn() === m.me && o.kind === 'reach') {
+            const all = chess.moves({ verbose: true }).filter((x) => x.piece === o.piece)
+            // Un jugador atento no se para donde lo capturan (si puede evitarlo).
+            const safe = all.filter((x) => { const c2 = new Chess(chess.fen()); c2.move(x); return !x.captured && !c2.isAttacked(x.to, c2.turn()) })
+            const mine = all.some((x) => x.to === o.square) ? all.filter((x) => x.to === o.square) : safe.length ? safe : all
+            mine.sort((a, b) => geoDist(o.piece, a.to, o.square) - geoDist(o.piece, b.to, o.square))
+            uci = mine[0] ? mine[0].from + mine[0].to : undefined
+          } else if (chess.turn() === m.me) uci = (await eng.search(chess.fen(), USER_DEPTH, 1))[0]?.uci
           else uci = chooseMove(await eng.search(chess.fen(), lv.depth, Math.min(lv.multipv, legal.length)), legal, lv, rng) ?? undefined
           if (!uci) break
           chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] })

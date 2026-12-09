@@ -1,4 +1,4 @@
-import { Chess, type Square } from 'chess.js'
+import { Chess, type PieceSymbol, type Square } from 'chess.js'
 import type { Color } from './game'
 
 /**
@@ -13,6 +13,10 @@ export type Objective =
   | { kind: 'promote'; maxMoves: number }
   /** Quedar con `gain` puntos de material más que al empezar (después de la respuesta del rival), en `maxMoves` jugadas. */
   | { kind: 'material'; gain: number; maxMoves: number }
+  /** Llevar tu `piece` hasta `square` (con una jugada tuya que termine ahí) en, como mucho, `maxMoves` jugadas. */
+  | { kind: 'reach'; square: Square; piece: PieceSymbol; maxMoves: number }
+  /** Aguantar `maxMoves` jugadas tuyas (con la respuesta del rival a la última) sin perder más de `maxLoss` puntos ni que te den mate. */
+  | { kind: 'survive'; maxLoss: number; maxMoves: number }
 
 export interface MissionRules {
   fen: string
@@ -20,7 +24,7 @@ export interface MissionRules {
   objective: Objective
 }
 
-export type LostReason = 'mated' | 'draw' | 'moves'
+export type LostReason = 'mated' | 'draw' | 'moves' | 'material' | 'piece' | 'piece'
 
 export interface MissionState {
   status: 'playing' | 'won' | 'lost'
@@ -64,10 +68,18 @@ export function judgeMission(m: MissionRules, moves: readonly string[]): Mission
     if (chess.isCheckmate()) return mine ? state('won') : state('lost', 'mated')
     if (chess.isGameOver()) return state('lost', 'draw')
     if (mine && o.kind === 'promote' && mv.promotion) return state('won')
+    if (mine && o.kind === 'reach' && mv.piece === o.piece && mv.to === o.square) return state('won')
+    // Si el rival se comió la pieza que había que llevar, ya no hay forma de cumplirla.
+    if (o.kind === 'reach' && !chess.board().some((row) => row.some((sq) => sq && sq.color === m.me && sq.type === o.piece))) return state('lost', 'piece')
     // El material se cuenta recién cuando el rival ya respondió (así un cambio de piezas no cuenta como ganancia a mitad de camino).
     if (!mine && o.kind === 'material' && materialBalance(chess.fen(), m.me) - start >= o.gain) return state('won')
     const spent = myMoves >= o.maxMoves
-    if (spent && (o.kind !== 'material' || !mine)) return state('lost', 'moves')
+    if (o.kind === 'survive') {
+      if (!mine) {
+        if (materialBalance(chess.fen(), m.me) - start < -o.maxLoss) return state('lost', 'material')
+        if (spent) return state('won')
+      }
+    } else if (spent && (o.kind !== 'material' || !mine)) return state('lost', 'moves')
   }
   return state('playing')
 }
@@ -76,5 +88,7 @@ export function judgeMission(m: MissionRules, moves: readonly string[]): Mission
 export function starsFor(m: MissionRules, state: MissionState, hints: number): 0 | 1 | 2 | 3 {
   if (state.status !== 'won') return 0
   if (hints > 0) return 1
+  // Aguantar: tres estrellas si no cediste nada; el resto, por jugadas usadas.
+  if (m.objective.kind === 'survive') return state.gain >= 0 ? 3 : 2
   return state.myMoves <= Math.ceil(m.objective.maxMoves * 0.7) ? 3 : 2
 }

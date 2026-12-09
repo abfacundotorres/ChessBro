@@ -176,9 +176,9 @@ await page.waitForSelector('[aria-label=Resultado]', { timeout: 40000 })
 check(/Gratis/.test(await page.locator('[aria-label=Resultado]').innerText()), 'misiones: ganar la misión muestra el resultado y las estrellas')
 await go('/jugar')
 await page.reload()
-await page.waitForSelector('a[href="#/misiones"]:has-text("1/40")', { timeout: 20000 }).then(
-  () => check(true, 'misiones: el avance se guarda (1/40)'),
-  () => check(false, 'misiones: el avance se guarda (1/40)'),
+await page.waitForSelector('a[href="#/misiones"]:has-text("1/48")', { timeout: 20000 }).then(
+  () => check(true, 'misiones: el avance se guarda (1/48)'),
+  () => check(false, 'misiones: el avance se guarda (1/48)'),
 )
 
 // 5) Lección con mini-juego.
