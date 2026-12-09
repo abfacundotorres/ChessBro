@@ -875,3 +875,7 @@
 - 16 misiones en 3 grupos (finales, mates, tácticas); la lista y «siguiente» siguen ese orden. Los puzzles nuevos salen de `lessonPuzzles.json` (mate en 2/3, doble jaque, atracción, descubierta, atrapada, ensartada).
 - Límites calibrados con la simulación (8 partidas por misión): «Rey y torre» pide 40 jugadas (el jugador fuerte llegó a 28); «Pieza sin salida» pide 3 puntos en 6 jugadas (con 5 en 5 una partida se perdía si el rival se desviaba).
 - Las tácticas se resuelven en 2–3 jugadas para un jugador fuerte: son cortas a propósito.
+
+## H44 — Más misiones (24)
+- 8 misiones nuevas desde `lessonPuzzles.json` (pistas 600–1300 de Lichess); las de 800 puntos enfrentan al rival de 800. Simulación: 8 partidas por misión, todas ganadas en 2–3 jugadas.
+- Los textos del guía son genéricos sobre el tema; solo el puzzle está verificado por el motor.
