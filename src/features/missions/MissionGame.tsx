@@ -251,6 +251,9 @@ export function MissionGame({ mission, onExit }: { mission: Mission; onExit: () 
         <section className="flex flex-col gap-3 rounded-xl bg-surface p-4" aria-label="Resultado">
           {state.status === 'won' ? (
             <>
+              <div className="pop flex justify-center" aria-hidden="true">
+                <Guide name={mission.guide} size={88} />
+              </div>
               <p className="text-center text-3xl" aria-label={`${stars ?? 0} de 3 estrellas`}>
                 {'★'.repeat(stars ?? 0)}
                 <span className="text-border">{'★'.repeat(3 - (stars ?? 0))}</span>
