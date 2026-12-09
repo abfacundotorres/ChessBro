@@ -737,7 +737,7 @@ export const MISSIONS: Mission[] = [
   {
     id: 'aguanta-5',
     group: 'defensa',
-    title: 'La muralla',
+    title: 'La muralla de caballo',
     guide: 'caballo',
     // Puzzle de Lichess SONIh (defensiveMoveEasy), juegan blancas.
     fen: 'r3k2r/1p1b1pp1/p2Pp2p/4P3/3P3q/5Q2/PP4PP/2R1KR2 w kq - 1 18',
