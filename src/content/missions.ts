@@ -7,7 +7,7 @@ import type { MissionRules } from '../engine/missions'
  * ya hizo su jugada y toca ganar material). Un test de simulación con Stockfish (`MISSIONS=1`) comprueba que cada misión
  * se puede cumplir dentro del límite de jugadas contra el rival que le toca.
  */
-export type MissionGroup = 'finales' | 'mates' | 'tacticas' | 'aventuras' | 'retos'
+export type MissionGroup = 'finales' | 'mates' | 'tacticas' | 'aventuras' | 'retos' | 'rutas' | 'defensa'
 
 export const GROUP_LABEL: Record<MissionGroup, string> = {
   finales: 'Finales: la técnica',
@@ -15,6 +15,8 @@ export const GROUP_LABEL: Record<MissionGroup, string> = {
   tacticas: 'Tácticas: ganá material',
   aventuras: 'Aventuras: cada pieza tiene su historia',
   retos: 'Retos relámpago: rival más fuerte',
+  rutas: 'Rutas: llevá tu pieza a destino',
+  defensa: 'Defensa: aguantá el ataque',
 }
 
 export interface Mission extends MissionRules {
@@ -368,10 +370,10 @@ export const MISSIONS: Mission[] = [
     // Puzzle de Lichess QlhHO (deflection), juegan blancas.
     fen: '2kr3r/1ppb1ppp/p1p5/3nPN2/5P2/2q1B3/P1PQ2PP/1R3RK1 w - - 0 16',
     me: 'w',
-    objective: { kind: 'material', gain: 5, maxMoves: 6 },
+    objective: { kind: 'material', gain: 3, maxMoves: 6 },
     points: 800,
     intro: 'A veces una pieza clave tiene un solo trabajo: proteger algo. Si la obligás a irse, lo que cuidaba queda desprotegido.',
-    goal: 'Ganá al menos 5 puntos de material en 6 jugadas.',
+    goal: 'Ganá al menos 3 puntos de material en 6 jugadas.',
     tip: 'Preguntate qué pieza rival defiende lo importante y cómo forzarla a moverse.',
     win: '¡Desviación! Se fue el defensor y cayó lo que cuidaba.',
   },
@@ -630,9 +632,126 @@ export const MISSIONS: Mission[] = [
     tip: 'Buscá una línea con dos piezas rivales que se protegen y una casilla entre ellas.',
     win: '¡Cortado! Ya no se protegen entre sí.',
   },
+  {
+    id: 'caballo-tesoro',
+    group: 'rutas',
+    title: 'El caballo y el tesoro',
+    guide: 'caballo',
+    fen: '8/8/8/3p1k2/3P4/8/8/N3K3 w - - 0 1',
+    me: 'w',
+    objective: { kind: 'reach', square: 'h8', piece: 'n', maxMoves: 14 },
+    points: 400,
+    intro: '¡Saltarín busca un tesoro! Está en la esquina h8, del otro lado del tablero. Yo salto en L y no me frena nada, pero ojo con el rey rival: si me alcanza, me come.',
+    goal: 'Llevá al caballo hasta h8 en 14 jugadas o menos.',
+    tip: 'Pensá en saltos grandes hacia el centro y de ahí a la esquina. Cada salto cambia de color de casilla. Ojo: si desaparecen todos los peones, rey y caballo contra rey son tablas.',
+    win: '¡Tesoro en el bolsillo! Saltarín da una vuelta de la victoria.',
+  },
+  {
+    id: 'caballo-viaje',
+    group: 'rutas',
+    title: 'El gran viaje del caballo',
+    guide: 'caballo',
+    fen: '8/8/8/3p1k2/3P4/8/8/3K3N w - - 0 1',
+    me: 'w',
+    objective: { kind: 'reach', square: 'a8', piece: 'n', maxMoves: 14 },
+    points: 400,
+    intro: 'Esta vez el viaje es de una esquina a la opuesta: de h1 a a8. Un caballo no corre en línea recta; zigzaguea. ¡Y hay un rey rival que no se quiere perder el paseo!',
+    goal: 'Llevá al caballo hasta a8 en 14 jugadas o menos.',
+    tip: 'Acercate por el centro y esquivá las casillas que controla el rey rival. No te comas los peones: sin ellos, rey y caballo contra rey son tablas.',
+    win: '¡Llegamos a a8! Un viaje de película.',
+  },
+  {
+    id: 'rey-cruza',
+    group: 'rutas',
+    title: 'El rey cruza el tablero',
+    guide: 'rey',
+    fen: '8/8/8/3p1k2/3P4/8/8/K7 w - - 0 1',
+    me: 'w',
+    objective: { kind: 'reach', square: 'h1', piece: 'k', maxMoves: 14 },
+    points: 400,
+    intro: 'Soy el Rey: lento pero seguro. Quiero llegar a h1, al otro lado de la primera fila. Eso sí, no puedo acercarme demasiado al rey rival: entre reyes siempre queda una casilla vacía.',
+    goal: 'Llevá al rey hasta h1 en 14 jugadas o menos.',
+    tip: 'Un paso por jugada en dirección a h1. Si el rival se acerca, rodealo sin quedar pegado.',
+    win: '¡Cruzamos! El rey llegó a h1.',
+  },
+  {
+    id: 'aguanta-1',
+    group: 'defensa',
+    title: 'El escudo de torre',
+    guide: 'torre',
+    // Puzzle de Lichess kuNzO (defensiveMoveEasy), juegan negras.
+    fen: '5r2/1p2k1Q1/p1p2p2/2Ppp1p1/NP1b2q1/P5B1/5P2/4R1K1 b - - 1 32',
+    me: 'b',
+    objective: { kind: 'survive', maxLoss: 1, maxMoves: 3 },
+    points: 600,
+    intro: 'Soy la Torre y hoy me toca defender. El rival tiene una amenaza en el aire y no podemos perder nada. Primero, mirá qué quiere hacer.',
+    goal: 'Aguantá 3 jugadas sin perder más de 1 punto.',
+    tip: 'Mirá qué amenaza el rival y buscá una jugada que la pare sin dejar nada colgado.',
+    win: '¡Defensa completa! Aguantaste con casi todo en su lugar.',
+  },
+  {
+    id: 'aguanta-2',
+    group: 'defensa',
+    title: 'Apagar el incendio',
+    guide: 'dama',
+    // Puzzle de Lichess FA9PQ (defensiveMoveEasy), juegan blancas.
+    fen: 'rn2kbnr/ppp2ppp/8/3p4/3P2bq/5P2/PPP1B1PP/RNBQK1NR w KQkq - 1 7',
+    me: 'w',
+    objective: { kind: 'survive', maxLoss: 1, maxMoves: 3 },
+    points: 600,
+    intro: '¡Majestad en problemas! Algo está por caer si no lo cubrimos. Antes de mover, preguntate qué pieza nuestra está en peligro.',
+    goal: 'Aguantá 3 jugadas sin perder más de 1 punto.',
+    tip: 'Mirá qué amenaza el rival y buscá una jugada que la pare sin dejar nada colgado.',
+    win: '¡Defensa completa! Aguantaste con casi todo en su lugar.',
+  },
+  {
+    id: 'aguanta-3',
+    group: 'defensa',
+    title: 'Cerrá la puerta',
+    guide: 'peon',
+    // Puzzle de Lichess 8LfJ7 (defensiveMoveEasy), juegan negras.
+    fen: 'r3k2r/pp1b2pp/4p3/3p2PQ/2p1qP1P/2P1P2B/PP6/R3K2R b KQkq - 4 18',
+    me: 'b',
+    objective: { kind: 'survive', maxLoss: 1, maxMoves: 3 },
+    points: 600,
+    intro: 'Soy un peón, y cuando hay amenaza, a veces yo soy la solución: puedo cerrar un camino o quitarle una casilla al atacante.',
+    goal: 'Aguantá 3 jugadas sin perder más de 1 punto.',
+    tip: 'Mirá qué amenaza el rival y buscá una jugada que la pare sin dejar nada colgado.',
+    win: '¡Defensa completa! Aguantaste con casi todo en su lugar.',
+  },
+  {
+    id: 'aguanta-4',
+    group: 'defensa',
+    title: 'Cero pánico',
+    guide: 'alfil',
+    // Puzzle de Lichess 9uFkL (defensiveMoveEasy), juegan blancas.
+    fen: '3r2k1/p6p/P1r1b1p1/R5q1/4p3/7P/1P3QP1/3B2K1 w - - 0 37',
+    me: 'w',
+    objective: { kind: 'survive', maxLoss: 1, maxMoves: 3 },
+    points: 600,
+    intro: 'Respirá. El rival atacó, pero casi siempre hay una forma tranquila de pararlo. Probemos buscarla antes de entrar en pánico.',
+    goal: 'Aguantá 3 jugadas sin perder más de 1 punto.',
+    tip: 'Mirá qué amenaza el rival y buscá una jugada que la pare sin dejar nada colgado.',
+    win: '¡Defensa completa! Aguantaste con casi todo en su lugar.',
+  },
+  {
+    id: 'aguanta-5',
+    group: 'defensa',
+    title: 'La muralla',
+    guide: 'caballo',
+    // Puzzle de Lichess SONIh (defensiveMoveEasy), juegan blancas.
+    fen: 'r3k2r/1p1b1pp1/p2Pp2p/4P3/3P3q/5Q2/PP4PP/2R1KR2 w kq - 1 18',
+    me: 'w',
+    objective: { kind: 'survive', maxLoss: 1, maxMoves: 3 },
+    points: 600,
+    intro: '¡Hora de ser muralla! Tenemos que aguantar unas jugadas sin ceder nada. Tomate tu tiempo: cada pieza tiene que estar protegida.',
+    goal: 'Aguantá 3 jugadas sin perder más de 1 punto.',
+    tip: 'Mirá qué amenaza el rival y buscá una jugada que la pare sin dejar nada colgado.',
+    win: '¡Defensa completa! Aguantaste con casi todo en su lugar.',
+  },
 ]
 
-const GROUP_ORDER: MissionGroup[] = ['finales', 'mates', 'tacticas', 'aventuras', 'retos']
+const GROUP_ORDER: MissionGroup[] = ['finales', 'mates', 'tacticas', 'aventuras', 'retos', 'rutas', 'defensa']
 // Orden de la lista y de «siguiente misión»: por grupo (la sort es estable, dentro de cada grupo queda el orden escrito).
 MISSIONS.sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group))
 

@@ -47,4 +47,19 @@ describe('misiones: juez', () => {
     expect(starsFor(rules, won(7), 0)).toBe(3)
     expect(starsFor(rules, { status: 'lost', myMoves: 10, gain: 0, reason: 'moves' }, 0)).toBe(0)
   })
+
+  it('llegar: gana al terminar la jugada de esa pieza en la casilla (y no con otra pieza)', () => {
+    const r: MissionRules = { fen: '4k3/p7/8/8/8/8/7P/N3K3 w - - 0 1', me: 'w', objective: { kind: 'reach', square: 'c2', piece: 'n', maxMoves: 3 } }
+    expect(judgeMission(r, ['a1c2'])).toMatchObject({ status: 'won', myMoves: 1 })
+    expect(judgeMission(r, ['e1d2', 'e8d8', 'd2c2']).status).toBe('playing') // el rey llegó, pero hacía falta el caballo
+    expect(judgeMission(r, ['e1d1', 'e8d8', 'd1e1', 'd8e8', 'e1d1'])).toMatchObject({ status: 'lost', reason: 'moves' })
+  })
+
+  it('aguantar: gana tras N jugadas con la respuesta del rival, y pierde si cedés más de lo permitido', () => {
+    const k: MissionRules = { fen: 'r3k3/8/8/8/8/8/PP6/4K3 w - - 0 1', me: 'w', objective: { kind: 'survive', maxLoss: 0, maxMoves: 2 } }
+    expect(judgeMission(k, ['e1d1', 'e8d8'])).toMatchObject({ status: 'playing', myMoves: 1 })
+    expect(judgeMission(k, ['e1d1', 'e8d8', 'd1e1', 'd8e8'])).toMatchObject({ status: 'won', myMoves: 2 })
+    expect(judgeMission(k, ['a2a3', 'a8a3'])).toMatchObject({ status: 'lost', reason: 'material' })
+    expect(starsFor(k, judgeMission(k, ['e1d1', 'e8d8', 'd1e1', 'd8e8']), 0)).toBe(3)
+  })
 })

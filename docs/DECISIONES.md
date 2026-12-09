@@ -886,3 +886,9 @@
 
 ## H46 — Retos relámpago (40 misiones)
 - Grupo «Retos»: 8 puzzles de `public/puzzles/` (844–1072) contra el rival de 1000. Simulación: 8 partidas por misión, todas ganadas en 2–3 jugadas. Textos de tono; solo el puzzle está verificado.
+
+## H47 — Objetivos nuevos: llegar y aguantar (48 misiones)
+- `reach`: gana al terminar una jugada tuya de esa pieza en la casilla destino; pierde si se comen la pieza o se pasan las jugadas. `survive`: gana al completar N jugadas tuyas (con la respuesta del rival) sin ceder más de `maxLoss` puntos. Estrellas de «aguantar»: 3 si no cediste nada, 2 si cediste algo, 1 con pistas.
+- «Rutas» usan peones trabados (d4/d5) para que rey y caballo contra rey no sea tablas al instante (chess.js lo da por terminado). El simulador usa distancia geométrica y esquiva casillas atacadas.
+- «Defensa» (5 puzzles defensivos de Lichess de 729 a 1089): con maxLoss 0 el jugador fuerte perdía material en 3 de 5 (los puzzles no exigen no ceder nada), así que `maxLoss` es 1; con 12 partidas, todas aguantan. Los 2 fallos de «Rutas» en 12 partidas son tablas por repetición (el simulador oscila) y 1 de 12 en caballo-viaje por jugadas; por eso se subió a 14.
+- Simulación (12 partidas): caballo-tesoro tuvo 1 tablas en 12 (ahogado o peones capturados); no es un fallo del juez. «Desviar al defensor» pasó de 5 a 3 puntos porque 1 de 12 se pasaba de jugadas.

@@ -25,8 +25,10 @@ const legalUcis = (fen: string) => new Chess(fen).moves({ verbose: true }).map((
 
 const LOST_TEXT: Record<LostReason, string> = {
   mated: 'Te dieron mate. Probemos otra vez: mirá primero qué amenaza el rival.',
-  draw: 'Quedó en tablas (ojo con el ahogado: el rey sin jugadas y sin jaque no es mate). Probemos otra vez.',
+  draw: 'Quedó en tablas (ahogado, posición repetida tres veces o falta de material). Probemos otra vez, sin repetir.',
   moves: 'Se acabaron las jugadas. Probemos otra vez, con un plan más directo.',
+  piece: 'Se comieron a tu pieza. Probemos otra vez, cuidándola del rey rival: no te pares donde te alcanza.',
+  material: 'Perdiste material. Probemos otra vez: antes de mover, mirá qué pieza amenaza el rival.',
 }
 
 const pick = <T,>(list: readonly T[], seed: number): T => list[seed % list.length]!
@@ -197,6 +199,16 @@ export function MissionGame({ mission, onExit }: { mission: Mission; onExit: () 
             Material: <span className="font-semibold">{state.gain > 0 ? `+${state.gain}` : state.gain}</span> (meta +{o.gain})
           </span>
         )}
+        {o.kind === 'survive' && (
+          <span>
+            Material: <span className="font-semibold">{state.gain > 0 ? `+${state.gain}` : state.gain}</span> (aguantá sin perder{o.maxLoss > 0 ? ` más de ${o.maxLoss}` : ''})
+          </span>
+        )}
+        {o.kind === 'reach' && (
+          <span>
+            Destino: <span className="font-semibold">{o.square}</span>
+          </span>
+        )}
       </p>
 
       <Board
@@ -207,6 +219,7 @@ export function MissionGame({ mission, onExit }: { mission: Mission; onExit: () 
         movableColor={myTurn ? me : null}
         onMove={onMove}
         arrows={arrows}
+        marks={o.kind === 'reach' ? { [o.square]: 'ok' } : undefined}
       />
 
       {!over && (
