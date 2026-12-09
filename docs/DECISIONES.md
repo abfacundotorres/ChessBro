@@ -883,3 +883,6 @@
 ## H45 — Aventuras (32 misiones)
 - Grupo nuevo «Aventuras»: 8 puzzles de `public/puzzles/` (smotheredMate, backRankMate, xRayAttack, clearance, interference, trappedPiece, promotion, intermezzo; 600–860) con intro en primera persona de la pieza-guía. Simulación: 8 partidas por misión, todas ganadas en 1–3 jugadas.
 - Las introducciones son de tono, no afirman casillas; solo el puzzle está verificado por el motor.
+
+## H46 — Retos relámpago (40 misiones)
+- Grupo «Retos»: 8 puzzles de `public/puzzles/` (844–1072) contra el rival de 1000. Simulación: 8 partidas por misión, todas ganadas en 2–3 jugadas. Textos de tono; solo el puzzle está verificado.
