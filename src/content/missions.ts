@@ -7,12 +7,13 @@ import type { MissionRules } from '../engine/missions'
  * ya hizo su jugada y toca ganar material). Un test de simulación con Stockfish (`MISSIONS=1`) comprueba que cada misión
  * se puede cumplir dentro del límite de jugadas contra el rival que le toca.
  */
-export type MissionGroup = 'finales' | 'mates' | 'tacticas'
+export type MissionGroup = 'finales' | 'mates' | 'tacticas' | 'aventuras'
 
 export const GROUP_LABEL: Record<MissionGroup, string> = {
   finales: 'Finales: la técnica',
   mates: 'Mates en pocas jugadas',
   tacticas: 'Tácticas: ganá material',
+  aventuras: 'Aventuras: cada pieza tiene su historia',
 }
 
 export interface Mission extends MissionRules {
@@ -388,9 +389,129 @@ export const MISSIONS: Mission[] = [
     tip: 'Mirá qué pieza rival frena al peón y cómo sacarla de en medio con tempo.',
     win: '¡Corona! El peón llegó a destino.',
   },
+  {
+    id: 'beso-caballo',
+    group: 'aventuras',
+    title: 'El beso del caballo',
+    guide: 'caballo',
+    // Puzzle de Lichess YVqnR (smotheredMate), juegan negras.
+    fen: '3rr1k1/1b3pbp/1qnpp1p1/p1p4n/1p2PP2/2PP3P/PP1NB1PN/1R1Q1RBK b - - 3 18',
+    me: 'b',
+    objective: { kind: 'mate', maxMoves: 2 },
+    points: 600,
+    intro: '¡Hola, soy Saltarín! Hoy el rey rival está muy apretado: sus propias piezas le tapan todas las salidas. Y a mí me encanta meterme por los huecos.',
+    goal: 'Dá mate en 2 jugadas o menos.',
+    tip: 'Mirá al rey enemigo: ¿tiene alguna casilla libre? Si no, un jaque de caballo puede ser mate.',
+    win: '¡Mate de la coz! Saltarín te dedica este salto.',
+  },
+  {
+    id: 'pasillo-torre',
+    group: 'aventuras',
+    title: 'El pasillo secreto',
+    guide: 'torre',
+    // Puzzle de Lichess Gme2k (backRankMate), juegan negras.
+    fen: '8/ppp3k1/3rR1pp/8/5Q2/8/PPP2PPP/6K1 b - - 0 31',
+    me: 'b',
+    objective: { kind: 'mate', maxMoves: 3 },
+    points: 600,
+    intro: '¡Torre al habla! El rey rival se encerró solo detrás de sus peones, sin una sola ventana. Si le caemos por el pasillo de atrás, no tiene dónde ir.',
+    goal: 'Dá mate en 3 jugadas o menos.',
+    tip: 'Buscá una fila del fondo donde tu torre dé jaque y el rey no pueda escapar por delante.',
+    win: '¡Pasillo cerrado! Mate sin una ventana abierta.',
+  },
+  {
+    id: 'rayos-x-alfil',
+    group: 'aventuras',
+    title: 'Visión de rayos X',
+    guide: 'alfil',
+    // Puzzle de Lichess IxjZr (xRayAttack), juegan blancas.
+    fen: '1Q2q1k1/5p1p/6pP/8/r1pPr3/8/P4PP1/4R1K1 w - - 2 31',
+    me: 'w',
+    objective: { kind: 'mate', maxMoves: 3 },
+    points: 600,
+    intro: 'Yo soy el Alfil y tengo superpoderes: veo a través de las piezas. Si una de las mías está en el camino, mi ataque pasa igual en cuanto se aparta.',
+    goal: 'Dá mate en 3 jugadas o menos.',
+    tip: 'Fijate qué línea tenés cargada detrás de otra pieza y cómo usarla cuando se aparte.',
+    win: '¡Rayos X! El ataque atravesó todo.',
+  },
+  {
+    id: 'despejar-via',
+    group: 'aventuras',
+    title: 'Despejar la vía',
+    guide: 'dama',
+    // Puzzle de Lichess 2ZOoz (clearance), juegan blancas.
+    fen: 'r2q1rk1/3bbpp1/p3pn2/1p5p/1n1PN2P/3Q1NB1/PP3PP1/1B1R1RK1 w - - 3 19',
+    me: 'w',
+    objective: { kind: 'mate', maxMoves: 3 },
+    points: 800,
+    intro: '¡Majestad al mando! A veces mi camino hacia el rey rival está tapado por mi propia gente. Hay que pedirles que se hagan a un lado, y con elegancia.',
+    goal: 'Dá mate en 3 jugadas o menos.',
+    tip: 'Buscá qué pieza tuya te estorba y adónde puede irse dando jaque o con amenaza.',
+    win: '¡Vía libre! La dama pasó directo al mate.',
+  },
+  {
+    id: 'entrometido',
+    group: 'aventuras',
+    title: 'El entrometido',
+    guide: 'alfil',
+    // Puzzle de Lichess Qrfcc (interference), juegan blancas.
+    fen: '3k4/1r4r1/3P1p1p/4p1p1/8/Qn4PP/5P2/6K1 w - - 1 39',
+    me: 'w',
+    objective: { kind: 'material', gain: 3, maxMoves: 6 },
+    points: 800,
+    intro: 'Soy el Alfil Entrometido: me meto justo en medio de dos piezas rivales que se cuidaban entre sí, y les corto la comunicación.',
+    goal: 'Ganá al menos 3 puntos de material en 6 jugadas.',
+    tip: 'Buscá dos piezas rivales que se protegen en línea y una casilla entre ellas donde puedas ponerte.',
+    win: '¡Interferencia! Cortaste la defensa y cayó una pieza.',
+  },
+  {
+    id: 'cazar-pieza',
+    group: 'aventuras',
+    title: 'La gran cacería',
+    guide: 'caballo',
+    // Puzzle de Lichess 7aBNI (trappedPiece), juegan blancas.
+    fen: '6k1/5ppp/p3p3/1p4n1/3p4/P2P1P2/1PB2PK1/8 w - - 2 34',
+    me: 'w',
+    objective: { kind: 'material', gain: 3, maxMoves: 6 },
+    points: 800,
+    intro: '¡Hoy salimos de caza! Hay una pieza rival que se metió en un callejón y no tiene salida. No hace falta atacarla fuerte: hay que cerrarle la puerta.',
+    goal: 'Ganá al menos 3 puntos de material en 6 jugadas.',
+    tip: 'Contá las casillas seguras de la pieza rival. Si tiene pocas, ¿cuál podés quitarle?',
+    win: '¡Presa cobrada! No tenía a dónde huir.',
+  },
+  {
+    id: 'peon-gloria',
+    group: 'aventuras',
+    title: 'El peón hacia la gloria',
+    guide: 'peon',
+    // Puzzle de Lichess 9Tb2o (promotion), juegan blancas.
+    fen: '3k4/3P2p1/2B1Rn2/p4Ppp/8/1r5P/8/6K1 w - - 0 33',
+    me: 'w',
+    objective: { kind: 'promote', maxMoves: 5 },
+    points: 600,
+    intro: 'Soy el peón más chiquito del tablero... pero tengo un sueño: llegar al final y convertirme en dama. ¿Me ayudás a quitarme los obstáculos del camino?',
+    goal: 'Corona un peón en 5 jugadas o menos.',
+    tip: 'Mirá cuántas casillas le faltan al peón y quién se las puede frenar.',
+    win: '¡Coronado! Soy una dama de verdad. ¡Gracias!',
+  },
+  {
+    id: 'intermedio',
+    group: 'aventuras',
+    title: '¡Un momento, un momento!',
+    guide: 'rey',
+    // Puzzle de Lichess zyQOs (intermezzo), juegan blancas.
+    fen: 'r3kb1r/ppp1pppp/2n2n2/8/2Pq4/5B1P/PP3PP1/RNBQK2R w KQkq - 0 9',
+    me: 'w',
+    objective: { kind: 'material', gain: 5, maxMoves: 6 },
+    points: 800,
+    intro: 'El rey rival cree que ya vio todo... pero me guardé una jugada sorpresa. Antes de contestar a su amenaza, ¡le meto un jaque que nadie esperaba!',
+    goal: 'Ganá al menos 5 puntos de material en 6 jugadas.',
+    tip: 'Antes de la jugada obvia, preguntate: ¿tengo un jaque o una amenaza que obligue al rival a contestar primero?',
+    win: '¡Jugada intermedia! Primero el jaque, después el botín.',
+  },
 ]
 
-const GROUP_ORDER: MissionGroup[] = ['finales', 'mates', 'tacticas']
+const GROUP_ORDER: MissionGroup[] = ['finales', 'mates', 'tacticas', 'aventuras']
 // Orden de la lista y de «siguiente misión»: por grupo (la sort es estable, dentro de cada grupo queda el orden escrito).
 MISSIONS.sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group))
 

@@ -879,3 +879,7 @@
 ## H44 — Más misiones (24)
 - 8 misiones nuevas desde `lessonPuzzles.json` (pistas 600–1300 de Lichess); las de 800 puntos enfrentan al rival de 800. Simulación: 8 partidas por misión, todas ganadas en 2–3 jugadas.
 - Los textos del guía son genéricos sobre el tema; solo el puzzle está verificado por el motor.
+
+## H45 — Aventuras (32 misiones)
+- Grupo nuevo «Aventuras»: 8 puzzles de `public/puzzles/` (smotheredMate, backRankMate, xRayAttack, clearance, interference, trappedPiece, promotion, intermezzo; 600–860) con intro en primera persona de la pieza-guía. Simulación: 8 partidas por misión, todas ganadas en 1–3 jugadas.
+- Las introducciones son de tono, no afirman casillas; solo el puzzle está verificado por el motor.
