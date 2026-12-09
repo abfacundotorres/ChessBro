@@ -870,3 +870,8 @@
 - **Verificación**: `src/test/missions.test.ts` (`MISSIONS=1`) juega a un «jugador fuerte» (mejor jugada del motor, profundidad 10) contra el rival de cada misión: ganó las 8, las 5 veces cada una, dentro del límite (el límite se ajustó con eso: la escalera pasó de 12 a 24 jugadas y la de dama y rey de 14 a 20; el jugador fuerte usó hasta 15 y 13). Con un humano, el mismo límite es holgado pero no regalado.
 - **No verificado**: que las explicaciones del guía (`feedbackFor`, las mismas de «Jugar») sirvan en cada posición de misión; las frases del guía son genéricas y están en `content/missions.ts` (`intro`, `tip`) sin afirmaciones sobre casillas. No se probó en el celu. Las tácticas se resuelven en 1–2 jugadas contra un jugador fuerte: para un humano son más duras.
 - **Estilo serio**: las misiones tienen estrellas y personajes, así que el enlace desde «Jugar» solo aparece en el estilo Juego (la ruta existe igual).
+
+## H43 — Más misiones
+- 16 misiones en 3 grupos (finales, mates, tácticas); la lista y «siguiente» siguen ese orden. Los puzzles nuevos salen de `lessonPuzzles.json` (mate en 2/3, doble jaque, atracción, descubierta, atrapada, ensartada).
+- Límites calibrados con la simulación (8 partidas por misión): «Rey y torre» pide 40 jugadas (el jugador fuerte llegó a 28); «Pieza sin salida» pide 3 puntos en 6 jugadas (con 5 en 5 una partida se perdía si el rival se desviaba).
+- Las tácticas se resuelven en 2–3 jugadas para un jugador fuerte: son cortas a propósito.
