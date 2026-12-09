@@ -7,8 +7,17 @@ import type { MissionRules } from '../engine/missions'
  * ya hizo su jugada y toca ganar material). Un test de simulación con Stockfish (`MISSIONS=1`) comprueba que cada misión
  * se puede cumplir dentro del límite de jugadas contra el rival que le toca.
  */
+export type MissionGroup = 'finales' | 'mates' | 'tacticas'
+
+export const GROUP_LABEL: Record<MissionGroup, string> = {
+  finales: 'Finales: la técnica',
+  mates: 'Mates en pocas jugadas',
+  tacticas: 'Tácticas: ganá material',
+}
+
 export interface Mission extends MissionRules {
   id: string
+  group: MissionGroup
   title: string
   guide: GuideName
   /** Dificultad del rival en la escala 400–1800 de `engine/opponent.ts`. */
@@ -26,6 +35,7 @@ export interface Mission extends MissionRules {
 export const MISSIONS: Mission[] = [
   {
     id: 'escalera',
+    group: 'finales',
     title: 'La escalera de torres',
     guide: 'torre',
     fen: '8/8/8/4k3/8/8/8/R3K2R w - - 0 1',
@@ -39,6 +49,7 @@ export const MISSIONS: Mission[] = [
   },
   {
     id: 'dama-rey',
+    group: 'finales',
     title: 'Dama y rey: el cerco',
     guide: 'dama',
     fen: '8/8/8/4k3/8/8/8/3QK3 w - - 0 1',
@@ -52,6 +63,7 @@ export const MISSIONS: Mission[] = [
   },
   {
     id: 'peon-corona',
+    group: 'finales',
     title: 'El peón que quiere ser dama',
     guide: 'peon',
     fen: '8/5k2/8/2K1P3/8/8/8/8 w - - 0 1',
@@ -65,6 +77,7 @@ export const MISSIONS: Mission[] = [
   },
   {
     id: 'peon-escolta',
+    group: 'finales',
     title: 'Escoltá al peón',
     guide: 'rey',
     fen: '8/8/5k2/8/2K1P3/8/8/8 w - - 0 1',
@@ -78,6 +91,7 @@ export const MISSIONS: Mission[] = [
   },
   {
     id: 'caballo-salta',
+    group: 'tacticas',
     title: 'El caballo salta',
     guide: 'caballo',
     // Puzzle de Lichess cZ4yc (horquilla), juegan negras.
@@ -92,6 +106,7 @@ export const MISSIONS: Mission[] = [
   },
   {
     id: 'alfil-clava',
+    group: 'tacticas',
     title: 'Clavar y cobrar',
     guide: 'alfil',
     // Puzzle de Lichess gx08N (clavada), juegan blancas.
@@ -106,6 +121,7 @@ export const MISSIONS: Mission[] = [
   },
   {
     id: 'torre-ensarta',
+    group: 'tacticas',
     title: 'La ensartada',
     guide: 'torre',
     // Puzzle de Lichess FOdM8 (ensartada), juegan negras.
@@ -120,6 +136,7 @@ export const MISSIONS: Mission[] = [
   },
   {
     id: 'peon-cuelga',
+    group: 'tacticas',
     title: 'La pieza colgada',
     guide: 'peon',
     // Puzzle de Lichess 5b2vZ (pieza colgada), juegan blancas.
@@ -132,7 +149,130 @@ export const MISSIONS: Mission[] = [
     tip: 'Para cada pieza rival, preguntate: ¿quién la defiende?',
     win: '¡Gratis! Siempre mirá primero qué dejó sin defensa.',
   },
+  {
+    id: 'torre-mate',
+    group: 'finales',
+    title: 'Rey y torre: el mate básico',
+    guide: 'torre',
+    fen: '8/8/8/4k3/8/8/8/R3K3 w - - 0 1',
+    me: 'w',
+    objective: { kind: 'mate', maxMoves: 40 },
+    points: 400,
+    intro: 'Con una sola torre también se puede, pero hace falta el rey. La torre corta al rey rival una fila; el tuyo se acerca para ayudar y, al final, la torre da el jaque en el borde.',
+    goal: 'Dá mate en 40 jugadas o menos, sin ahogarlo.',
+    tip: 'Con la torre, cortale al rey una fila entera. Acercá tu rey frente al suyo y cuando estén enfrentados, jaque con la torre para empujarlo al borde.',
+    win: '¡Mate! Torre y rey: la técnica que más se usa en los finales.',
+  },
+  {
+    id: 'mate-en-2',
+    group: 'mates',
+    title: 'Mate en dos',
+    guide: 'dama',
+    // Puzzle de Lichess Yacpz (mate en 2), juegan negras.
+    fen: '8/8/2r5/3k4/3rp3/1P6/1P4Q1/1K6 b - - 1 56',
+    me: 'b',
+    objective: { kind: 'mate', maxMoves: 3 },
+    points: 600,
+    intro: 'Tu rey rival está solo y vos tenés dos torres. Antes de mover, contá los jaques: a veces la primera jugada no da jaque, pero deja al rey sin salida.',
+    goal: 'Dá mate en 3 jugadas o menos.',
+    tip: 'Buscá una jugada que le quite casillas al rey y deje preparado el mate en la siguiente.',
+    win: '¡Mate en dos! Primero encerrás, después rematás.',
+  },
+  {
+    id: 'doble-jaque',
+    group: 'mates',
+    title: 'El doble jaque',
+    guide: 'caballo',
+    // Puzzle de Lichess G6odh (doble jaque), juegan blancas.
+    fen: 'r7/1p4pk/2n2rNp/2qBp3/p1PpQP2/3P3P/8/1R2b1K1 w - - 0 30',
+    me: 'w',
+    objective: { kind: 'mate', maxMoves: 4 },
+    points: 600,
+    intro: 'Un doble jaque son dos piezas dando jaque a la vez: no se puede tapar ni capturar las dos, así que el rey tiene que moverse. ¡Y a veces ya no le queda adónde!',
+    goal: 'Dá mate en 4 jugadas o menos.',
+    tip: 'Buscá una jugada de pieza que descubra el jaque de otra y a la vez dé jaque ella misma.',
+    win: '¡Doble jaque! Imposible pararlo.',
+  },
+  {
+    id: 'atraccion',
+    group: 'mates',
+    title: 'Atraer al rey',
+    guide: 'rey',
+    // Puzzle de Lichess ABxQE (atracción), juegan negras. Hay que regalar una pieza para dar el mate.
+    fen: '5rk1/5ppp/1p1r3q/4p3/p7/P3b1P1/1PQ3PN/N3RR1K b - - 5 26',
+    me: 'b',
+    objective: { kind: 'mate', maxMoves: 4 },
+    points: 600,
+    intro: 'A veces conviene regalar una pieza: si el rey rival captura, queda justo donde lo queremos. Pensá cuánto vale el mate comparado con la pieza.',
+    goal: 'Dá mate en 4 jugadas o menos.',
+    tip: 'Mirá la columna del rey enemigo: ¿qué pasa si una pieza suya tiene que capturar y deja libre la casilla clave?',
+    win: '¡Sacrificio y mate! Una dama por una partida ganada.',
+  },
+  {
+    id: 'mate-en-3',
+    group: 'mates',
+    title: 'Mate en tres',
+    guide: 'dama',
+    // Puzzle de Lichess riKur (mate en 3), juegan blancas.
+    fen: 'rnb1q2r/k1B3p1/p2b1n1p/1p3p2/4p3/1Q6/PP3PPP/RN2KB1R w KQ - 0 18',
+    me: 'w',
+    objective: { kind: 'mate', maxMoves: 5 },
+    points: 600,
+    intro: 'El rey rival tiene a su propio ejército pegado y casi sin aire. Una dama bien puesta, con jaques seguidos, le termina de cerrar todo.',
+    goal: 'Dá mate en 5 jugadas o menos.',
+    tip: 'Empezá por la jugada de dama que da jaque y obliga una respuesta; después mirá a qué casilla escapa.',
+    win: '¡Mate! Cada jaque lo fue cerrando.',
+  },
+  {
+    id: 'descubierta',
+    group: 'tacticas',
+    title: 'El ataque descubierto',
+    guide: 'alfil',
+    // Puzzle de Lichess y16z9 (ataque descubierto), juegan negras.
+    fen: '8/p4ppk/1p2p2p/4nq2/P7/1P1r3P/2Q2PP1/3R1R1K b - - 10 30',
+    me: 'b',
+    objective: { kind: 'material', gain: 5, maxMoves: 5 },
+    points: 600,
+    intro: 'Cuando movés una pieza y destapás a otra que ataca, el rival tiene dos problemas a la vez. Si el movimiento además da jaque, es una máquina de ganar material.',
+    goal: 'Ganá al menos 5 puntos de material en 5 jugadas.',
+    tip: 'Buscá una pieza tuya que esté tapando a otra y pensá adónde puede ir con una amenaza.',
+    win: '¡Descubierta! La pieza que se movió y la que se destapó atacaron juntas.',
+  },
+  {
+    id: 'atrapada',
+    group: 'tacticas',
+    title: 'Pieza sin salida',
+    guide: 'caballo',
+    // Puzzle de Lichess 2QUwp (pieza atrapada), juegan negras.
+    fen: '8/4kp2/4pRp1/1p2P3/p1pP4/P1P2Kn1/1P6/8 b - - 9 49',
+    me: 'b',
+    objective: { kind: 'material', gain: 3, maxMoves: 6 },
+    points: 600,
+    intro: 'Una pieza atrapada es la que no tiene a dónde ir sin ser capturada. Si la ves, no hace falta atacarla fuerte: alcanza con llegar antes.',
+    goal: 'Ganá al menos 3 puntos de material en 6 jugadas.',
+    tip: 'Mirá la torre rival y contá sus casillas libres: ¿cuántas son seguras?',
+    win: '¡La atrapaste! No tenía salida.',
+  },
+  {
+    id: 'rayos-x',
+    group: 'tacticas',
+    title: 'Ensartar con la torre',
+    guide: 'torre',
+    // Puzzle de Lichess 078kF (ensartada), juegan negras.
+    fen: 'r7/5ppp/8/1pk5/2b5/5P2/PK1R2PP/2R5 b - - 3 32',
+    me: 'b',
+    objective: { kind: 'material', gain: 5, maxMoves: 5 },
+    points: 600,
+    intro: 'Cuando el rey rival está en una línea con otra pieza, un jaque lo obliga a moverse y la otra queda a tiro. Mirá primero adónde está el rey.',
+    goal: 'Ganá al menos 5 puntos de material en 5 jugadas.',
+    tip: 'Buscá un jaque con la torre desde lejos: el rey tiene que apartarse y quizá deje algo atrás.',
+    win: '¡Ensartada! El rey se movió y cayó la torre.',
+  },
 ]
+
+const GROUP_ORDER: MissionGroup[] = ['finales', 'mates', 'tacticas']
+// Orden de la lista y de «siguiente misión»: por grupo (la sort es estable, dentro de cada grupo queda el orden escrito).
+MISSIONS.sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group))
 
 export const missionById = (id: string): Mission | undefined => MISSIONS.find((m) => m.id === id)
 
