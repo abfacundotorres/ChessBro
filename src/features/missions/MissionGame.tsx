@@ -219,7 +219,7 @@ export function MissionGame({ mission, onExit }: { mission: Mission; onExit: () 
         movableColor={myTurn ? me : null}
         onMove={onMove}
         arrows={arrows}
-        marks={o.kind === 'reach' ? { [o.square]: 'ok' } : undefined}
+        marks={o.kind === 'reach' ? { [o.square]: 'sel' } : undefined}
       />
 
       {!over && (
