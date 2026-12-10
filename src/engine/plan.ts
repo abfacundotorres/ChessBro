@@ -95,6 +95,8 @@ export interface TaskInput {
   gamesPending: number
   nextLesson: { id: string; title: string; /** La eligió el punto débil, no el orden del currículo. */ forWeakness?: boolean } | null
   weakness?: WeaknessInput | null
+  /** Misión que entrena el punto débil (solo estilo Juego). */
+  mission?: { id: string; title: string } | null
   /** Estilo serio: sin giros del estilo juego en los textos. */
   serio?: boolean
   nextLine: { id: string; name: string } | null
@@ -146,6 +148,9 @@ export function todayTasks(i: TaskInput): Task[] {
       to,
       minutes: 10,
     })
+  }
+  if (i.mission && !i.serio) {
+    out.push({ id: 'mission', label: `Misión: ${i.mission.title}`, detail: 'Para tu punto débil · con guía', to: `/misiones/${i.mission.id}`, minutes: 5 })
   }
   const perSession = Math.ceil(i.goals.puzzles / i.goals.sessions)
   // Si ya se sugirió práctica del punto débil con puzzles, se descuenta del resto de la táctica.

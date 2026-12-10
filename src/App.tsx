@@ -61,6 +61,7 @@ function RoutedScreens() {
         <Route path="/jugar" element={<Play />} />
         <Route path="/misiones" element={<Missions />} />
         <Route path="/misiones/:id" element={<Missions />} />
+        <Route path="/misiones/g/:gameId/:ply" element={<Missions />} />
         <Route path="/partidas" element={<Games />} />
         <Route path="/partidas/:id" element={<GameDetail />} />
         <Route path="/tablero" element={<FreeBoard />} />

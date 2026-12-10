@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
-import { MISSIONS } from '../missions'
+import { FOCUS_MISSIONS, MISSIONS, missionForError } from '../missions'
 import { validateFen } from '../../engine/game'
 import { judgeMission } from '../../engine/missions'
 import { levelAt } from '../../engine/opponent'
@@ -91,5 +91,23 @@ describe('misiones: lo que afirman los textos del guía (H49)', () => {
   it('«El peón hacia la gloria»: corona capturando en e8 tras el jaque de torre', () => {
     const c = play('peon-gloria', ['Re8+', 'Nxe8', 'dxe8=Q+'])
     expect(c.get('e8')).toMatchObject({ type: 'q', color: 'w' })
+  })
+})
+
+describe('misiones: sugerencia según el punto débil (H50)', () => {
+  it('todos los ids de FOCUS_MISSIONS existen y no se repiten dentro de un tipo', () => {
+    const ids = new Set(MISSIONS.map((m) => m.id))
+    for (const [kind, list] of Object.entries(FOCUS_MISSIONS)) {
+      expect(new Set(list).size, kind).toBe(list!.length)
+      for (const id of list!) expect(ids.has(id), `${kind}: ${id}`).toBe(true)
+    }
+  })
+
+  it('elige la primera sin cumplir; si están todas, la de menos estrellas; sin misión para aperturas', () => {
+    expect(missionForError('missedMate', {})?.id).toBe('mate-en-2')
+    expect(missionForError('missedMate', { 'mate-en-2': 3 })?.id).toBe('mate-sin-escape')
+    const all = Object.fromEntries(FOCUS_MISSIONS.hanging!.map((id) => [id, 3]))
+    expect(missionForError('hanging', { ...all, cazar_pieza: 1, 'cazar-pieza': 1 })?.id).toBe('cazar-pieza')
+    expect(missionForError('opening', {})).toBeNull()
   })
 })

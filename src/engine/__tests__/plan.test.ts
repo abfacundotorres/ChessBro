@@ -128,4 +128,13 @@ describe('tareas de hoy', () => {
     const t = todayTasks({ ...base, nextLesson: { id: 'seguridad', title: 'Chequeo de seguridad', forWeakness: true } }).find((x) => x.id === 'lesson')
     expect(t?.detail).toBe('Para tu punto débil')
   })
+  it('suma una misión para el punto débil (solo en estilo juego) justo después de la tarea del punto débil', () => {
+    const w = { label: 'Pieza colgada', perGame: 1.3, theme: 'hangingPiece', to: null }
+    const mission = { id: 'peon-cuelga', title: 'La pieza colgada' }
+    const t = todayTasks({ ...base, weakness: w, mission })
+    const ids = t.map((x) => x.id)
+    expect(ids.indexOf('mission')).toBe(ids.indexOf('focus') + 1)
+    expect(t.find((x) => x.id === 'mission')).toMatchObject({ label: 'Misión: La pieza colgada', to: '/misiones/peon-cuelga' })
+    expect(todayTasks({ ...base, weakness: w, mission, serio: true }).some((x) => x.id === 'mission')).toBe(false)
+  })
 })
