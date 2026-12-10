@@ -135,3 +135,4 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - [x] H45 Misiones: de 24 a 32 con el grupo «Aventuras» (cada pieza con su historia: mate de la coz, pasillo, rayos X, vía libre, interferencia, cacería, coronación, jugada intermedia) y el guía festejando al ganar
 - [x] H46 Misiones: de 32 a 40 con «Retos relámpago» (8 puzzles de 850–1070 contra el rival de 1000)
 - [x] H47 Misiones con objetivos nuevos: «Rutas» (llevar el caballo o el rey a una casilla) y «Defensa» (aguantar 3 jugadas sin perder más de 1 punto); de 40 a 48
+- [x] H49 Revisión de los textos del guía de las 48 misiones contra sus posiciones (14 textos corregidos) y tests con chess.js de lo que afirman
