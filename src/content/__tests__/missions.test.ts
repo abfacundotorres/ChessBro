@@ -26,3 +26,70 @@ describe('misiones: estructura', () => {
     for (const m of MISSIONS) if (m.objective.kind === 'material') expect(m.goal, m.id).toContain(String(m.objective.gain))
   })
 })
+
+describe('misiones: lo que afirman los textos del guía (H49)', () => {
+  const at = (id: string) => MISSIONS.find((m) => m.id === id)!
+  const play = (id: string, sans: string[]) => {
+    const c = new Chess(at(id).fen)
+    for (const s of sans) c.move(s)
+    return c
+  }
+
+  it('las misiones de mate terminan en jaque mate con la línea del puzzle', () => {
+    expect(play('mate-en-2', ['Rd1+', 'Ka2', 'Ra6#']).isCheckmate()).toBe(true)
+    expect(play('doble-jaque', ['Nf8+', 'Kh8', 'Qh7#']).isCheckmate()).toBe(true)
+    expect(play('atraccion', ['Qxh2+', 'Kxh2', 'Rh6#']).isCheckmate()).toBe(true)
+    expect(play('pasillo-torre', ['Rd1+', 'Re1', 'Rxe1#']).isCheckmate()).toBe(true)
+    expect(play('beso-caballo', ['Ng3#']).isCheckmate()).toBe(true)
+    expect(play('peon-cuelga', ['Qxh8#']).isCheckmate()).toBe(true)
+    expect(play('reto-pasillo', ['Ne7+', 'Kh8', 'Rf8#']).isCheckmate()).toBe(true)
+  })
+
+  it('«Doble jaque»: Cf8+ da jaque con el caballo y descubre el de la dama', () => {
+    const c = play('doble-jaque', [])
+    const before = c.fen()
+    c.move('Nf8+')
+    expect(c.inCheck()).toBe(true)
+    // dos atacantes al rey: el caballo (f8) y la dama (e4 por la diagonal que abrió el caballo)
+    expect(new Chess(before).get('g6')?.type).toBe('n')
+    const attackers = c.attackers('h7', 'w')
+    expect(attackers.sort()).toEqual(['e4', 'f8'])
+  })
+
+  it('«Clavar y cobrar»: el peón f7 está clavado contra el rey por la torre de e7', () => {
+    const c = at('alfil-clava')
+    const g = new Chess(c.fen)
+    expect(g.get('e7')).toMatchObject({ type: 'r', color: 'w' })
+    expect(g.get('f7')).toMatchObject({ type: 'p', color: 'b' })
+    expect(g.get('g7')).toMatchObject({ type: 'k', color: 'b' })
+    expect(g.moves({ square: 'f7' })).toEqual([]) // clavado: no puede moverse (ni capturar en e6)
+  })
+
+  it('«Aguantá» (la dama): al empezar, el rey está en jaque', () => {
+    expect(new Chess(at('aguanta-2').fen).inCheck()).toBe(true)
+  })
+
+  it('«Entrometido»: tras el jaque, el rey se pone entre las dos torres y cae una', () => {
+    for (const id of ['entrometido']) {
+      const c = play(id, ['Qa8+', 'Kd7'])
+      expect(c.get('d7')).toMatchObject({ type: 'k', color: 'b' })
+      expect(c.get('b7')).toMatchObject({ type: 'r', color: 'b' })
+      expect(c.get('g7')).toMatchObject({ type: 'r', color: 'b' })
+    }
+    const c = play('reto-entrometido', ['Qxe5+', 'Kf8'])
+    expect(c.get('f8')).toMatchObject({ type: 'k', color: 'b' })
+    expect(c.get('a8')).toMatchObject({ type: 'r', color: 'b' })
+    expect(c.get('h8')).toMatchObject({ type: 'r', color: 'b' })
+  })
+
+  it('«Pasillo»: tras el jaque de torre, el rey rival no tiene casillas y solo puede tapar', () => {
+    const c = play('pasillo-torre', ['Rd1+'])
+    expect(c.moves({ square: 'g1' })).toEqual([]) // detrás de sus peones: ninguna casilla libre
+    expect(c.moves()).toEqual(['Re1'])
+  })
+
+  it('«El peón hacia la gloria»: corona capturando en e8 tras el jaque de torre', () => {
+    const c = play('peon-gloria', ['Re8+', 'Nxe8', 'dxe8=Q+'])
+    expect(c.get('e8')).toMatchObject({ type: 'q', color: 'w' })
+  })
+})
