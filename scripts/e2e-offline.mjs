@@ -181,6 +181,37 @@ await page.waitForSelector('a[href="#/misiones"]:has-text("1/48")', { timeout: 2
   () => check(false, 'misiones: el avance se guarda (1/48)'),
 )
 
+// Misión armada con un error de tus partidas (H50): se siembra una partida analizada y se juega la jugada que se escapó.
+await page.evaluate(async () => {
+  const FEN = '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1'
+  const ev = { score: { mate: 1 }, best: 'd1d8', pv: ['d1d8'] }
+  const g = {
+    id: 'e2e-g1', createdAt: Date.now(), speed: 'rapid', rated: true, status: 'resign', white: { name: 'yo', rating: 600 }, black: { name: 'Rival', rating: 650 },
+    winner: null, me: 'w', startFen: FEN, moves: [], opening: null, importedAt: Date.now(),
+    analysis: { depth: 12, evals: Array.from({ length: 40 }, () => ev), analyzedAt: Date.now(), summary: { errors: [{ ply: 10, san: 'h3', bestUci: 'd1d8', bestSan: 'Rd8#', severity: 'blunder', kind: 'missedMate', winLoss: 60, fenBefore: FEN, prevUci: null, fenBeforePrev: null }], avgWinLoss: 20, accuracy: 60, counts: { inaccuracy: 0, mistake: 0, blunder: 1 } } },
+  }
+  await new Promise((res, rej) => {
+    const r = indexedDB.open('chessbro')
+    r.onsuccess = () => {
+      const d = r.result
+      const t = d.transaction('games', 'readwrite')
+      t.objectStore('games').put(g)
+      t.oncomplete = () => { d.close(); res(undefined) }
+      t.onerror = () => rej(t.error)
+    }
+    r.onerror = () => rej(r.error)
+  })
+})
+await go('/misiones')
+await page.reload()
+await page.waitForSelector('text=De tus partidas', { timeout: 20000 })
+await page.click('a:has-text("Tu jugada 6")')
+await page.waitForSelector('text=Contra Rival', { timeout: 20000 })
+await sq('d1').click()
+await sq('d8').click()
+await page.waitForSelector('[aria-label=Resultado]', { timeout: 40000 })
+check(/Ahí estaba/.test(await page.locator('[aria-label=Resultado]').innerText()), 'misiones: la misión armada con un error de tus partidas se juega y se cumple')
+
 // 5) Lección con mini-juego.
 await go('/lecciones/peones')
 await page.click('text=Siguiente')

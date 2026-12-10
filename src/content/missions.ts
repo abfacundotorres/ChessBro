@@ -7,7 +7,7 @@ import type { MissionRules } from '../engine/missions'
  * ya hizo su jugada y toca ganar material). Un test de simulación con Stockfish (`MISSIONS=1`) comprueba que cada misión
  * se puede cumplir dentro del límite de jugadas contra el rival que le toca.
  */
-export type MissionGroup = 'finales' | 'mates' | 'tacticas' | 'aventuras' | 'retos' | 'rutas' | 'defensa'
+export type MissionGroup = 'finales' | 'mates' | 'tacticas' | 'aventuras' | 'retos' | 'rutas' | 'defensa' | 'partidas'
 
 export const GROUP_LABEL: Record<MissionGroup, string> = {
   finales: 'Finales: la técnica',
@@ -17,6 +17,7 @@ export const GROUP_LABEL: Record<MissionGroup, string> = {
   retos: 'Retos relámpago: rival más fuerte',
   rutas: 'Rutas: llevá tu pieza a destino',
   defensa: 'Defensa: aguantá el ataque',
+  partidas: 'De tus partidas: no repitas el error',
 }
 
 export interface Mission extends MissionRules {
@@ -754,6 +755,29 @@ export const MISSIONS: Mission[] = [
 const GROUP_ORDER: MissionGroup[] = ['finales', 'mates', 'tacticas', 'aventuras', 'retos', 'rutas', 'defensa']
 // Orden de la lista y de «siguiente misión»: por grupo (la sort es estable, dentro de cada grupo queda el orden escrito).
 MISSIONS.sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group))
+
+/**
+ * Misiones que entrenan cada tipo de error de tus partidas (H50). El plan semanal elige la primera que todavía no
+ * cumpliste (o, si las cumpliste todas, la de menos estrellas).
+ */
+export const FOCUS_MISSIONS: Partial<Record<string, string[]>> = {
+  hanging: ['peon-cuelga', 'cazar-pieza', 'atrapada'],
+  allowedMate: ['aguanta-2', 'aguanta-1', 'aguanta-3', 'aguanta-4', 'aguanta-5'],
+  missedMate: ['mate-en-2', 'mate-sin-escape', 'doble-jaque', 'mate-en-3', 'atraccion', 'pasillo-torre', 'beso-caballo'],
+  missedTactic: ['horquilla-dama', 'caballo-salta', 'clavada-gana', 'descubierta', 'rayos-x', 'torre-ensarta'],
+  endgame: ['peon-corona', 'peon-escolta', 'torre-mate', 'dama-rey', 'escalera'],
+}
+
+/** La misión que más conviene para un tipo de error: primero las sin cumplir, después la de menos estrellas. */
+export function missionForError(kind: string, progress: Readonly<Record<string, number>>): Mission | null {
+  const ids = FOCUS_MISSIONS[kind]
+  if (!ids) return null
+  const list = ids.map((id) => missionById(id)).filter((m): m is Mission => m !== undefined)
+  if (!list.length) return null
+  const pending = list.find((m) => (progress[m.id] ?? 0) === 0)
+  if (pending) return pending
+  return [...list].sort((a, b) => (progress[a.id] ?? 0) - (progress[b.id] ?? 0))[0] ?? null
+}
 
 export const missionById = (id: string): Mission | undefined => MISSIONS.find((m) => m.id === id)
 

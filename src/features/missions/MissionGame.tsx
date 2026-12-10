@@ -59,7 +59,8 @@ export function MissionGame({ mission, onExit }: { mission: Mission; onExit: () 
   const state = useMemo(() => judgeMission(mission, moves), [mission, moves])
   const over = state.status !== 'playing'
   const myTurn = view !== null && view.turn === me && !over
-  const nextMission = MISSIONS[MISSIONS.findIndex((m) => m.id === mission.id) + 1]
+  const at = MISSIONS.findIndex((m) => m.id === mission.id)
+  const nextMission = at >= 0 ? MISSIONS[at + 1] : undefined // las misiones de tus partidas no tienen «siguiente»
 
   const getEval = useCallback((fen: string): Promise<PositionEval> => {
     const hit = evals.current.get(fen)

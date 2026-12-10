@@ -6,6 +6,8 @@ import { getSetting } from './games'
 import { getStyle } from './style'
 import { getLevel } from './level'
 import { levelInfo } from '../engine/level'
+import { getMissionProgress } from './missions'
+import { missionForError } from '../content/missions'
 import { FOCUS, RECENT_GAMES, patterns, type Patterns } from '../engine/patterns'
 
 export const WEEKLY_HOURS = 'weeklyHours'
@@ -32,6 +34,7 @@ export async function planSnapshot(today: string, db: ChessBroDB = defaultDb): P
   const startBand = level.startBand
   // Las lecciones pesan: se bajan aparte, no con el paquete de arranque.
   const [{ LESSONS }, { styledLesson }] = await Promise.all([import('../content/lessons'), import('../content/styled')])
+  const missionProgress = await getMissionProgress(db)
   const [attempts, lessons, replines, repcards, games, reviews] = await Promise.all([
     db.attempts.where('date').aboveOrEqual(ws).toArray(),
     db.lessons.toArray(),
@@ -83,6 +86,10 @@ export async function planSnapshot(today: string, db: ChessBroDB = defaultDb): P
     gamesPending: games.filter((g) => g.analysis === undefined).length,
     nextLesson: nextLesson ? { id: nextLesson.id, title: styledLesson(nextLesson, style).title, forWeakness: nextLesson === focusLesson } : null,
     weakness: pat.weakness && focus ? { label: pat.weakness.label, perGame: pat.weakness.perGame, theme: focus.theme, to: focus.to } : null,
+    mission: (() => {
+      const m = pat.weakness && style !== 'serio' ? missionForError(pat.weakness.kind, missionProgress) : null
+      return m ? { id: m.id, title: m.title } : null
+    })(),
     serio: style === 'serio',
     nextLine: nextLine ? { id: nextLine.id, name: nextLine.name } : null,
   }
