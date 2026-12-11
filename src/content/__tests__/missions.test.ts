@@ -1,4 +1,4 @@
-import { Chess } from 'chess.js'
+import { Chess, type Square } from 'chess.js'
 import { describe, expect, it } from 'vitest'
 import { FOCUS_MISSIONS, MISSIONS, missionForError } from '../missions'
 import { validateFen } from '../../engine/game'
@@ -91,6 +91,73 @@ describe('misiones: lo que afirman los textos del guía (H49)', () => {
   it('«El peón hacia la gloria»: corona capturando en e8 tras el jaque de torre', () => {
     const c = play('peon-gloria', ['Re8+', 'Nxe8', 'dxe8=Q+'])
     expect(c.get('e8')).toMatchObject({ type: 'q', color: 'w' })
+  })
+})
+
+describe('misiones: lo que afirman los textos de «Maestría» (H51)', () => {
+  const at = (id: string) => MISSIONS.find((m) => m.id === id)!
+  const play = (id: string, sans: string[]) => {
+    const c = new Chess(at(id).fen)
+    for (const s of sans) c.move(s)
+    return c
+  }
+  /** Las 8 casillas vecinas del rey que mueve están ocupadas por sus propias piezas (o fuera del tablero). */
+  const smothered = (c: Chess) => {
+    const k = c.board().flat().find((q) => q && q.type === 'k' && q.color === c.turn())!
+    const f = k.square.charCodeAt(0) - 97
+    const r = Number(k.square[1]) - 1
+    for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) {
+      if (!dx && !dy) continue
+      const x = f + dx
+      const y = r + dy
+      if (x < 0 || x > 7 || y < 0 || y > 7) continue
+      if (c.get((String.fromCharCode(97 + x) + (y + 1)) as Square)?.color !== c.turn()) return false
+    }
+    return true
+  }
+
+  it('las dos «coces» terminan en mate con el rey rodeado de sus propias piezas', () => {
+    for (const [id, line] of [['maestria-coz', ['Qf8+', 'Qg8', 'Nf7#']], ['maestria-coz-dama', ['Qa1+', 'Nb1', 'Na2#']]] as const) {
+      const c = play(id, [...line])
+      expect(c.isCheckmate(), id).toBe(true)
+      expect(smothered(c), id).toBe(true)
+    }
+  })
+
+  it('«Dama por mate» y «La torre regalada» terminan en mate; la dama toma con jaque y el rey recaptura', () => {
+    const d = play('maestria-dama-mate', ['Qxf1+', 'Kxf1', 'Rd1#'])
+    expect(d.isCheckmate()).toBe(true)
+    const r = play('maestria-rayos-x', ['Ra1+'])
+    expect(r.inCheck()).toBe(true)
+    const m = play('maestria-rayos-x', ['Ra1+', 'Bxa1', 'Qxa1#'])
+    expect(m.isCheckmate()).toBe(true)
+  })
+
+  it('«La recaptura que cuesta caro»: la pieza que recaptura defendía a la dama', () => {
+    const c = new Chess(at('maestria-recaptura').fen)
+    expect(c.get('f2')).toMatchObject({ type: 'r', color: 'w' })
+    expect(c.get('d2')).toMatchObject({ type: 'q', color: 'w' })
+    const g = play('maestria-recaptura', ['Nxf3+', 'Rxf3', 'Qxd2'])
+    expect(g.get('d2')).toMatchObject({ type: 'q', color: 'b' })
+  })
+
+  it('«Jaque y descubierta»: antes del jaque la torre no ve d8; después sí (captura la dama)', () => {
+    expect(new Chess(at('maestria-descubierta').fen).moves({ verbose: true }).some((m) => m.piece === 'r' && m.to === 'd8')).toBe(false)
+    const c = play('maestria-descubierta', ['Bh7+', 'Kf8'])
+    expect(c.moves({ verbose: true }).some((m) => m.piece === 'r' && m.to === 'd8' && m.captured === 'q')).toBe(true)
+  })
+
+  it('«La dama sin jugadas»: tras Cc3 la dama rival no tiene ninguna jugada legal', () => {
+    const c = play('maestria-dama-atrapada', ['Nc3'])
+    const q = c.board().flat().find((s) => s && s.type === 'q' && s.color === c.turn())!
+    expect(q.square).toBe('d1')
+    expect(c.moves({ square: 'd1' })).toEqual([])
+  })
+
+  it('«Sacar al defensor»: al capturar con hxg6 se abre la columna h y la dama toma la torre', () => {
+    const c = play('maestria-defensor', ['Nxg6', 'hxg6'])
+    expect(c.get('h7')).toBeFalsy()
+    expect(c.moves({ verbose: true }).some((m) => m.piece === 'q' && m.to === 'h8' && m.captured === 'r')).toBe(true)
   })
 })
 
