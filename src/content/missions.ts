@@ -7,7 +7,7 @@ import type { MissionRules } from '../engine/missions'
  * ya hizo su jugada y toca ganar material). Un test de simulación con Stockfish (`MISSIONS=1`) comprueba que cada misión
  * se puede cumplir dentro del límite de jugadas contra el rival que le toca.
  */
-export type MissionGroup = 'finales' | 'mates' | 'tacticas' | 'aventuras' | 'retos' | 'rutas' | 'defensa' | 'partidas'
+export type MissionGroup = 'finales' | 'mates' | 'tacticas' | 'aventuras' | 'retos' | 'rutas' | 'defensa' | 'maestria' | 'partidas'
 
 export const GROUP_LABEL: Record<MissionGroup, string> = {
   finales: 'Finales: la técnica',
@@ -17,6 +17,7 @@ export const GROUP_LABEL: Record<MissionGroup, string> = {
   retos: 'Retos relámpago: rival más fuerte',
   rutas: 'Rutas: llevá tu pieza a destino',
   defensa: 'Defensa: aguantá el ataque',
+  maestria: 'Maestría: rival fuerte (1200)',
   partidas: 'De tus partidas: no repitas el error',
 }
 
@@ -750,9 +751,129 @@ export const MISSIONS: Mission[] = [
     tip: 'Mirá qué amenaza el rival y buscá una jugada que la pare sin dejar nada colgado.',
     win: '¡Defensa completa! Pasaste el ataque sin ceder casi nada.',
   },
+  {
+    id: 'maestria-coz',
+    group: 'maestria',
+    title: 'La gran coz',
+    guide: 'dama',
+    // Puzzle de Lichess 90efi (smotheredMate), juegan blancas.
+    fen: 'r1b4k/pp4pp/8/3qN3/3n4/P7/1P4PP/R1B2Q1K w - - 0 20',
+    me: 'w',
+    objective: { kind: 'mate', maxMoves: 4 },
+    points: 1200,
+    intro: 'Ahora el rival juega fuerte. Regalar la dama con jaque puede ser la forma más rápida de dar mate: si el rey queda encerrado por sus propias piezas, un caballo alcanza.',
+    goal: 'Dá mate en 4 jugadas o menos.',
+    tip: 'Mirá las casillas del rey rival: si están ocupadas por sus propias piezas, un jaque de caballo puede ser mate.',
+    win: '¡Mate de la coz! La dama se sacrificó y el caballo cerró el cerco.',
+  },
+  {
+    id: 'maestria-coz-dama',
+    group: 'maestria',
+    title: 'La coz con jaque de dama',
+    guide: 'caballo',
+    // Puzzle de Lichess R1x7m (smotheredMate), juegan negras.
+    fen: 'r4rk1/1b2ppbp/p2p1Pp1/q5B1/1n1N1P2/2N2B2/1PPQ2PP/2KR3R b - - 0 15',
+    me: 'b',
+    objective: { kind: 'mate', maxMoves: 4 },
+    points: 1200,
+    intro: 'Un jaque de dama puede obligar al rival a taparse con una pieza más. Si cada casilla del rey ya está ocupada por su propio ejército, el caballo remata.',
+    goal: 'Dá mate en 4 jugadas o menos.',
+    tip: 'Empezá por el jaque que no se puede evitar y mirá qué casillas le quedan al rey después de cada respuesta.',
+    win: '¡Coz perfecta! El rey no tenía ni una casilla libre.',
+  },
+  {
+    id: 'maestria-dama-mate',
+    group: 'maestria',
+    title: 'Dama por mate',
+    guide: 'torre',
+    // Puzzle de Lichess 6ApoN (attraction), juegan negras.
+    fen: 'k2r4/pR3Q2/7p/4r1p1/8/3q4/P4PPP/5RK1 b - - 0 24',
+    me: 'b',
+    objective: { kind: 'mate', maxMoves: 4 },
+    points: 1200,
+    intro: 'Cambiar la dama por una torre parece mala idea... salvo que el rey capture y quede justo donde la otra torre da mate.',
+    goal: 'Dá mate en 4 jugadas o menos.',
+    tip: 'Buscá un jaque con captura cuya única respuesta sea capturar con el rey. ¿Dónde queda el rey?',
+    win: '¡Dama sacrificada, mate servido! La torre remató en la última fila.',
+  },
+  {
+    id: 'maestria-rayos-x',
+    group: 'maestria',
+    title: 'La torre regalada',
+    guide: 'dama',
+    // Puzzle de Lichess vL1p0 (xRayAttack), juegan negras.
+    fen: 'r1b2rk1/5ppp/1p1bpq2/2pN4/1p6/1P2P3/1BPPQPPP/2KR1B1R b - - 0 13',
+    me: 'b',
+    objective: { kind: 'mate', maxMoves: 4 },
+    points: 1200,
+    intro: 'Regalá la torre con jaque. Al capturarla, el alfil rival deja libre la diagonal de tu dama, y ella da el mate.',
+    goal: 'Dá mate en 4 jugadas o menos.',
+    tip: 'Mirá la diagonal de tu dama: ¿qué pieza rival la está tapando y qué pasa si se mueve a capturar?',
+    win: '¡Rayos X! El alfil abrió la diagonal justo para tu dama.',
+  },
+  {
+    id: 'maestria-recaptura',
+    group: 'maestria',
+    title: 'La recaptura que cuesta caro',
+    guide: 'caballo',
+    // Puzzle de Lichess MV52T (pin), juegan negras.
+    fen: 'r3r1k1/pp3ppp/8/4n1qN/3p4/3B1P2/PPPQ1RPP/R5K1 b - - 0 18',
+    me: 'b',
+    objective: { kind: 'material', gain: 5, maxMoves: 6 },
+    points: 1200,
+    intro: 'Un caballo con captura y jaque obliga a recapturar. Pero la pieza que recaptura tenía otro trabajo: cuidar a la dama.',
+    goal: 'Ganá al menos 5 puntos de material en 6 jugadas.',
+    tip: 'Fijate qué pieza rival defiende a la dama y qué pasa si la obligás a moverse.',
+    win: '¡Recaptura forzada! La torre dejó sola a la dama.',
+  },
+  {
+    id: 'maestria-descubierta',
+    group: 'maestria',
+    title: 'Jaque y descubierta',
+    guide: 'alfil',
+    // Puzzle de Lichess 5XTxH (discoveredAttack), juegan blancas.
+    fen: 'rn1q2k1/pp3pp1/2p2n1p/4r1N1/1b4bP/2NBPQ2/PPP2PP1/2KR3R w - - 2 13',
+    me: 'w',
+    objective: { kind: 'material', gain: 5, maxMoves: 6 },
+    points: 1200,
+    intro: 'Cuando mueve el alfil, la torre que estaba detrás empieza a atacar. Si el alfil da jaque, el rival no tiene tiempo para las dos cosas.',
+    goal: 'Ganá al menos 5 puntos de material en 6 jugadas.',
+    tip: 'Buscá una pieza tuya que tape la línea de otra y adónde puede ir con jaque.',
+    win: '¡Descubierta ganadora! El jaque pagó la dama.',
+  },
+  {
+    id: 'maestria-dama-atrapada',
+    group: 'maestria',
+    title: 'La dama sin jugadas',
+    guide: 'caballo',
+    // Puzzle de Lichess pVH5O (trappedPiece), juegan negras.
+    fen: 'rnbqkb1r/ppp1p1pp/8/3p1p2/3Pn3/1P4P1/P1PNPPBP/R1BQK1NR b KQkq - 0 5',
+    me: 'b',
+    objective: { kind: 'material', gain: 5, maxMoves: 6 },
+    points: 1200,
+    intro: 'Después de tu jugada, la dama rival no tiene ninguna jugada legal. Una dama atrapada es un regalo: hay que llegar antes de que la liberen.',
+    goal: 'Ganá al menos 5 puntos de material en 6 jugadas.',
+    tip: 'Buscá una jugada que ataque a la dama rival cuando no tiene a dónde ir.',
+    win: '¡Dama capturada! No había forma de salvarla.',
+  },
+  {
+    id: 'maestria-defensor',
+    group: 'maestria',
+    title: 'Sacar al defensor',
+    guide: 'dama',
+    // Puzzle de Lichess 2Qwn6 (capturingDefender), juegan blancas.
+    fen: 'rnbq1b1r/pp3k1p/2p1ppn1/3p3Q/3PP2N/2N5/PPP2PPP/R3KB1R w KQ - 2 9',
+    me: 'w',
+    objective: { kind: 'material', gain: 3, maxMoves: 6 },
+    points: 1200,
+    intro: 'Si capturás a la pieza que protege, lo que protegía queda al descubierto. Es un cambio con un plan: abrir la línea para tu dama.',
+    goal: 'Ganá al menos 3 puntos de material en 6 jugadas.',
+    tip: 'Preguntate qué pieza rival defiende lo valioso y si podés capturarla con algo que te abra una línea.',
+    win: '¡Defensor fuera! La torre rival quedó sin protección.',
+  },
 ]
 
-const GROUP_ORDER: MissionGroup[] = ['finales', 'mates', 'tacticas', 'aventuras', 'retos', 'rutas', 'defensa']
+const GROUP_ORDER: MissionGroup[] = ['finales', 'mates', 'tacticas', 'aventuras', 'retos', 'rutas', 'defensa', 'maestria']
 // Orden de la lista y de «siguiente misión»: por grupo (la sort es estable, dentro de cada grupo queda el orden escrito).
 MISSIONS.sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group))
 
