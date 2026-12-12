@@ -911,3 +911,7 @@
 - Lecciones nuevas (`content/lessonsTacticas.ts`): «Pasillo y mate ahogado» (b1), «Coronar con táctica» (b1), «Rayos X», «La jugada intermedia», «Interferencia y despeje» y «Ataque al rey» (b2). Total: 44 lecciones.
 - Ejercicios: 41 puzzles de Lichess del repo (`public/puzzles/`, rating 650–1300, RD ≤ 80, 1 o 2 jugadas tuyas, solo la etiqueta del tema más las de fase) agregados con `scripts/add-lesson-puzzles.mjs` (idempotente; no repite puzzles de otros temas). Como los demás de Lichess, no se re-verifican con Stockfish: ya vienen validados por Lichess.
 - Los pasos son de concepto, sin diagramas ni afirmaciones sobre casillas (no hay nada que contrastar con chess.js); cada lección lleva su «Explicame más» por tema (`THEME_MORE`). No tienen versión seria aparte: el texto ya es técnico.
+
+## H53 — Torre contra peón
+- Lección `torre-peon` (b3) con 3 ejercicios escritos a mano: dos de tablas (el rey va a la casilla desde la que recaptura al coronar) y uno de victoria. Verificados con Stockfish (`verifyExercise`) y con chess.js (jaque del peón, casillas legales, recaptura y material insuficiente).
+- Quedaron afuera «Torre en séptima» y «Alfiles de colores opuestos»: los candidatos que probé no tenían una jugada única clara (la mayoría ganaba con cualquier jugada) o, en el segundo caso, los alfiles resultaron del mismo color. Hace falta buscar mejores posiciones antes de enseñarlos.

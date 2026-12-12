@@ -44,4 +44,10 @@ export const HAND_MORE: Record<string, string> = {
     'Desde f7 el rey negro controla e6, e7 y e8: toda la columna por donde el peón de e5 tiene que avanzar. Quedarse de costado, en g6, lo deja lejos de esas casillas. Defender es cuestión de ubicar el rey frente al peón y no perderlo de vista.',
   'hd-3':
     'Desde d7 el rey negro controla e6, e7 y e8, la columna del peón de e5, aunque el rey blanco esté cerca en g4. Esa es la jugada que salva la partida: adelantarse al peón alcanza para hacer tablas. Antes de mover el rey, preguntate qué casillas de la columna del peón vas a controlar desde la nueva casilla.',
+  'tp-1':
+    'El peón negro de b2 da jaque a tu rey en c1 y además ataca la torre de a1. Tu rey tiene que moverse, y la casilla que salva es b1: desde ahí, si el peón corona capturando la torre en a1, la recapturás. Quedan los dos reyes solos y la partida es tablas. Con el rey en d1 el peón corona sin que puedas capturarlo y perdés.',
+  'tp-2':
+    'El peón negro de g2 da jaque a tu rey en f1 y además ataca la torre de h1. Tu rey tiene que moverse, y la casilla que salva es g1: si el peón corona capturando la torre en h1, recapturás con el rey. Quedan los dos reyes solos y la partida es tablas. Es la misma idea del ejercicio anterior, del otro lado del tablero.',
+  'tp-3':
+    'El rey negro está en d3, lejos del peón de a2, así que nadie lo defiende. Tu torre de a1 ya lo ataca por la columna a y la puede capturar de inmediato. Después queda torre contra rey solo, que es una posición ganada. Si el rey negro estuviera pegado al peón, la cuenta sería otra.',
 }

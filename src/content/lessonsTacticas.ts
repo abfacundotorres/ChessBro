@@ -1,5 +1,5 @@
 import type { Lesson } from './lessons'
-import { choice, lichess } from './lessonKit'
+import { choice, lichess, pos } from './lessonKit'
 
 /**
  * Lecciones tácticas de H52: un tema de Lichess por lección (puzzles de `lessonPuzzles.json`, generados por
@@ -183,5 +183,37 @@ export const TACTIC_LESSONS: Lesson[] = [
       },
     ],
     exercises: lichess('kingsideAttack', 'Hay más atacantes que defensores y las líneas hacia el rey están abiertas: cada jugada es forzada.', 6),
+  },
+  {
+    id: 'torre-peon',
+    band: 'b3',
+    title: 'Torre contra peón',
+    summary: 'Cuando el peón está a un paso de coronar: cuándo la torre lo para y cuándo hay que correr a salvar las tablas.',
+    practice: 'rookEndgame',
+    steps: [
+      {
+        title: 'Un peón en la séptima fila',
+        text: 'Un peón a un paso de coronar es peligroso aunque tengas una torre de más. Si tu rey está lejos, la torre sola no siempre alcanza: la corona puede costarte la torre. Por eso el rey tiene que llegar a tiempo.',
+        challenge: choice(
+          '¿Qué suele decidir un final de torre contra peón en la séptima?',
+          ['Qué tan cerca está cada rey del peón', 'Quién tiene más tiempo en el reloj', 'De qué color es la casilla de coronación'],
+          0,
+          'Si tu rey está cerca, la torre captura o frena al peón sin problema. Si está lejos, el rey rival acompaña al peón y todo se complica.',
+        ),
+      },
+      {
+        title: 'Cuando el rey te rescata',
+        text: 'A veces el peón rival da jaque a tu rey al mismo tiempo que ataca la torre. Mirá qué casillas cubre un peón: ataca en diagonal, una casilla hacia adelante. Elegí la casilla del rey que te permita recapturar al coronar, aunque dejes la torre.',
+      },
+      {
+        title: 'Las tablas también son un resultado',
+        text: 'Con un rey rival cerca del peón, perder la torre para quedarte con el rey solo contra el rey solo puede ser un buen negocio: es tablas. Aprendé a reconocer cuándo salvar la partida vale más que apuntar a ganar.',
+      },
+    ],
+    exercises: [
+      pos('tp-1', '8/8/8/8/8/2k5/1p6/R1K5 w - - 0 1', 'hold', ['c1b1', 'b2a1r'], ['c1b1'], 'Ir a b1: si el peón corona capturando la torre, recapturás y quedan solo los reyes.'),
+      pos('tp-2', '8/8/8/8/8/5k2/6p1/5K1R w - - 0 1', 'hold', ['f1g1', 'g2h1b'], ['f1g1'], 'Ir a g1: si el peón corona capturando la torre, recapturás y quedan solo los reyes.'),
+      pos('tp-3', '8/8/8/8/8/3k4/p7/R1K5 w - - 0 1', 'win', ['a1a2', 'd3e3'], ['a1a2', 'c1b2', 'c1d1'], 'El rey negro está lejos del peón: la torre lo captura (o el rey lo acorrala) y ganás.'),
+    ],
   },
 ]
