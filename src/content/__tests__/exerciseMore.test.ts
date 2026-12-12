@@ -155,3 +155,30 @@ describe('afirmaciones de los textos largos, comprobadas con chess.js', () => {
     expect(bo2.get('e7')).toMatchObject({ type: 'n', color: 'b' })
   })
 })
+
+describe('torre contra peón (H53)', () => {
+  it('tp-1 y tp-2: el rey está en jaque del peón, el peón ataca la torre y solo hay dos casillas', () => {
+    for (const [id, pawn, rook, safe, bad] of [['tp-1', 'b2', 'a1', 'b1', 'd1'], ['tp-2', 'g2', 'h1', 'g1', 'e1']] as const) {
+      const e = exercise(id)
+      const c = new Chess(e.fen)
+      expect(c.inCheck(), id).toBe(true)
+      expect(attackers(e.fen, rook, 'b'), id).toContain(pawn)
+      expect(c.moves({ verbose: true }).map((m) => m.to).sort(), id).toEqual([bad, safe].sort())
+    }
+  })
+  it('tp-1 y tp-2: tras el rey a la casilla buena, si el peón captura la torre y corona, recapturás y quedan solo los reyes', () => {
+    for (const [id, kfrom, safe, from, to] of [['tp-1', 'c1', 'b1', 'b2', 'a1'], ['tp-2', 'f1', 'g1', 'g2', 'h1']] as const) {
+      const c = new Chess(exercise(id).fen)
+      c.move({ from: kfrom, to: safe })
+      c.move({ from, to, promotion: 'q' })
+      c.move({ from: safe, to })
+      expect(c.isInsufficientMaterial(), id).toBe(true)
+    }
+  })
+  it('tp-3: nadie defiende el peón de a2 y la torre de a1 lo ataca', () => {
+    const e = exercise('tp-3')
+    expect(attackers(e.fen, 'a2', 'b')).toEqual([])
+    expect(attackers(e.fen, 'a2', 'w')).toContain('a1')
+    expect(new Chess(e.fen).get('d3')).toMatchObject({ type: 'k', color: 'b' })
+  })
+})

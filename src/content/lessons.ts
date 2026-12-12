@@ -563,7 +563,7 @@ export const ORDER = [
   'piezas-mov', 'reglas-esp', 'jaque-mate', 'seguridad', 'balanza', 'mate1', 'mate-dama', 'apertura', 'carrera', 'mi-primera-apertura', 'aperturas-negras', 'trampas',
   'amenazas', 'mate2', 'mates-clasicos', 'pasillo', 'horquilla', 'clavada', 'ensartada', 'sacrificios', 'coronar', 'mate-torre',
   'peones', 'piezas', 'torre', 'refugio', 'descubierta', 'rayosx', 'intermedia', 'interferencia', 'desviacion', 'defensor', 'ataque-rey', 'atrapada', 'cuadrado', 'oposicion', 'cerrar',
-  'lucena', 'philidor', 'torre-final', 'calculo', 'profilaxis', 'transicion',
+  'lucena', 'philidor', 'torre-final', 'torre-peon', 'calculo', 'profilaxis', 'transicion',
 ]
 
 export const LESSONS: Lesson[] = [...BEGINNER_LESSONS, ...BASE_LESSONS, ...NEW_LESSONS, ...ADVANCED_LESSONS, ...TACTIC_LESSONS]

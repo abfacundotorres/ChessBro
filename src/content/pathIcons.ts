@@ -40,6 +40,7 @@ export const LESSON_ICONS: Record<string, IconName> = {
   oposicion: 'peon',
   torre: 'torre',
   'torre-final': 'torre',
+  'torre-peon': 'torre',
   lucena: 'torre',
   philidor: 'torre',
   apertura: 'repertorio',
