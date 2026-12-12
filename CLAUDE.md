@@ -139,3 +139,4 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - [x] H49 Revisión de los textos del guía de las 48 misiones contra sus posiciones (14 textos corregidos) y tests con chess.js de lo que afirman
 - [x] H50 Plan semanal con una misión para tu punto débil, y misiones armadas con tus propios errores (sección «De tus partidas» en Misiones)
 - [x] H51 Misiones: de 48 a 56 con «Maestría» (8 puzzles de 1000–1300 contra el rival de 1200: coces, sacrificios de dama, rayos X, descubierta, dama atrapada)
+- [x] H52 Siete lecciones tácticas con puzzles de Lichess (pasillo y mate asfixiado, coronar, rayos X, jugada intermedia, interferencia y despeje, ataque al rey; en `content/lessonsTacticas.ts`)

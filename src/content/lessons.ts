@@ -3,6 +3,7 @@ import type { Exercise } from '../engine/lesson'
 import { choice, lichess, mate1, pos } from './lessonKit'
 import { NEW_LESSONS } from './lessonsNuevas'
 import { ADVANCED_LESSONS } from './lessonsAvanzadas'
+import { TACTIC_LESSONS } from './lessonsTacticas'
 import { BEGINNER_LESSONS } from './lessonsPrincipiantes'
 import { HAND_MORE } from './exerciseMore'
 
@@ -560,12 +561,12 @@ const BASE_LESSONS: Lesson[] = [
 /** Orden de las lecciones en pantalla (dentro de cada banda). */
 export const ORDER = [
   'piezas-mov', 'reglas-esp', 'jaque-mate', 'seguridad', 'balanza', 'mate1', 'mate-dama', 'apertura', 'carrera', 'mi-primera-apertura', 'aperturas-negras', 'trampas',
-  'amenazas', 'mate2', 'mates-clasicos', 'horquilla', 'clavada', 'ensartada', 'sacrificios', 'mate-torre',
-  'peones', 'piezas', 'torre', 'refugio', 'descubierta', 'desviacion', 'defensor', 'atrapada', 'cuadrado', 'oposicion', 'cerrar',
+  'amenazas', 'mate2', 'mates-clasicos', 'pasillo', 'horquilla', 'clavada', 'ensartada', 'sacrificios', 'coronar', 'mate-torre',
+  'peones', 'piezas', 'torre', 'refugio', 'descubierta', 'rayosx', 'intermedia', 'interferencia', 'desviacion', 'defensor', 'ataque-rey', 'atrapada', 'cuadrado', 'oposicion', 'cerrar',
   'lucena', 'philidor', 'torre-final', 'calculo', 'profilaxis', 'transicion',
 ]
 
-export const LESSONS: Lesson[] = [...BEGINNER_LESSONS, ...BASE_LESSONS, ...NEW_LESSONS, ...ADVANCED_LESSONS]
+export const LESSONS: Lesson[] = [...BEGINNER_LESSONS, ...BASE_LESSONS, ...NEW_LESSONS, ...ADVANCED_LESSONS, ...TACTIC_LESSONS]
   .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id))
   .map((l) => ({ ...l, exercises: l.exercises.map((e) => (HAND_MORE[e.id] && !e.more ? { ...e, more: HAND_MORE[e.id] } : e)) }))
 
