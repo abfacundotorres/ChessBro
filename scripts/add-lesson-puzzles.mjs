@@ -20,6 +20,15 @@ const CONFIGS = [
   { key: 'sacrifice', source: 'sacrifice', lo: 850, hi: 1150, withMate: 4, without: 2, allowed: new Set(['sacrifice', ...BASE]), noEndgame: false },
   // Defenderse de una amenaza (lección «¿Qué quiere hacer el rival?»): solo de apertura y medio juego.
   { key: 'defensiveMoveEasy', source: 'defensiveMove', lo: 700, hi: 1100, withMate: 0, without: 6, allowed: new Set(['defensiveMove', 'opening', 'middlegame', 'short', 'oneMove']), noEndgame: true },
+  // Lecciones de H52: un tema por lección, sin mezclar otros motivos tácticos.
+  { key: 'xRayAttack', source: 'xRayAttack', lo: 850, hi: 1300, withMate: 2, without: 4, allowed: new Set(['xRayAttack', ...BASE]), noEndgame: false },
+  { key: 'intermezzo', source: 'intermezzo', lo: 850, hi: 1300, withMate: 0, without: 6, allowed: new Set(['intermezzo', ...BASE]), noEndgame: false },
+  { key: 'interference', source: 'interference', lo: 850, hi: 1300, withMate: 2, without: 3, allowed: new Set(['interference', ...BASE]), noEndgame: false },
+  { key: 'clearance', source: 'clearance', lo: 850, hi: 1300, withMate: 2, without: 3, allowed: new Set(['clearance', ...BASE]), noEndgame: false },
+  { key: 'promotion', source: 'promotion', lo: 700, hi: 1200, withMate: 0, without: 6, allowed: new Set(['promotion', 'advancedPawn', ...BASE]), noEndgame: false },
+  { key: 'backRankMate', source: 'backRankMate', lo: 650, hi: 1000, withMate: 5, without: 0, allowed: new Set(['backRankMate', ...BASE]), noEndgame: false },
+  { key: 'smotheredMate', source: 'smotheredMate', lo: 800, hi: 1300, withMate: 4, without: 0, allowed: new Set(['smotheredMate', ...BASE]), noEndgame: false },
+  { key: 'kingsideAttack', source: 'kingsideAttack', lo: 900, hi: 1300, withMate: 3, without: 3, allowed: new Set(['kingsideAttack', ...BASE]), noEndgame: false },
 ]
 
 const files = ['p0400', 'p0600', 'p0800', 'p1000', 'p1200'].map((f) => JSON.parse(readFileSync(new URL(`public/puzzles/${f}.json`, ROOT), 'utf8')))

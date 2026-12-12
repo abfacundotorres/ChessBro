@@ -906,3 +906,8 @@
 - Grupo «Maestría»: 8 puzzles de `public/puzzles/` (1009–1294) contra el rival de 1200. Simulación (10 partidas por misión): las 8 ganadas en 1–2 jugadas.
 - Se descartó «Coz en tres tiempos» (YBQfz, mate en 3): el jugador fuerte perdía 9 de 10 (elegía otra línea ganadora más larga que el límite); se reemplazó por una coz en dos jugadas (R1x7m).
 - Los tests fijan con chess.js los hechos que afirman los textos (rey rodeado de sus propias piezas, la torre que recaptura defendía a la dama, la torre no ve d8 antes del jaque, la dama sin jugadas, la columna h abierta).
+
+## H52 — Siete lecciones tácticas con puzzles de Lichess
+- Lecciones nuevas (`content/lessonsTacticas.ts`): «Pasillo y mate ahogado» (b1), «Coronar con táctica» (b1), «Rayos X», «La jugada intermedia», «Interferencia y despeje» y «Ataque al rey» (b2). Total: 44 lecciones.
+- Ejercicios: 41 puzzles de Lichess del repo (`public/puzzles/`, rating 650–1300, RD ≤ 80, 1 o 2 jugadas tuyas, solo la etiqueta del tema más las de fase) agregados con `scripts/add-lesson-puzzles.mjs` (idempotente; no repite puzzles de otros temas). Como los demás de Lichess, no se re-verifican con Stockfish: ya vienen validados por Lichess.
+- Los pasos son de concepto, sin diagramas ni afirmaciones sobre casillas (no hay nada que contrastar con chess.js); cada lección lleva su «Explicame más» por tema (`THEME_MORE`). No tienen versión seria aparte: el texto ya es técnico.

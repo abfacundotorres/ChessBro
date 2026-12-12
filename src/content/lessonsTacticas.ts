@@ -1,0 +1,187 @@
+import type { Lesson } from './lessons'
+import { choice, lichess } from './lessonKit'
+
+/**
+ * Lecciones tácticas de H52: un tema de Lichess por lección (puzzles de `lessonPuzzles.json`, generados por
+ * `scripts/add-lesson-puzzles.mjs`: una o dos jugadas tuyas, solo ese motivo). Los desafíos de opción múltiple
+ * son de concepto, sin posición, así que no afirman nada del tablero.
+ */
+export const TACTIC_LESSONS: Lesson[] = [
+  {
+    id: 'pasillo',
+    band: 'b1',
+    title: 'Pasillo y mate ahogado',
+    summary: 'Los dos mates que más se repiten: el rey encerrado por sus propios peones o por sus propias piezas.',
+    practice: 'backRankMate',
+    steps: [
+      {
+        title: 'El rey encerrado',
+        text: 'En el mate del pasillo, el rey no escapa porque sus propios peones tapan las casillas de la segunda fila. Una torre o una dama que llega a la última fila da jaque y no hay a dónde ir.',
+        challenge: choice(
+          '¿Qué hace posible el mate del pasillo?',
+          ['Los peones del propio rey le tapan las casillas de escape', 'Que el rey está en el centro', 'Que el rival no tiene torres'],
+          0,
+          'El jaque en la última fila solo es mate si el rey no tiene casillas libres en la fila de adelante, y casi siempre las ocupan sus propios peones.',
+        ),
+      },
+      {
+        title: 'Cómo verlo',
+        text: 'Antes de cada jugada, contá las casillas libres del rey rival. Si tiene cero o una y vos podés dar jaque en su fila, buscá el mate. Si la que corre peligro es tu rey, hacele «un agujerito» (un peón una casilla adelante) antes de que haga falta.',
+      },
+      {
+        title: 'El mate asfixiado',
+        text: 'Es el mismo problema con otro dibujo: el rey está rodeado de sus propias piezas y un caballo da jaque. Como el caballo salta, no se puede bloquear, y solo se lo evita capturándolo. Casi siempre aparece después de un sacrificio de dama o torre que obliga al rey a quedarse encerrado.',
+        challenge: choice(
+          '¿Por qué un caballo es ideal para dar mate asfixiado?',
+          ['Porque da jaque saltando y no se puede bloquear', 'Porque es la pieza que más vale', 'Porque se mueve en línea recta'],
+          0,
+          'Las demás piezas dan jaque por una línea que se puede tapar. El caballo salta: o lo capturás, o movés el rey, y si el rey no tiene casillas es mate.',
+        ),
+      },
+    ],
+    exercises: [
+      ...lichess('backRankMate', 'El rey no tiene casillas libres en su fila y el jaque en la última fila no se puede tapar ni capturar.', 5),
+      ...lichess('smotheredMate', 'El rey está rodeado de sus propias piezas y el caballo da jaque saltando.', 4),
+    ],
+  },
+  {
+    id: 'coronar',
+    band: 'b1',
+    title: 'Coronar con táctica',
+    summary: 'El peón que llega a la última fila vale una dama: cuándo vale la pena forzarlo.',
+    practice: 'promotion',
+    steps: [
+      {
+        title: 'Un peón con futuro',
+        text: 'Un peón cerca de la última fila vale mucho más que un peón: vale una dama en camino. Si el rival tiene que gastar jugadas para frenarlo, esas jugadas son tuyas. Antes de cualquier plan, mirá si hay un peón pasado cerca de coronar.',
+        challenge: choice(
+          '¿Qué tan valioso es un peón a una casilla de coronar?',
+          ['Casi como una dama, porque el rival tiene que frenarlo ya', 'Igual que cualquier peón', 'Menos que un caballo siempre'],
+          0,
+          'Coronar en dama gana 8 puntos de material de un golpe. Por eso el rival debe capturar o bloquear el peón antes, y eso suele costarle una pieza o una jugada clave.',
+        ),
+      },
+      {
+        title: 'Despejar el camino',
+        text: 'Muchas veces el peón está listo pero hay una pieza en el medio. Un jaque, una captura o una amenaza que obligue a esa pieza a irse (o cambiarse) abre la casilla. Fijate qué pieza rival custodia la casilla de coronación y cómo sacarla.',
+      },
+      {
+        title: 'Coronar y dar jaque',
+        text: 'Coronar casi siempre es en dama, pero si la nueva dama da jaque o mate, es todavía mejor. Y a veces conviene otra pieza (por ejemplo un caballo que da jaque y ataca a la dama rival). Mirá siempre qué pieza deja mejor al rey rival.',
+      },
+    ],
+    exercises: lichess('promotion', 'El peón llega a la última fila porque el rival está ocupado: coronar gana más que cualquier captura.', 6),
+  },
+  {
+    id: 'rayosx',
+    band: 'b2',
+    title: 'Rayos X',
+    summary: 'Una pieza de largo alcance mira «a través» de otra y cobra cuando la del medio se va.',
+    practice: 'xRayAttack',
+    steps: [
+      {
+        title: 'Ver a través',
+        text: 'Una torre, un alfil o una dama pueden apuntar a una casilla aunque haya una pieza en el medio. Mientras la pieza del medio esté ahí, el ataque no es real. Pero si se mueve, se cambia o se captura, el ataque aparece de golpe.',
+        challenge: choice(
+          '¿Cuándo se vuelve real un ataque de rayos X?',
+          ['Cuando la pieza del medio se va o se cambia', 'Nunca, es solo una idea', 'Cuando el rival enroca'],
+          0,
+          'La pieza del medio tapa el ataque. Si queda sin tapar (porque se mueve o se cambia) la pieza de largo alcance ve lo que había detrás.',
+        ),
+      },
+      {
+        title: 'Por qué sirve',
+        text: 'Una pieza que cree estar protegida puede dejar de estarlo si su defensora está «mirando» a través de otra pieza que se va a cambiar. Al contar defensores, contá también los rayos X: la torre que está detrás de la dama cuenta como segunda defensora.',
+      },
+      {
+        title: 'Cómo buscarlos',
+        text: 'Buscá dos piezas rivales en la misma línea de una de tus piezas de largo alcance, o una pieza que defiende y otra detrás. Preguntate: ¿qué pasa si cambio la pieza del medio? Si la respuesta es «cobro lo de atrás», ya tenés la jugada.',
+      },
+    ],
+    exercises: lichess('xRayAttack', 'Tu pieza de largo alcance ataca a través de otra: cuando la del medio se cambia o se va, cobra lo que había detrás.', 6),
+  },
+  {
+    id: 'intermedia',
+    band: 'b2',
+    title: 'La jugada intermedia',
+    summary: 'Antes de recapturar, intercalá una amenaza mayor que el rival tiene que atender.',
+    practice: 'intermezzo',
+    steps: [
+      {
+        title: 'No siempre recapturás',
+        text: 'Te capturan una pieza y lo natural es recapturar. Pero a veces conviene meter antes un jaque o una amenaza más grande: el rival tiene que responder, y recién después recapturás con ganancia. Esa es la jugada intermedia (zwischenzug).',
+        challenge: choice(
+          '¿Qué es una jugada intermedia?',
+          ['Una amenaza que se intercala antes de la respuesta obvia', 'Una jugada de peón en el centro', 'Una jugada que ofrece tablas'],
+          0,
+          'Se juega antes de la captura o la respuesta esperada y obliga al rival a atender algo más urgente; la captura queda pendiente y suele mejorar.',
+        ),
+      },
+      {
+        title: 'Cuándo sospechar',
+        text: 'Cuando el rival captura algo y la recaptura te parece obligada, frená un segundo y preguntate si tenés un jaque o una amenaza mayor que una recaptura. Lo mismo del otro lado: antes de capturar, fijate si el rival tiene una intermedia.',
+      },
+      {
+        title: 'Cómo practicar',
+        text: 'En los ejercicios, el rival acaba de hacer algo y la respuesta «normal» no es la mejor. Mirá primero los jaques y las amenazas contra piezas grandes, y calculá qué pasa si después recapturás.',
+      },
+    ],
+    exercises: lichess('intermezzo', 'Una amenaza mayor se intercala antes de la respuesta obvia: el rival atiende lo urgente y la captura queda pendiente.', 6),
+  },
+  {
+    id: 'interferencia',
+    band: 'b2',
+    title: 'Interferencia y despeje',
+    summary: 'Cortar la comunicación entre dos piezas rivales, o liberar la línea de las tuyas.',
+    practice: 'interference',
+    steps: [
+      {
+        title: 'Interferencia',
+        text: 'Dos piezas rivales se protegen mirándose por una línea. Si ponés una pieza tuya justo en el medio (aunque la puedan capturar), cortás esa conexión y una de las dos queda sin defensa. Se ve poco porque la pieza que se interpone parece estar regalada.',
+        challenge: choice(
+          '¿Qué busca una interferencia?',
+          ['Cortar la línea por la que dos piezas rivales se defienden', 'Cambiar damas', 'Ganar un tiempo de desarrollo'],
+          0,
+          'La pieza que se interpone rompe la comunicación entre las dos rivales, y la que quedaba defendida por la otra cae.',
+        ),
+      },
+      {
+        title: 'Despeje',
+        text: 'El despeje es lo contrario: son tus propias piezas las que estorban. Movés una de ellas, de preferencia con jaque o amenaza, para dejar libre una casilla o una línea a otra pieza tuya. Si el movimiento tiene una amenaza propia, el rival no tiene tiempo de reaccionar.',
+      },
+      {
+        title: 'Cómo buscarlas',
+        text: 'Para la interferencia mirá las piezas rivales que se defienden por una línea. Para el despeje, mirá qué casilla quisieras usar y qué pieza tuya la ocupa. Después buscá la jugada con amenaza que mueva a la que estorba.',
+      },
+    ],
+    exercises: [...lichess('interference', 'La pieza que se interpone corta la comunicación entre dos piezas rivales y una de ellas queda sin defensa.', 5), ...lichess('clearance', 'Se mueve una pieza propia con una amenaza para liberar una casilla o una línea.', 5)],
+  },
+  {
+    id: 'ataque-rey',
+    band: 'b2',
+    title: 'Ataque al rey',
+    summary: 'Cuándo lanzarte contra el rey: piezas disponibles, líneas abiertas y escudo roto.',
+    practice: 'kingsideAttack',
+    steps: [
+      {
+        title: 'Piezas en el ataque',
+        text: 'Atacar con una sola pieza casi nunca funciona. Contá cuántas piezas tuyas pueden llegar al flanco del rey rival y cuántas lo defienden. Con tres o más atacando y menos defensores, el ataque tiene chances.',
+        challenge: choice(
+          '¿Con cuántas piezas suele funcionar un ataque contra el rey?',
+          ['Con tres o más, y más que las que defienden', 'Con una sola pieza bien colocada', 'Con ninguna, solo con peones'],
+          0,
+          'Una pieza sola se defiende fácil. El ataque necesita superioridad local: más atacantes que defensores en esa zona.',
+        ),
+      },
+      {
+        title: 'Líneas abiertas y escudo roto',
+        text: 'El rey está más seguro tras sus peones. Cuando una columna, una fila o una diagonal se abren hacia él, o faltan peones del escudo, las piezas largas (torres, dama, alfil) tienen camino. Un sacrificio puede abrir esas líneas justo cuando más conviene.',
+      },
+      {
+        title: 'Calcular siempre',
+        text: 'Un ataque al rey es una serie de jugadas forzadas: jaques, capturas y amenazas de mate. Antes de lanzarte, calculá hasta el final al menos la línea principal y las defensas obvias. Si no lo calculás, puede ser solo un regalo.',
+      },
+    ],
+    exercises: lichess('kingsideAttack', 'Hay más atacantes que defensores y las líneas hacia el rey están abiertas: cada jugada es forzada.', 6),
+  },
+]
