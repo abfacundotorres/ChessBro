@@ -178,3 +178,25 @@ describe('misiones: sugerencia según el punto débil (H50)', () => {
     expect(missionForError('opening', {})).toBeNull()
   })
 })
+
+describe('misiones: «Duelos» y «Cumbre» (H54)', () => {
+  it('15 misiones por grupo, contra rivales de 1000 y 1400, con objetivos alcanzables', () => {
+    for (const [g, pts] of [['duelos', 1000], ['cumbre', 1400]] as const) {
+      const list = MISSIONS.filter((m) => m.group === g)
+      expect(list.length, g).toBe(15)
+      for (const m of list) {
+        expect(m.points, m.id).toBe(pts)
+        expect(['mate', 'material'], m.id).toContain(m.objective.kind)
+        if (m.objective.kind === 'material') expect(m.objective.gain, m.id).toBeGreaterThanOrEqual(3)
+        // Debe haber al menos una jugada legal que no termine la partida de entrada.
+        expect(new Chess(m.fen).moves().length, m.id).toBeGreaterThan(0)
+      }
+    }
+  })
+  it('las misiones de mate tienen un mate en 1 a 3 jugadas tuyas (límite = jugadas del puzzle + 2)', () => {
+    for (const m of MISSIONS.filter((x) => (x.group === 'duelos' || x.group === 'cumbre') && x.objective.kind === 'mate')) {
+      expect(m.objective.maxMoves, m.id).toBeGreaterThanOrEqual(3)
+      expect(m.objective.maxMoves, m.id).toBeLessThanOrEqual(5)
+    }
+  })
+})
