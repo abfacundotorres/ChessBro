@@ -915,3 +915,8 @@
 ## H53 — Torre contra peón
 - Lección `torre-peon` (b3) con 3 ejercicios escritos a mano: dos de tablas (el rey va a la casilla desde la que recaptura al coronar) y uno de victoria. Verificados con Stockfish (`verifyExercise`) y con chess.js (jaque del peón, casillas legales, recaptura y material insuficiente).
 - Quedaron afuera «Torre en séptima» y «Alfiles de colores opuestos»: los candidatos que probé no tenían una jugada única clara (la mayoría ganaba con cualquier jugada) o, en el segundo caso, los alfiles resultaron del mismo color. Hace falta buscar mejores posiciones antes de enseñarlos.
+
+## H54 — Duelos y Cumbre (86 misiones)
+- 30 misiones armadas por un generador a partir de `public/puzzles/` (rating, RD ≤ 80, 1–3 jugadas tuyas, un solo motivo táctico más las etiquetas de fase; sin repetir puzzles de otras misiones ni lecciones; sin coronación). El objetivo sale de la línea del puzzle: si termina en mate, «mate en (jugadas tuyas + 2)»; si no, «ganar» el material neto de la línea (mínimo 3, tope 9) en (jugadas tuyas + 4).
+- Los textos del guía son por tema y no afirman nada de casillas concretas (no hay nada que contrastar con chess.js salvo que el puzzle termina en mate o gana ese material, que garantiza el generador). Los títulos se repiten entre «Duelos» y «Cumbre» a propósito.
+- Simulación (6 partidas por misión, un jugador fuerte con el rival del grupo): las 30 ganadas en todas. Se descartó «pieza atrapada» en Cumbre: en 2 puzzles distintos el rival rescataba la pieza en 1 de 5 partidas, no es un fallo del juez sino que la táctica depende de que el rival no la vea; en Duelos funciona.
