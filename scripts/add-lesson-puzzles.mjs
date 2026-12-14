@@ -29,9 +29,13 @@ const CONFIGS = [
   { key: 'backRankMate', source: 'backRankMate', lo: 650, hi: 1000, withMate: 5, without: 0, allowed: new Set(['backRankMate', ...BASE]), noEndgame: false },
   { key: 'smotheredMate', source: 'smotheredMate', lo: 800, hi: 1300, withMate: 4, without: 0, allowed: new Set(['smotheredMate', ...BASE]), noEndgame: false },
   { key: 'kingsideAttack', source: 'kingsideAttack', lo: 900, hi: 1300, withMate: 3, without: 3, allowed: new Set(['kingsideAttack', ...BASE]), noEndgame: false },
+  // H55: finales con puzzles de Lichess (otra tanda por tema, sin repetir las de las lecciones anteriores).
+  { key: 'pawnEndgameB', source: 'pawnEndgame', lo: 900, hi: 1500, withMate: 0, without: 6, allowed: new Set(['pawnEndgame', 'advancedPawn', 'promotion', 'zugzwang', ...BASE]), noEndgame: false },
+  { key: 'rookEndgameB', source: 'rookEndgame', lo: 900, hi: 1500, withMate: 0, without: 6, allowed: new Set(['rookEndgame', 'advancedPawn', 'promotion', ...BASE]), noEndgame: false },
+  { key: 'zugzwang', source: 'zugzwang', lo: 800, hi: 1600, withMate: 0, without: 6, allowed: new Set(['zugzwang', 'pawnEndgame', 'advancedPawn', 'promotion', ...BASE]), noEndgame: false },
 ]
 
-const files = ['p0400', 'p0600', 'p0800', 'p1000', 'p1200'].map((f) => JSON.parse(readFileSync(new URL(`public/puzzles/${f}.json`, ROOT), 'utf8')))
+const files = ['p0400', 'p0600', 'p0800', 'p1000', 'p1200', 'p1400'].map((f) => JSON.parse(readFileSync(new URL(`public/puzzles/${f}.json`, ROOT), 'utf8')))
 
 function pick(list, n) {
   const out = []

@@ -216,4 +216,88 @@ export const TACTIC_LESSONS: Lesson[] = [
       pos('tp-3', '8/8/8/8/8/3k4/p7/R1K5 w - - 0 1', 'win', ['a1a2', 'd3e3'], ['a1a2', 'c1b2', 'c1d1'], 'El rey negro está lejos del peón: la torre lo captura (o el rey lo acorrala) y ganás.'),
     ],
   },
+  {
+    id: 'finales-peones',
+    band: 'b3',
+    title: 'Finales de peones: cada tiempo cuenta',
+    summary: 'Puzzles reales de finales con solo reyes y peones: oposición, carreras y jugadas de espera.',
+    practice: 'pawnEndgame',
+    steps: [
+      {
+        title: 'Aquí cada jugada pesa',
+        text: 'En un final de peones no hay piezas que compensen un error: una sola jugada de más o de menos decide si coronás o no. Por eso se calcula con más cuidado que en ningún otro momento.',
+        challenge: choice(
+          '¿Por qué hay que calcular tanto en los finales de peones?',
+          ['Porque un solo tiempo de diferencia puede decidir la partida', 'Porque las piezas valen menos', 'Porque no se puede dar mate'],
+          0,
+          'Sin piezas que ayuden, la carrera o la oposición se deciden por un tiempo. Contá las jugadas de cada bando hasta coronar.',
+        ),
+      },
+      {
+        title: 'El rey es una pieza activa',
+        text: 'En el final el rey deja de esconderse y se vuelve la pieza más fuerte: acercalo al centro y a los peones. Un rey activo gana peones, frena a los peones rivales y se interpone cuando hace falta.',
+      },
+      {
+        title: 'Cómo practicar',
+        text: 'En cada ejercicio, antes de mover, contá cuántas jugadas necesita cada bando para coronar y fijate qué casillas controla cada rey. A veces la jugada ganadora es un movimiento de rey que parece lento.',
+      },
+    ],
+    exercises: lichess('pawnEndgameB', 'Contá las jugadas de cada bando hasta coronar y mirá qué casillas controla cada rey: el tiempo decide.', 6),
+  },
+  {
+    id: 'finales-torre',
+    band: 'b3',
+    title: 'Finales de torre en práctica',
+    summary: 'Posiciones reales: torre activa, peón pasado y rey rival cortado.',
+    practice: 'rookEndgame',
+    steps: [
+      {
+        title: 'Actividad antes que material',
+        text: 'En un final de torres, una torre activa vale más que un peón de más. Si tu torre está atada a defender, el rival hace lo que quiere; si está libre detrás de un peón pasado o en la séptima fila, es la que manda.',
+        challenge: choice(
+          '¿Qué suele importar más en un final de torres?',
+          ['La actividad de la torre', 'Tener la torre lo más cerca posible de tu rey', 'Cambiar siempre las torres'],
+          0,
+          'Una torre activa ataca peones y limita al rey rival. Una torre pasiva se queda sin juego, aunque tengas más material.',
+        ),
+      },
+      {
+        title: 'Cortar al rey',
+        text: 'Una torre en una fila o columna que el rey rival no puede cruzar lo mantiene lejos de la acción. Es la idea detrás de la posición de Lucena, y aparece en muchos puzzles.',
+      },
+      {
+        title: 'En los ejercicios',
+        text: 'Mirá primero dónde está tu torre y qué puede hacer: ¿puede ir detrás del peón pasado? ¿Puede cortar al rey? ¿Hay un jaque que gane un tiempo? Después calculá.',
+      },
+    ],
+    exercises: lichess('rookEndgameB', 'Buscá cómo activar tu torre: detrás de un peón pasado, cortando al rey rival o con un jaque que gane un tiempo.', 6),
+  },
+  {
+    id: 'zugzwang',
+    band: 'b4',
+    title: 'Zugzwang',
+    summary: 'Cuando mover es lo peor que le puede pasar al rival.',
+    practice: 'zugzwang',
+    steps: [
+      {
+        title: 'Deber de mover',
+        text: 'En ajedrez no se puede pasar el turno. A veces una posición es buena para quien no mueve: cualquier jugada del rival empeora su situación. Eso es zugzwang.',
+        challenge: choice(
+          '¿Qué es un zugzwang?',
+          ['Una posición donde cualquier jugada del que mueve lo perjudica', 'Un jaque doble', 'Un cambio de damas'],
+          0,
+          'Como no se puede pasar, el que tiene que mover se ve obligado a empeorar su posición.',
+        ),
+      },
+      {
+        title: 'Dónde aparece',
+        text: 'Sobre todo en finales de peones y de pocas piezas, donde cada pieza tiene pocas jugadas. Ayuda contar las jugadas útiles que le quedan al rival: si todas pierden algo, solo tenés que esperar con una jugada que no cambie nada.',
+      },
+      {
+        title: 'Cómo practicar',
+        text: 'En los ejercicios, fijate qué jugadas tiene el rival y cuáles lo perjudican. A veces la mejor jugada es una de espera que mantiene la posición y le pasa el problema al rival.',
+      },
+    ],
+    exercises: lichess('zugzwang', 'El rival se queda sin jugadas que no empeoren su posición: buscá la que mantiene el cerco.', 6),
+  },
 ]
