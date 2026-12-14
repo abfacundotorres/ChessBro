@@ -1643,7 +1643,7 @@ export const MISSIONS: Mission[] = [
   {
     id: 'camino-trappedpiece-8bi0g',
     group: 'camino',
-    title: 'Sin salida',
+    title: 'Sin salida posible',
     guide: 'caballo',
     // Puzzle de Lichess 8BI0g (trappedPiece, 818), juegan blancas.
     fen: '2r3k1/5ppp/p3pb2/1p1p1r2/5Pq1/1BP4P/PP4P1/R4R1K w - - 0 29',
