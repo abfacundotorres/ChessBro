@@ -22,7 +22,7 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - `node scripts/build-lesson-puzzles.mjs` — regenerar `src/content/lessonPuzzles.json` (ejercicios tácticos de las lecciones)
 - `node scripts/e2e-offline.mjs [url] [carpeta]` — prueba de punta a punta sin conexión (corre en el CI; necesita Playwright y la app
   servida con `vite preview`; ver la cabecera del script)
-- `node scripts/add-lesson-puzzles.mjs` — agrega los temas `sacrifice` y `defensiveMoveEasy` a `lessonPuzzles.json` desde los subconjuntos de `public/puzzles/` (no necesita el CSV)
+- `node scripts/add-lesson-puzzles.mjs` — agrega temas (sacrificios, defensa, rayos X, finales, zugzwang…) a `lessonPuzzles.json` desde los subconjuntos de `public/puzzles/` (no necesita el CSV)
 - `node scripts/build-puzzles.mjs` — regenerar `public/puzzles/` desde `data-raw/lichess_db_puzzle.csv`
   (ver cabecera del script para la descarga y descompresión)
 
@@ -142,3 +142,4 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - [x] H52 Siete lecciones tácticas con puzzles de Lichess (pasillo y mate asfixiado, coronar, rayos X, jugada intermedia, interferencia y despeje, ataque al rey; en `content/lessonsTacticas.ts`)
 - [x] H53 Lección «Torre contra peón» (3 ejercicios a mano verificados con Stockfish: dos de tablas y uno de victoria)
 - [x] H54 Misiones: de 56 a 86 con «Duelos» (15 puzzles de 850–1150 contra el rival de 1000) y «Cumbre» (15 de 1150–1500 contra el de 1400)
+- [x] H55 Tres lecciones de finales con 18 puzzles de Lichess (finales de peones, finales de torre en práctica, zugzwang)

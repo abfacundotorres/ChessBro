@@ -920,3 +920,7 @@
 - 30 misiones armadas por un generador a partir de `public/puzzles/` (rating, RD ≤ 80, 1–3 jugadas tuyas, un solo motivo táctico más las etiquetas de fase; sin repetir puzzles de otras misiones ni lecciones; sin coronación). El objetivo sale de la línea del puzzle: si termina en mate, «mate en (jugadas tuyas + 2)»; si no, «ganar» el material neto de la línea (mínimo 3, tope 9) en (jugadas tuyas + 4).
 - Los textos del guía son por tema y no afirman nada de casillas concretas (no hay nada que contrastar con chess.js salvo que el puzzle termina en mate o gana ese material, que garantiza el generador). Los títulos se repiten entre «Duelos» y «Cumbre» a propósito.
 - Simulación (6 partidas por misión, un jugador fuerte con el rival del grupo): las 30 ganadas en todas. Se descartó «pieza atrapada» en Cumbre: en 2 puzzles distintos el rival rescataba la pieza en 1 de 5 partidas, no es un fallo del juez sino que la táctica depende de que el rival no la vea; en Duelos funciona.
+
+## H55 — Finales con puzzles de Lichess
+- Lecciones `finales-peones`, `finales-torre` (b3) y `zugzwang` (b4), con 6 puzzles cada una (`pawnEndgameB`, `rookEndgameB`, `zugzwang` en `lessonPuzzles.json`; rating 1228–1570, un solo motivo más etiquetas de fase). `add-lesson-puzzles.mjs` ahora también lee `p1400`.
+- Pasos de concepto sin diagramas. Zugzwang tiene pocos puzzles limpios en 800–1600 (92 candidatos con el filtro).
