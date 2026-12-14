@@ -200,3 +200,14 @@ describe('misiones: «Duelos» y «Cumbre» (H54)', () => {
     }
   })
 })
+
+describe('misiones: «Primeros pasos» y «En camino» (H56)', () => {
+  it('12 misiones por grupo, contra rivales de 600 y 800, y van primero en la lista', () => {
+    for (const [g, pts] of [['inicio', 600], ['camino', 800]] as const) {
+      const list = MISSIONS.filter((m) => m.group === g)
+      expect(list.length, g).toBe(12)
+      for (const m of list) expect(m.points, m.id).toBe(pts)
+    }
+    expect(MISSIONS[0]!.group).toBe('inicio')
+  })
+})
