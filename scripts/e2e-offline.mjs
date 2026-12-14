@@ -176,9 +176,9 @@ await page.waitForSelector('[aria-label=Resultado]', { timeout: 40000 })
 check(/Gratis/.test(await page.locator('[aria-label=Resultado]').innerText()), 'misiones: ganar la misión muestra el resultado y las estrellas')
 await go('/jugar')
 await page.reload()
-await page.waitForSelector('a[href="#/misiones"]:has-text("1/86")', { timeout: 20000 }).then(
-  () => check(true, 'misiones: el avance se guarda (1/86)'),
-  () => check(false, 'misiones: el avance se guarda (1/86)'),
+await page.waitForSelector('a[href="#/misiones"]:has-text("1/110")', { timeout: 20000 }).then(
+  () => check(true, 'misiones: el avance se guarda (1/110)'),
+  () => check(false, 'misiones: el avance se guarda (1/110)'),
 )
 
 // Misión armada con un error de tus partidas (H50): se siembra una partida analizada y se juega la jugada que se escapó.

@@ -924,3 +924,7 @@
 ## H55 — Finales con puzzles de Lichess
 - Lecciones `finales-peones`, `finales-torre` (b3) y `zugzwang` (b4), con 6 puzzles cada una (`pawnEndgameB`, `rookEndgameB`, `zugzwang` en `lessonPuzzles.json`; rating 1228–1570, un solo motivo más etiquetas de fase). `add-lesson-puzzles.mjs` ahora también lee `p1400`.
 - Pasos de concepto sin diagramas. Zugzwang tiene pocos puzzles limpios en 800–1600 (92 candidatos con el filtro).
+
+## H56 — Misiones para el nivel actual (110)
+- Hasta H54 las misiones de puzzle empezaban en rating 850: para alguien de ~500–600 eran un salto. Se agregan «Primeros pasos» (450–760, rival 600) y «En camino» (700–950, rival 800), 12 cada una, con el mismo generador que H54 (objetivo derivado de la línea; incluye «mate en una»). Van primero en la lista y en «Seguir».
+- Simulación (6 partidas por misión): las 24 ganadas en todas. Textos por tema, sin afirmaciones sobre casillas.
