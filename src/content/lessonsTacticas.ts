@@ -300,4 +300,116 @@ export const TACTIC_LESSONS: Lesson[] = [
     ],
     exercises: lichess('zugzwang', 'El rival se queda sin jugadas que no empeoren su posición: buscá la que mantiene el cerco.', 6),
   },
+  {
+    id: 'tacticas-apertura',
+    band: 'b1',
+    title: 'Tácticas en la apertura',
+    summary: 'Los golpes que aparecen en las primeras jugadas: piezas sin proteger y ataques dobles.',
+    practice: 'opening',
+    steps: [
+      {
+        title: 'Se gana (y se pierde) temprano',
+        text: 'En tu nivel muchas partidas se deciden en las primeras diez jugadas: una pieza que quedó sin proteger, un caballo que se mueve dos veces o un peón que se deja capturar con ventaja. No hace falta saber teoría para aprovecharlo: hace falta mirar.',
+        challenge: choice(
+          '¿Qué conviene revisar antes de mover en la apertura?',
+          ['Si el rival dejó una pieza sin proteger o un ataque doble', 'Cuántas jugadas de teoría recuerdo', 'Si mi peón de la torre puede avanzar'],
+          0,
+          'Las primeras jugadas del rival suelen dejar algo colgado o un ataque doble. Mirarlo antes de seguir tu plan es lo que más rinde.',
+        ),
+      },
+      {
+        title: 'Tres cosas para mirar',
+        text: '1) ¿Qué piezas rivales están sin protección?\n2) ¿Hay una casilla desde la que mi caballo o mi dama ataquen dos cosas?\n3) ¿La última jugada del rival abrió una línea hacia su rey o su dama?\n\nSi alguna respuesta es «sí», calculá antes de desarrollar otra pieza.',
+      },
+      {
+        title: 'En los ejercicios',
+        text: 'Son posiciones de apertura de partidas reales. Buscá primero las capturas y los jaques; muchas veces el golpe es una captura que parece perder material pero gana más después.',
+      },
+    ],
+    exercises: lichess('openingTactic', 'Una apertura con una pieza floja o un ataque doble: mirá capturas y jaques antes de seguir tu plan.', 8),
+  },
+  {
+    id: 'tacticas-final',
+    band: 'b3',
+    title: 'Tácticas en el final',
+    summary: 'Con pocas piezas también hay golpes: ataques dobles, coronaciones y piezas sin protección.',
+    practice: 'endgame',
+    steps: [
+      {
+        title: 'Menos piezas, mismas ideas',
+        text: 'Las tácticas no desaparecen cuando se cambian las damas: horquillas, clavadas y coronaciones forzadas siguen ahí. La diferencia es que el rey está más expuesto y cada pieza pesa más.',
+        challenge: choice(
+          '¿Qué cambia en las tácticas de un final?',
+          ['El rey está más expuesto y cada pieza pesa más', 'Ya no hay horquillas', 'Solo cuentan los peones'],
+          0,
+          'Con pocas piezas, un ataque doble o una clavada sobre el rey decide rápido. Las ideas son las mismas que en el medio juego.',
+        ),
+      },
+      {
+        title: 'El rey como blanco',
+        text: 'En los finales el rey no tiene dónde esconderse. Un jaque que además ataca otra pieza (horquilla con jaque) es muy común. Antes de mover, fijate en qué casillas puede dar jaque tu pieza.',
+      },
+      {
+        title: 'En los ejercicios',
+        text: 'Son finales de partidas reales. Antes de mover, mirá si algún jaque ataca otra pieza a la vez y si algún peón puede coronar con ayuda de un jaque.',
+      },
+    ],
+    exercises: lichess('endgameTactic', 'Con pocas piezas, un jaque que ataca otra cosa o una coronación forzada suele decidir.', 8),
+  },
+  {
+    id: 'jugada-tranquila',
+    band: 'b3',
+    title: 'La jugada tranquila',
+    summary: 'A veces no hay jaque ni captura: la ganadora es la que deja al rival sin respuesta.',
+    practice: 'quietMove',
+    steps: [
+      {
+        title: 'Sin jaque ni captura',
+        text: 'Hasta ahora buscaste jaques, capturas y amenazas. A veces la mejor jugada no es ninguna de esas: es una jugada tranquila que prepara una amenaza imparable o le quita al rival su única defensa.',
+        challenge: choice(
+          '¿Qué tiene de especial una jugada tranquila ganadora?',
+          ['No da jaque ni captura, pero deja al rival sin buena defensa', 'Siempre es un movimiento de peón', 'Nunca crea amenazas'],
+          0,
+          'Su fuerza es la amenaza que prepara: el rival no tiene cómo pararla.',
+        ),
+      },
+      {
+        title: 'Cómo encontrarla',
+        text: 'Preguntate qué harías si pudieras mover dos veces seguidas. Esa segunda jugada es la amenaza; la primera es la tranquila que la prepara. Después fijate si el rival tiene una forma de pararla.',
+      },
+      {
+        title: 'En los ejercicios',
+        text: 'Cuando no ves jaques ni capturas que ganen, no te frustres: ya sabés que la solución puede ser una jugada callada. Buscá la amenaza que querrías hacer y cómo preparar el terreno.',
+      },
+    ],
+    exercises: lichess('quietMoveB', 'No hay jaque ni captura que gane: la solución es una jugada callada que prepara una amenaza imparable.', 6),
+  },
+  {
+    id: 'defensa-activa',
+    band: 'b3',
+    title: 'Defensa precisa',
+    summary: 'Cuando el rival ataca fuerte: una sola jugada salva la posición.',
+    practice: 'defensiveMove',
+    steps: [
+      {
+        title: 'Defender también es calcular',
+        text: 'Cuando te atacan, la mayoría de las jugadas pierde. Hay que encontrar la que para la amenaza sin crear otra debilidad. Es la misma disciplina que atacar: calcular las respuestas forzadas del rival.',
+        challenge: choice(
+          '¿Qué conviene hacer primero al defender?',
+          ['Identificar la amenaza del rival', 'Contraatacar sin mirar', 'Cambiar damas a cualquier precio'],
+          0,
+          'Sin saber qué amenaza hay, cualquier defensa es adivinar. Primero entender, después elegir la respuesta que la para sin regalar nada.',
+        ),
+      },
+      {
+        title: 'Las cuatro respuestas',
+        text: 'Casi siempre se defiende de una de cuatro formas: mover la pieza amenazada, defenderla, tapar la línea o capturar al atacante. En los ejercicios más difíciles, además, hay que elegir cuál de las cuatro no deja otra debilidad.',
+      },
+      {
+        title: 'Cuando hay varias amenazas',
+        text: 'A veces el rival amenaza dos cosas. Buscá una jugada que pare las dos, o una que gane un tiempo con jaque para resolver ambas. Si no la hay, perder lo menos valioso es mejor que perder lo más importante.',
+      },
+    ],
+    exercises: lichess('defensiveMoveB', 'Leé la amenaza y buscá la respuesta que la para sin dejar otra debilidad.', 6),
+  },
 ]

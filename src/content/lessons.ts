@@ -561,9 +561,9 @@ const BASE_LESSONS: Lesson[] = [
 /** Orden de las lecciones en pantalla (dentro de cada banda). */
 export const ORDER = [
   'piezas-mov', 'reglas-esp', 'jaque-mate', 'seguridad', 'balanza', 'mate1', 'mate-dama', 'apertura', 'carrera', 'mi-primera-apertura', 'aperturas-negras', 'trampas',
-  'amenazas', 'mate2', 'mates-clasicos', 'pasillo', 'horquilla', 'clavada', 'ensartada', 'sacrificios', 'coronar', 'mate-torre',
+  'amenazas', 'tacticas-apertura', 'mate2', 'mates-clasicos', 'pasillo', 'horquilla', 'clavada', 'ensartada', 'sacrificios', 'coronar', 'mate-torre',
   'peones', 'piezas', 'torre', 'refugio', 'descubierta', 'rayosx', 'intermedia', 'interferencia', 'desviacion', 'defensor', 'ataque-rey', 'atrapada', 'cuadrado', 'oposicion', 'cerrar',
-  'lucena', 'philidor', 'torre-final', 'torre-peon', 'finales-peones', 'finales-torre', 'calculo', 'zugzwang', 'profilaxis', 'transicion',
+  'lucena', 'philidor', 'torre-final', 'torre-peon', 'finales-peones', 'finales-torre', 'tacticas-final', 'jugada-tranquila', 'defensa-activa', 'calculo', 'zugzwang', 'profilaxis', 'transicion',
 ]
 
 export const LESSONS: Lesson[] = [...BEGINNER_LESSONS, ...BASE_LESSONS, ...NEW_LESSONS, ...ADVANCED_LESSONS, ...TACTIC_LESSONS]

@@ -33,6 +33,11 @@ const CONFIGS = [
   { key: 'pawnEndgameB', source: 'pawnEndgame', lo: 900, hi: 1500, withMate: 0, without: 6, allowed: new Set(['pawnEndgame', 'advancedPawn', 'promotion', 'zugzwang', ...BASE]), noEndgame: false },
   { key: 'rookEndgameB', source: 'rookEndgame', lo: 900, hi: 1500, withMate: 0, without: 6, allowed: new Set(['rookEndgame', 'advancedPawn', 'promotion', ...BASE]), noEndgame: false },
   { key: 'zugzwang', source: 'zugzwang', lo: 800, hi: 1600, withMate: 0, without: 6, allowed: new Set(['zugzwang', 'pawnEndgame', 'advancedPawn', 'promotion', ...BASE]), noEndgame: false },
+  // H57: tácticas en la apertura y en el final, jugada tranquila y defensa de nivel medio (`avoidMissions`: sin los puzzles de las misiones).
+  { key: 'openingTactic', source: 'opening', lo: 600, hi: 1100, withMate: 1, without: 7, avoidMissions: true, allowed: new Set(['opening', 'fork', 'pin', 'skewer', 'hangingPiece', 'discoveredAttack', 'trappedPiece', 'capturingDefender', 'deflection', 'backRankMate', ...BASE]), noEndgame: true },
+  { key: 'endgameTactic', source: 'endgame', lo: 800, hi: 1300, withMate: 1, without: 7, avoidMissions: true, allowed: new Set(['endgame', 'fork', 'pin', 'skewer', 'hangingPiece', 'discoveredAttack', 'trappedPiece', 'capturingDefender', 'deflection', 'promotion', 'advancedPawn', 'crushing', ...BASE]), noEndgame: false },
+  { key: 'quietMoveB', source: 'quietMove', lo: 900, hi: 1500, withMate: 0, without: 6, avoidMissions: true, allowed: new Set(['quietMove', ...BASE]), noEndgame: false },
+  { key: 'defensiveMoveB', source: 'defensiveMove', lo: 1100, hi: 1600, withMate: 0, without: 6, avoidMissions: true, allowed: new Set(['defensiveMove', 'opening', 'middlegame', 'endgame', 'short', 'oneMove']), noEndgame: false },
 ]
 
 const files = ['p0400', 'p0600', 'p0800', 'p1000', 'p1200', 'p1400'].map((f) => JSON.parse(readFileSync(new URL(`public/puzzles/${f}.json`, ROOT), 'utf8')))
@@ -56,7 +61,8 @@ function pick(list, n) {
 
 for (const cfg of CONFIGS) {
   // Los puzzles de otros temas no se repiten; los del propio tema se reemplazan (por eso el script es idempotente).
-  const taken = new Set(Object.entries(have).filter(([k]) => k !== cfg.key).flatMap(([, v]) => v.map((p) => p.id)))
+  const taken = new Set(cfg.avoidMissions ? [...readFileSync(new URL('src/content/missions.ts', ROOT), 'utf8').matchAll(/Puzzle de Lichess (\w{5})/g)].map((x) => x[1]) : [])
+  for (const id of Object.entries(have).filter(([k]) => k !== cfg.key).flatMap(([, v]) => v.map((p) => p.id))) taken.add(id)
   const cands = []
   for (const rows of files) {
     for (const [id, fen, moves, rating, rd, mask] of rows) {

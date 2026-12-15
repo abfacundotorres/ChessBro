@@ -928,3 +928,9 @@
 ## H56 — Misiones para el nivel actual (110)
 - Hasta H54 las misiones de puzzle empezaban en rating 850: para alguien de ~500–600 eran un salto. Se agregan «Primeros pasos» (450–760, rival 600) y «En camino» (700–950, rival 800), 12 cada una, con el mismo generador que H54 (objetivo derivado de la línea; incluye «mate en una»). Van primero en la lista y en «Seguir».
 - Simulación (6 partidas por misión): las 24 ganadas en todas. Textos por tema, sin afirmaciones sobre casillas.
+
+## H57 — Cuatro lecciones más con puzzles de Lichess
+- `tacticas-apertura` (b1, 8 puzzles de 930–1059), `tacticas-final` (b3, 8 de 1077–1291), `jugada-tranquila` (b3, 6 de 1239–1442) y `defensa-activa` (b3, 6 de 1241–1594). Total: 52 lecciones.
+- `add-lesson-puzzles.mjs`: los temas nuevos usan `avoidMissions` (no repiten los puzzles de las misiones). A los temas anteriores no se les aplicó para no cambiar ejercicios que ya existen (el progreso se guarda por id de puzzle).
+- Se agregaron los textos generales de `opening` y `endgame` en `themeBlurbs.ts` para el «Explicame más»; en los puzzles sueltos no se muestran porque son temas «genéricos» que `ThemeNotes` oculta.
+- Quiet move tiene pocos candidatos limpios (28 en 900–1500): no da para otra tanda.

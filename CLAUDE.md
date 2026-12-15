@@ -144,3 +144,4 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - [x] H54 Misiones: de 56 a 86 con «Duelos» (15 puzzles de 850–1150 contra el rival de 1000) y «Cumbre» (15 de 1150–1500 contra el de 1400)
 - [x] H55 Tres lecciones de finales con 18 puzzles de Lichess (finales de peones, finales de torre en práctica, zugzwang)
 - [x] H56 Misiones: de 86 a 110 con «Primeros pasos» (12 puzzles de 450–760 contra el rival de 600) y «En camino» (12 de 700–950 contra el de 800), que van primero en la lista
+- [x] H57 Cuatro lecciones con 28 puzzles de Lichess (tácticas en la apertura, tácticas en el final, la jugada tranquila, defensa precisa)
