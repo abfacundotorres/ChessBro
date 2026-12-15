@@ -29,6 +29,8 @@ export const THEME_BLURBS: Record<string, string> = {
   zugzwang: 'Todas las jugadas del rival empeoran su posición: le convendría pasar el turno, pero no se puede.',
   kingsideAttack: 'Se ataca el flanco del rey enemigo con piezas y a veces con peones. Contá atacantes y defensores antes de lanzarte.',
   pawnEndgame: 'Final de peones: cada tiempo cuenta. La oposición de los reyes y la regla del cuadrado suelen decidir.',
+  opening: 'Una táctica en las primeras jugadas, cuando las piezas todavía se están desarrollando. Suele aprovechar una pieza sin proteger o un ataque doble que el rival dejó sin querer.',
+  endgame: 'Una táctica con pocas piezas en el tablero. El rey está más expuesto y cada pieza pesa más, así que un jaque que ataca otra cosa o una coronación forzada suele decidir.',
   rookEndgame: 'Final de torres: la actividad de la torre y la posición de los reyes pesan más que un peón de menos.',
 }
 
@@ -89,6 +91,10 @@ export const THEME_MORE: Record<string, string> = {
     'Antes de lanzarte contra el rey, contá cuántas de tus piezas pueden llegar al ataque y cuántas defienden. Atacar con una sola pieza casi nunca funciona; con tres o más, y con columnas o diagonales abiertas hacia el rey, sí suele. Si todavía no están todas las piezas en juego, desarrollá primero: el ataque improvisado se vuelve contra uno.',
   pawnEndgame:
     'Cada tiempo cuenta, y el rey es una pieza fuerte: llevalo al centro y hacia los peones. Dos ideas deciden muchas posiciones: la regla del cuadrado (si el rey entra al cuadrado del peón pasado, lo alcanza) y la oposición (reyes enfrentados con una casilla en el medio: quien la tiene obliga al otro a ceder el paso). Contá los tiempos antes de mover.',
+  opening:
+    'En la apertura el rival todavía no terminó de desarrollarse, y ahí aparecen las piezas sin proteger y los ataques dobles. Antes de seguir tu plan, preguntate qué dejó flojo con su última jugada. Si algo está colgado, comprobá que capturarlo no te deje peor: fijate qué abre esa captura. No hace falta teoría: hace falta mirar el tablero con calma.',
+  endgame:
+    'Con pocas piezas el rey no tiene dónde esconderse, así que los jaques valen mucho. Buscá primero los jaques que además ataquen otra pieza y las coronaciones que se pueden forzar. Contá siempre cuántas jugadas necesita cada bando para coronar. Un solo tiempo suele decidir un final.',
   rookEndgame:
     'En los finales de torres la actividad pesa más que el material: una torre activa vale más que un peón. Regla útil: poné la torre detrás de los peones pasados, tuyos o del rival, y mantené al rey activo. Hay dos posiciones que conviene saber de memoria: Lucena (para ganar) y Philidor (para hacer tablas); las tenés en las lecciones de finales.',
 }
