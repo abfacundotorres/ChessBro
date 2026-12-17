@@ -38,6 +38,12 @@ const CONFIGS = [
   { key: 'endgameTactic', source: 'endgame', lo: 800, hi: 1300, withMate: 1, without: 7, avoidMissions: true, allowed: new Set(['endgame', 'fork', 'pin', 'skewer', 'hangingPiece', 'discoveredAttack', 'trappedPiece', 'capturingDefender', 'deflection', 'promotion', 'advancedPawn', 'crushing', ...BASE]), noEndgame: false },
   { key: 'quietMoveB', source: 'quietMove', lo: 900, hi: 1500, withMate: 0, without: 6, avoidMissions: true, allowed: new Set(['quietMove', ...BASE]), noEndgame: false },
   { key: 'defensiveMoveB', source: 'defensiveMove', lo: 1100, hi: 1600, withMate: 0, without: 6, avoidMissions: true, allowed: new Set(['defensiveMove', 'opening', 'middlegame', 'endgame', 'short', 'oneMove']), noEndgame: false },
+  // H58: lecciones de práctica para el nivel inicial (puzzles fáciles de los temas básicos, sin los de las misiones).
+  { key: 'mateIn1P', source: 'mateIn1', lo: 450, hi: 850, withMate: 10, without: 0, avoidMissions: true, allowed: new Set(['mateIn1', ...BASE]), noEndgame: false },
+  { key: 'hangingPieceP', source: 'hangingPiece', lo: 450, hi: 850, withMate: 0, without: 10, avoidMissions: true, allowed: new Set(['hangingPiece', ...BASE]), noEndgame: false },
+  { key: 'forkP', source: 'fork', lo: 450, hi: 900, withMate: 0, without: 8, avoidMissions: true, allowed: new Set(['fork', ...BASE]), noEndgame: false },
+  { key: 'pinP', source: 'pin', lo: 450, hi: 900, withMate: 0, without: 8, avoidMissions: true, allowed: new Set(['pin', ...BASE]), noEndgame: false },
+  { key: 'mateIn2P', source: 'mateIn2', lo: 500, hi: 900, withMate: 8, without: 0, avoidMissions: true, allowed: new Set(['mateIn2', ...BASE]), noEndgame: false },
 ]
 
 const files = ['p0400', 'p0600', 'p0800', 'p1000', 'p1200', 'p1400'].map((f) => JSON.parse(readFileSync(new URL(`public/puzzles/${f}.json`, ROOT), 'utf8')))

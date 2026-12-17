@@ -934,3 +934,8 @@
 - `add-lesson-puzzles.mjs`: los temas nuevos usan `avoidMissions` (no repiten los puzzles de las misiones). A los temas anteriores no se les aplicó para no cambiar ejercicios que ya existen (el progreso se guarda por id de puzzle).
 - Se agregaron los textos generales de `opening` y `endgame` en `themeBlurbs.ts` para el «Explicame más»; en los puzzles sueltos no se muestran porque son temas «genéricos» que `ThemeNotes` oculta.
 - Quiet move tiene pocos candidatos limpios (28 en 900–1500): no da para otra tanda.
+
+## H58 — Lecciones de práctica para el nivel inicial
+- `practica-mate1` y `practica-colgadas` (b0, 10 puzzles cada una, rating 534–806), `practica-horquilla` y `practica-clavada` (b1, 8 cada una) y `practica-mate2` (b1, 8). Puzzles de 450–900, sin repetir los de las misiones ni los de otras lecciones. Total: 57 lecciones.
+- Las lecciones originales de esos temas tienen 4 puzzles; estas son para repetir hasta ver el patrón de un vistazo.
+- `lichess()` ahora acepta cualquier jugada que dé mate cuando el puzzle se resuelve con una sola jugada tuya (antes solo valía la del puzzle y un mate alternativo se marcaba mal).
