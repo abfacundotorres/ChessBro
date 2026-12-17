@@ -8,9 +8,27 @@ import { THEME_MORE } from './themeBlurbs'
 /** Herramientas para escribir lecciones. */
 
 /** Temas de los puzzles de lección que se explican con la clave de otro tema. */
-const THEME_KEY: Record<string, string> = { mateIn3: 'mateLong', defensiveMoveEasy: 'defensiveMove', pawnEndgameB: 'pawnEndgame', rookEndgameB: 'rookEndgame', quietMoveB: 'quietMove', openingTactic: 'opening', endgameTactic: 'endgame', defensiveMoveB: 'defensiveMove' }
+const THEME_KEY: Record<string, string> = { mateIn3: 'mateLong', defensiveMoveEasy: 'defensiveMove', pawnEndgameB: 'pawnEndgame', rookEndgameB: 'rookEndgame', mateIn1P: 'mateIn1', hangingPieceP: 'hangingPiece', forkP: 'fork', pinP: 'pin', mateIn2P: 'mateIn2', quietMoveB: 'quietMove', openingTactic: 'opening', endgameTactic: 'endgame', defensiveMoveB: 'defensiveMove' }
 
 type RawPuzzle = { id: string; fen: string; line: string[]; rating: number }
+
+/** Si el puzzle termina en mate con tu primera jugada, cualquier jugada que dé mate vale (no solo la del puzzle). */
+function acceptFor(p: RawPuzzle): string[] {
+  const first = p.line[0]!
+  if (p.line.length !== 1) return [first]
+  try {
+    const c = new Chess(p.fen)
+    const mates = c.moves({ verbose: true }).filter((m) => {
+      const t = new Chess(p.fen)
+      t.move(m)
+      return t.isCheckmate()
+    })
+    const all = mates.map((m) => `${m.from}${m.to}${m.promotion ?? ''}`)
+    return all.includes(first) ? [first, ...all.filter((u) => u !== first)] : [first]
+  } catch {
+    return [first]
+  }
+}
 
 /**
  * Ejercicios a partir de puzzles de Lichess de un tema. `skip` salta los primeros (los que ya usa
@@ -24,7 +42,7 @@ export function lichess(theme: string, why: string, take = 4, skip = 0): Exercis
     fen: p.fen,
     goal: { kind: 'win' as const },
     line: p.line,
-    accept: [p.line[0]!],
+    accept: acceptFor(p),
     why,
     ...(more ? { more } : {}),
     source: 'lichess' as const,

@@ -412,4 +412,99 @@ export const TACTIC_LESSONS: Lesson[] = [
     ],
     exercises: lichess('defensiveMoveB', 'Leé la amenaza y buscá la respuesta que la para sin dejar otra debilidad.', 6),
   },
+  {
+    id: 'practica-mate1',
+    band: 'b0',
+    title: 'Práctica: mate en una',
+    summary: 'Diez posiciones fáciles para entrenar el ojo: ¿cuál jaque no tiene salida?',
+    practice: 'mateIn1',
+    steps: [
+      {
+        title: 'El método',
+        text: 'Recorré todos tus jaques, de a uno. Para cada uno preguntate tres cosas: ¿el rey puede capturar a la pieza que da jaque? ¿Puede taparse la línea? ¿Tiene una casilla libre para escapar? Si las tres respuestas son «no», es mate.',
+        challenge: choice('¿Cuándo un jaque es mate?', ['Cuando el rey no puede capturar, tapar ni escapar', 'Cuando la pieza que da jaque es la dama', 'Cuando el rey está en el centro'], 0, 'Un jaque es mate solo si no hay captura, bloqueo ni casilla libre para el rey.'),
+      },
+      {
+        title: 'Cómo practicar',
+        text: 'No te quedes con el primer jaque que ves: probalos todos. Los puzzles de esta lección tienen una sola idea cada uno, y con práctica la vas a reconocer de un vistazo.',
+      },
+    ],
+    exercises: lichess('mateIn1P', 'Probá todos los jaques: el que no deja casilla, captura ni bloqueo es el mate.', 10),
+  },
+  {
+    id: 'practica-colgadas',
+    band: 'b0',
+    title: 'Práctica: piezas colgadas',
+    summary: 'Diez posiciones para entrenar el hábito de ver qué está sin protección.',
+    practice: 'hangingPiece',
+    steps: [
+      {
+        title: 'La pregunta de siempre',
+        text: 'Antes de cada jugada, mirá qué piezas del rival no tienen defensa (o las ataca algo de menos valor). Y mirá también las tuyas: la mayoría de las partidas de tu nivel se deciden por una pieza que quedó colgada.',
+        challenge: choice('¿Cuándo una pieza está colgada?', ['Cuando nadie la protege', 'Cuando está en el borde del tablero', 'Cuando es un peón'], 0, 'Una pieza sin protección se puede capturar gratis; hay que mirarlo en las dos direcciones.'),
+      },
+      {
+        title: 'Cómo practicar',
+        text: 'En cada ejercicio hay material que se puede ganar. Fijate antes de capturar si la captura te deja algo desprotegido a vos.',
+      },
+    ],
+    exercises: lichess('hangingPieceP', 'Buscá la pieza sin protección y asegurate de que capturarla no te deje otra colgada.', 10),
+  },
+  {
+    id: 'practica-horquilla',
+    band: 'b1',
+    title: 'Práctica: horquillas',
+    summary: 'Ocho posiciones para encontrar la casilla desde la que una pieza ataca dos.',
+    practice: 'fork',
+    steps: [
+      {
+        title: 'Una pieza, dos blancos',
+        text: 'La horquilla es un ataque doble: una sola pieza amenaza a dos del rival y solo puede salvar una. Los caballos son los reyes de la horquilla porque nadie les tapa el camino.',
+        challenge: choice('¿Por qué un ataque doble gana material?', ['Porque el rival solo puede salvar una de las dos piezas', 'Porque siempre da jaque mate', 'Porque ataca al rey'], 0, 'Con dos piezas amenazadas, el rival salva una y vos capturás la otra.'),
+      },
+      {
+        title: 'Cómo practicar',
+        text: 'Buscá casillas donde tu pieza ataque a dos piezas valiosas o a una pieza y al rey. Verificá que la casilla no esté atacada por el rival.',
+      },
+    ],
+    exercises: lichess('forkP', 'Buscá la casilla desde la que tu pieza ataca dos cosas a la vez, y que el rival no pueda capturarla.', 8),
+  },
+  {
+    id: 'practica-clavada',
+    band: 'b1',
+    title: 'Práctica: clavadas',
+    summary: 'Ocho posiciones para aprovechar a la pieza que no se puede mover.',
+    practice: 'pin',
+    steps: [
+      {
+        title: 'La pieza inmovilizada',
+        text: 'Una clavada inmoviliza una pieza rival porque, si se mueve, deja expuesta otra más valiosa que está detrás. Una pieza clavada ya no defiende bien: podés atacarla con un peón o con otra pieza.',
+        challenge: choice('¿Qué le pasa a una pieza clavada?', ['No se puede mover sin exponer algo más valioso', 'Desaparece del tablero', 'Siempre da jaque'], 0, 'Mover la pieza clavada deja a la de atrás sin protección; por eso queda inmovilizada.'),
+      },
+      {
+        title: 'Cómo practicar',
+        text: 'Buscá piezas rivales alineadas con su rey o con su dama en una línea que tu alfil, torre o dama controle.',
+      },
+    ],
+    exercises: lichess('pinP', 'Mirá qué pieza rival está alineada con otra más valiosa y no puede moverse sin perder algo.', 8),
+  },
+  {
+    id: 'practica-mate2',
+    band: 'b1',
+    title: 'Práctica: mate en dos',
+    summary: 'Ocho posiciones para entrenar el mate en dos jugadas.',
+    practice: 'mateIn2',
+    steps: [
+      {
+        title: 'Primero los jaques',
+        text: 'En un mate en dos, la primera jugada suele ser un jaque o una amenaza que el rival no puede parar, y la segunda da el mate. Recorré los jaques y, para cada uno, mirá a qué casillas puede ir el rey.',
+        challenge: choice('¿Qué suele hacer la primera jugada de un mate en dos?', ['Obligar al rival a una única respuesta', 'Cambiar damas', 'Retirar una pieza'], 0, 'Si la respuesta del rival es forzada, podés calcular el mate de la segunda jugada con seguridad.'),
+      },
+      {
+        title: 'Cómo practicar',
+        text: 'Si un jaque deja al rey una sola casilla, mirá si desde ahí hay mate. Contá siempre las casillas libres del rey.',
+      },
+    ],
+    exercises: lichess('mateIn2P', 'Probá los jaques: la respuesta del rival es forzada y la segunda jugada da el mate.', 8),
+  },
 ]
