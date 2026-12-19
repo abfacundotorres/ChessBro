@@ -947,3 +947,11 @@
 - Calibración con partidas reales: no se hizo, porque los datos están en el navegador del celular y el proyecto no los ve. Necesita un usuario de Chess.com o Lichess (las partidas públicas se pueden bajar) o un backup.
 
 - e2e: el chequeo «el avance se guarda (1/110)» falló sin causa clara 2 de las últimas 4 corridas del CI (pasa al reintentar y siempre en local). Ahora, antes de navegar, espera a que la estrella esté en IndexedDB y lo informa como un chequeo aparte: si vuelve a fallar se sabrá si no se guardó o si no se mostró. Mientras el e2e falle, el deploy se saltea: el H59 recién se publica con este cambio.
+
+## H60 — Calibración con partidas reales (Chess.com `magmavolcanico`, 40 blitz recientes, Stockfish prof. 10)
+- Herramienta opt-in: `src/test/calibrate.test.ts` (`CALIBRATE=1 CAL_IN CAL_USER CAL_N CAL_OUT`). Toma 1 de cada 3 partidas blitz de los JSON mensuales de Chess.com.
+- Resultado: precisión media 61 %, pérdida media 5,7 pts de ganancia por jugada; por partida 3,6 imprecisiones, 2,7 errores y 2,4 errores graves. 17 ganadas / 22 perdidas. Rival medio 622 vs. tu 622.
+- Tipos de error graves/errores: posicional 54, piezas colgadas 43, apertura 39, táctica perdida 30, final 29, mate recibido 6, mate perdido 1. En 27 de 40 partidas hay un error serio en las primeras 10 jugadas.
+- Rating Chess.com blitz bajó de ~670 a ~566 en los últimos 4 meses (723 partidas, 340 G / 352 P / 31 T).
+- Conclusión: la configuración vigente ya encaja (nivel «Hasta 800» → rival de «Jugar» en 600; el plan ya ignora «posicional» y prioriza piezas colgadas y apertura). No se cambiaron números. Su rating de tácticas en Chess.com (1315) no sirve de referencia: está inflado respecto de sus partidas.
+- Supuesto: Chess.com = `magmavolcanico`; Lichess `ajedrezpordiversion` no se analizó.
