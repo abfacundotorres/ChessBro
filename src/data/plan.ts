@@ -63,7 +63,12 @@ export async function planSnapshot(today: string, db: ChessBroDB = defaultDb): P
   const pat = patterns(analyzed.map((g) => g.analysis!.summary))
   const focus = pat.weakness ? FOCUS[pat.weakness.kind] : null
   // No se propone una lección más de una banda por encima del nivel de partida (la de oposición no es para quien arranca).
-  const focusLesson = focus?.lessonId ? LESSONS.find((l) => l.id === focus.lessonId && todo(l) && bandIndex(l.band) <= startBand + 1) : undefined
+  // Primero la lección principal del punto débil; cuando ya está hecha, las otras que lo trabajan (práctica, temas relacionados).
+  const focusLesson = focus
+    ? [focus.lessonId, ...focus.more]
+        .map((id) => LESSONS.find((l) => l.id === id))
+        .find((l) => l !== undefined && todo(l) && bandIndex(l.band) <= startBand + 1)
+    : undefined
   const nextLesson =
     focusLesson ??
     LESSONS.slice(from).find((l) => todo(l) && bandIndex(l.band) >= startBand) ??

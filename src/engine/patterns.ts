@@ -10,6 +10,8 @@ export interface Focus {
   theme: string | null
   /** Lección que lo trabaja (id de content/lessons.ts) o null. */
   lessonId: string | null
+  /** Otras lecciones que lo trabajan, en el orden en que se proponen cuando la principal ya está hecha. */
+  more: string[]
   /** Ruta alternativa cuando el entrenamiento no es táctica ni lección (por ejemplo, las aperturas). */
   to: string | null
   /** Consejo corto, en español. */
@@ -17,13 +19,13 @@ export interface Focus {
 }
 
 export const FOCUS: Record<ErrorKind, Focus> = {
-  hanging: { theme: 'hangingPiece', lessonId: 'seguridad', to: null, advice: 'Antes de cada jugada, mirá qué ataca el rival y si tus piezas están defendidas.' },
-  allowedMate: { theme: 'mateIn2', lessonId: 'refugio', to: null, advice: 'Antes de mover, repasá los jaques del rival y las casillas libres de tu rey.' },
-  missedMate: { theme: 'mateIn2', lessonId: 'mate2', to: null, advice: 'Buscá primero todos los jaques propios: a veces el mate está en el menos obvio.' },
-  missedTactic: { theme: 'fork', lessonId: 'horquilla', to: null, advice: 'En cada jugada buscá jaques, capturas y amenazas, en ese orden.' },
-  opening: { theme: null, lessonId: 'apertura', to: '/aperturas', advice: 'Seguí los principios: centro, desarrollo y enroque, y repasá tus aperturas.' },
-  endgame: { theme: 'endgame', lessonId: 'oposicion', to: null, advice: 'En el final activá el rey y contá los tiempos de los peones.' },
-  positional: { theme: null, lessonId: 'profilaxis', to: null, advice: 'Comparé dos o tres jugadas candidatas antes de elegir; mejorá tu pieza peor ubicada.' },
+  hanging: { theme: 'hangingPiece', lessonId: 'seguridad', more: ['practica-colgadas', 'amenazas'], to: null, advice: 'Antes de cada jugada, mirá qué ataca el rival y si tus piezas están defendidas.' },
+  allowedMate: { theme: 'mateIn2', lessonId: 'refugio', more: ['amenazas', 'pasillo', 'defensa-activa'], to: null, advice: 'Antes de mover, repasá los jaques del rival y las casillas libres de tu rey.' },
+  missedMate: { theme: 'mateIn2', lessonId: 'mate2', more: ['practica-mate1', 'practica-mate2', 'pasillo', 'mates-clasicos'], to: null, advice: 'Buscá primero todos los jaques propios: a veces el mate está en el menos obvio.' },
+  missedTactic: { theme: 'fork', lessonId: 'horquilla', more: ['practica-horquilla', 'clavada', 'practica-clavada', 'tacticas-apertura', 'ensartada', 'descubierta', 'rayosx', 'intermedia'], to: null, advice: 'En cada jugada buscá jaques, capturas y amenazas, en ese orden.' },
+  opening: { theme: null, lessonId: 'apertura', more: ['tacticas-apertura', 'mi-primera-apertura'], to: '/aperturas', advice: 'Seguí los principios: centro, desarrollo y enroque, y repasá tus aperturas.' },
+  endgame: { theme: 'endgame', lessonId: 'oposicion', more: ['cuadrado', 'finales-peones', 'torre-peon', 'finales-torre', 'tacticas-final'], to: null, advice: 'En el final activá el rey y contá los tiempos de los peones.' },
+  positional: { theme: null, lessonId: 'profilaxis', more: ['jugada-tranquila'], to: null, advice: 'Comparé dos o tres jugadas candidatas antes de elegir; mejorá tu pieza peor ubicada.' },
 }
 
 export interface KindStat {
