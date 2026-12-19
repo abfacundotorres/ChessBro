@@ -945,3 +945,5 @@
 - Revisión de textos de las lecciones de H52–H57: releídos sin encontrar afirmaciones sobre casillas o piezas concretas (son conceptuales). Lo único que afirman con números es «coronar en dama gana 8 puntos» (9 − 1).
 - El camino de Aprender se ve bien en 390 px con 57 lecciones (≈7000 px de largo, separado por bandas con su contador); no se tocó.
 - Calibración con partidas reales: no se hizo, porque los datos están en el navegador del celular y el proyecto no los ve. Necesita un usuario de Chess.com o Lichess (las partidas públicas se pueden bajar) o un backup.
+
+- e2e: el chequeo «el avance se guarda (1/110)» falló sin causa clara 2 de las últimas 4 corridas del CI (pasa al reintentar y siempre en local). Ahora, antes de navegar, espera a que la estrella esté en IndexedDB y lo informa como un chequeo aparte: si vuelve a fallar se sabrá si no se guardó o si no se mostró. Mientras el e2e falle, el deploy se saltea: el H59 recién se publica con este cambio.

@@ -174,6 +174,34 @@ await sq('d4').click()
 await sq('h8').click()
 await page.waitForSelector('[aria-label=Resultado]', { timeout: 40000 })
 check(/Gratis/.test(await page.locator('[aria-label=Resultado]').innerText()), 'misiones: ganar la misión muestra el resultado y las estrellas')
+// Esperar a que la estrella esté escrita en IndexedDB antes de navegar (así se separa «no se guardó» de «no se mostró»).
+await page
+  .waitForFunction(
+    () =>
+      new Promise((resolve) => {
+        const open = indexedDB.open('chessbro')
+        open.onerror = () => resolve(false)
+        open.onsuccess = () => {
+          const db = open.result
+          try {
+            const get = db.transaction('settings').objectStore('settings').get('missions.progress')
+            get.onsuccess = () => {
+              db.close()
+              resolve(Boolean(get.result && String(get.result.value ?? get.result).includes('peon-cuelga')))
+            }
+            get.onerror = () => resolve(false)
+          } catch {
+            resolve(false)
+          }
+        }
+      }),
+    null,
+    { timeout: 15000, polling: 500 },
+  )
+  .then(
+    () => check(true, 'misiones: la estrella quedó escrita en IndexedDB'),
+    () => check(false, 'misiones: la estrella quedó escrita en IndexedDB'),
+  )
 await go('/jugar')
 await page.reload()
 await page.waitForSelector('a[href="#/misiones"]:has-text("1/110")', { timeout: 20000 }).then(
