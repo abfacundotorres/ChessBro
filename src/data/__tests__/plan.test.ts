@@ -33,6 +33,13 @@ describe('plan según tus partidas', () => {
     expect(s.input.nextLesson).toMatchObject({ id: 'seguridad', forWeakness: true })
     expect(s.patterns.games).toBe(3)
   })
+
+  it('cuando la lección principal del punto débil ya está hecha, propone la siguiente que lo trabaja (H59)', async () => {
+    for (let i = 0; i < 3; i++) await addGame(i, [err('hanging'), err('hanging')])
+    await db.lessons.put({ id: 'seguridad', doneAt: 5_000 } as never)
+    const s = await planSnapshot('2026-11-09', db)
+    expect(s.input.nextLesson).toMatchObject({ id: 'practica-colgadas', forWeakness: true })
+  })
 })
 
 describe('lección del punto débil según el nivel', () => {

@@ -38,6 +38,8 @@ describe('patrones de error', () => {
     const themeKeys = new Set((themes as { key: string }[]).map((t) => t.key))
     for (const f of Object.values(FOCUS)) {
       if (f.lessonId) expect(LESSONS.some((l) => l.id === f.lessonId), f.lessonId).toBe(true)
+      for (const id of f.more) expect(LESSONS.some((l) => l.id === id), id).toBe(true)
+      expect(new Set([f.lessonId, ...f.more]).size, 'sin repetidas').toBe(f.more.length + 1)
       if (f.theme) expect(themeKeys.has(f.theme), f.theme).toBe(true)
     }
   })

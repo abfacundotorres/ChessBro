@@ -146,3 +146,4 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - [x] H56 Misiones: de 86 a 110 con «Primeros pasos» (12 puzzles de 450–760 contra el rival de 600) y «En camino» (12 de 700–950 contra el de 800), que van primero en la lista
 - [x] H57 Cuatro lecciones con 28 puzzles de Lichess (tácticas en la apertura, tácticas en el final, la jugada tranquila, defensa precisa)
 - [x] H58 Cinco lecciones de práctica para el nivel inicial con 44 puzzles de Lichess (mate en una, piezas colgadas, horquillas, clavadas, mate en dos); en el mate en una vale cualquier jugada que dé mate
+- [x] H59 El plan semanal usa las lecciones nuevas: cuando la lección principal de tu punto débil ya está hecha, propone las siguientes que lo trabajan (práctica, temas relacionados)

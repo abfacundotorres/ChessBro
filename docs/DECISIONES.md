@@ -939,3 +939,9 @@
 - `practica-mate1` y `practica-colgadas` (b0, 10 puzzles cada una, rating 534–806), `practica-horquilla` y `practica-clavada` (b1, 8 cada una) y `practica-mate2` (b1, 8). Puzzles de 450–900, sin repetir los de las misiones ni los de otras lecciones. Total: 57 lecciones.
 - Las lecciones originales de esos temas tienen 4 puzzles; estas son para repetir hasta ver el patrón de un vistazo.
 - `lichess()` ahora acepta cualquier jugada que dé mate cuando el puzzle se resuelve con una sola jugada tuya (antes solo valía la del puzzle y un mate alternativo se marcaba mal).
+
+## H59 — El plan usa las lecciones nuevas
+- `FOCUS` (engine/patterns.ts) tiene ahora `more`: lecciones extra por tipo de error, en orden. `planSnapshot` propone la principal (`lessonId`) y, cuando ya está hecha, la primera de `more` sin hacer, siempre que no pase de una banda por encima del nivel de partida. Antes, con la principal hecha, el plan volvía a la siguiente lección del camino sin relación con el error.
+- Revisión de textos de las lecciones de H52–H57: releídos sin encontrar afirmaciones sobre casillas o piezas concretas (son conceptuales). Lo único que afirman con números es «coronar en dama gana 8 puntos» (9 − 1).
+- El camino de Aprender se ve bien en 390 px con 57 lecciones (≈7000 px de largo, separado por bandas con su contador); no se tocó.
+- Calibración con partidas reales: no se hizo, porque los datos están en el navegador del celular y el proyecto no los ve. Necesita un usuario de Chess.com o Lichess (las partidas públicas se pueden bajar) o un backup.
