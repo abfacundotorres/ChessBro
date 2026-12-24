@@ -85,4 +85,16 @@ for (const cfg of CONFIGS) {
   have[cfg.key] = picked
   console.log(`${cfg.key}: ${picked.length} (${picked.map((p) => `${p.id}:${p.rating}`).join(', ')}) de ${cands.length} candidatos`)
 }
+// H61: puzzles elegidos a mano por id (el tema no existe como etiqueta en Lichess). Tienen que estar en public/puzzles y no repetirse.
+const FIXED = {
+  oppositeBishops: ['macwO', 'lWCUA'],
+  rookSeventh: ['fwkHh', 'eZdpJ', 'v6035', 'HLp9v'],
+}
+for (const [key, ids] of Object.entries(FIXED)) {
+  const others = new Set(Object.entries(have).filter(([k]) => k !== key).flatMap(([, v]) => v.map((p) => p.id)))
+  const rows = ids.map((id) => files.flat().find((r) => r[0] === id && !others.has(id)))
+  if (rows.some((r) => !r)) throw new Error(`${key}: falta o se repite algún puzzle`)
+  have[key] = pick(rows.map(([id, fen, moves, rating]) => ({ id, fen, moves: moves.split(' '), rating })), ids.length)
+  console.log(`${key}: ${have[key].map((p) => `${p.id}:${p.rating}`).join(', ')}`)
+}
 writeFileSync(OUT, JSON.stringify(have, null, 1) + '\n')

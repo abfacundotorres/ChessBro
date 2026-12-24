@@ -65,6 +65,7 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - `src/engine/missionFromError.ts` + `data/gameMissions.ts` (misiones armadas con errores de tus partidas: mate perdido, táctica perdida, material colgado; el objetivo sale de la línea del motor; se calculan al vuelo desde el análisis guardado; ruta `/misiones/g/:gameId/:ply`; `content/missions.ts` trae `FOCUS_MISSIONS`/`missionForError`: el plan sugiere una misión según tu punto débil). Herramienta: `src/test/gameMissions.test.ts` (`GAMEMISSIONS=1`).
 - `src/engine/missions.ts` (juez de misiones: mate, coronar, ganar material, llegar a una casilla o aguantar N jugadas; estrellas) + `content/missions.ts` (110 misiones con guía) + `data/missions.ts` (estrellas guardadas) + `features/missions/` (lista y partida con el guía que explica antes y después de cada jugada; solo estilo Juego, enlace desde «Jugar»). Herramienta: `src/test/missions.test.ts` (`MISSIONS=1`, `MISSION_RUNS`, `MISSIONS_OUT`: un jugador fuerte las cumple contra el rival de cada una).
 - `src/engine/commentary.ts` (explicación de errores), `src/engine/speak.ts` (texto → voz), `src/lib/speech.ts` y `src/ui/Speak.tsx` (voz del navegador).
+- `src/test/oppositeBishops.test.ts` (`OB=<cantidad>`, `OBOUT=<archivo>`) — busca con Stockfish finales de alfiles de colores opuestos con pocas jugadas buenas.
 
 ## Convenciones
 - Español rioplatense (es-AR). Notación figurativa (♘f3) en UI; SAN inglés internamente.
@@ -147,3 +148,4 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - [x] H57 Cuatro lecciones con 28 puzzles de Lichess (tácticas en la apertura, tácticas en el final, la jugada tranquila, defensa precisa)
 - [x] H58 Cinco lecciones de práctica para el nivel inicial con 44 puzzles de Lichess (mate en una, piezas colgadas, horquillas, clavadas, mate en dos); en el mate en una vale cualquier jugada que dé mate
 - [x] H59 El plan semanal usa las lecciones nuevas: cuando la lección principal de tu punto débil ya está hecha, propone las siguientes que lo trabajan (práctica, temas relacionados)
+- [x] H61 Lecciones «La torre en la séptima fila» (3 ejercicios a mano + 4 puzzles de Lichess) y «Alfiles de colores opuestos» (6 + 2), verificadas con Stockfish y chess.js; el plan las propone para los errores de finales

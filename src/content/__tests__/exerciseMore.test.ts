@@ -23,7 +23,7 @@ describe('«Explicame más»: largo y cobertura', () => {
       expect(t.length, k).toBeLessThan(560)
     }
   })
-  it('los 14 ejercicios a mano tienen la suya, de 3 a 5 frases, y todos los ids existen', () => {
+  it('los ejercicios a mano tienen la suya, de 3 a 5 frases, y todos los ids existen', () => {
     const hand = LESSONS.flatMap((l) => l.exercises).filter((e) => e.source !== 'lichess')
     expect(hand.length).toBe(Object.keys(HAND_MORE).length)
     for (const e of hand) {
@@ -180,5 +180,106 @@ describe('torre contra peón (H53)', () => {
     expect(attackers(e.fen, 'a2', 'b')).toEqual([])
     expect(attackers(e.fen, 'a2', 'w')).toContain('a1')
     expect(new Chess(e.fen).get('d3')).toMatchObject({ type: 'k', color: 'b' })
+  })
+})
+
+describe('torre en la séptima (H61)', () => {
+  it('sp-1: c7 no tiene defensa; tras Td7 y b6 queda atacado dos veces, y cxb6 pierde la torre', () => {
+    const c = play('sp-1', 'a1a7')
+    expect(c.attackers('c7', 'w')).toEqual(['a7'])
+    expect(c.attackers('c7', 'b')).toEqual([])
+    c.move('Rd7')
+    c.move('b6')
+    expect(c.attackers('c7', 'w').sort()).toEqual(['a7', 'b6'])
+    c.move('cxb6')
+    expect(c.attackers('d7', 'b')).toEqual([])
+    expect(c.move('Rxd7').captured).toBe('r')
+    // El jaque en a8: el rey sale por h7.
+    expect(play('sp-1', 'a1a8').moves()).toContain('Kh7')
+  })
+  it('sp-2: la torre ataca a7 y h7, ninguna jugada negra cuida los dos y el rey solo va a d8 o f8', () => {
+    const c = play('sp-2', 'b2b7')
+    expect(c.attackers('a7', 'w')).toEqual(['b7'])
+    expect(c.attackers('h7', 'w')).toEqual(['b7'])
+    expect(c.moves({ verbose: true }).filter((m) => m.piece === 'k').map((m) => m.to).sort()).toEqual(['d8', 'f8'])
+    for (const m of c.moves({ verbose: true })) {
+      const d = new Chess(m.after)
+      const loose = (['a7', 'h7'] as Square[]).some((s) => d.get(s)?.type === 'p' && d.attackers(s, 'b').length === 0 && d.attackers(s, 'w').includes('b7'))
+      // Las excepciones mueven uno de los peones atacados; ninguna los defiende a los dos en su lugar.
+      if (m.piece !== 'p') expect(loose, m.san).toBe(true)
+    }
+  })
+  it('sp-3: cada jaque deja una sola jugada y termina en mate', () => {
+    const c = play('sp-3', 'e7g7')
+    expect(c.attackers('g7', 'w')).toContain('b7')
+    expect(c.moves()).toEqual(['Kh8'])
+    c.move('Kh8')
+    c.move('Rxh7+')
+    expect(c.moves()).toEqual(['Kg8'])
+    c.move('Kg8')
+    c.move('Rbg7')
+    expect(c.isCheckmate()).toBe(true)
+  })
+  it('paso 1: la torre de b7 ataca f7 y el rey solo puede ir a f8 o h8', () => {
+    const c = new Chess(LESSONS.find((l) => l.id === 'torre-septima')!.steps[0]!.fen!)
+    expect(c.attackers('f7', 'w')).toEqual(['b7'])
+    expect(c.moves({ verbose: true }).filter((m) => m.piece === 'k').map((m) => m.to).sort()).toEqual(['f8', 'h8'])
+  })
+})
+
+describe('alfiles de colores opuestos (H61)', () => {
+  const color = (s: string) => new Chess().squareColor(s as Square)
+  const pieces = (fen: string, type: string, side: 'w' | 'b') => new Chess(fen).board().flat().filter((p) => p?.type === type && p.color === side).map((p) => p!.square as string)
+  it('todas las posiciones (con el diagrama y los puzzles) tienen un alfil por bando y de colores opuestos', () => {
+    const l = LESSONS.find((x) => x.id === 'alfiles-opuestos')!
+    const fens = [...l.steps.flatMap((s) => (s.fen ? [s.fen] : [])), ...l.exercises.map((e) => e.fen)]
+    expect(fens.length).toBe(9)
+    for (const f of fens) {
+      const [w, b] = [pieces(f, 'b', 'w'), pieces(f, 'b', 'b')]
+      expect([w.length, b.length], f).toEqual([1, 1])
+      expect(color(w[0]!), f).not.toBe(color(b[0]!))
+    }
+  })
+  it('bloqueo: e2 y b3 son casillas blancas, el alfil negro es de negras, y las cubrís', () => {
+    const d = LESSONS.find((x) => x.id === 'alfiles-opuestos')!.steps[1]!.fen!
+    expect(new Chess(d).get('e2')).toMatchObject({ type: 'k', color: 'w' })
+    for (const f of [d, exercise('ob-1').fen, exercise('ob-2').fen]) expect(color(pieces(f, 'b', 'b')[0]!), f).toBe('dark')
+    expect([color('e2'), color('b3')]).toEqual(['light', 'light'])
+    for (const s of ['d4', 'e3']) expect(color(s)).toBe('dark')
+    expect(play('ob-1', 'g4f3').attackers('e2', 'w')).toContain('f3')
+    expect(play('ob-2', 'd1b3').attackers('a2', 'w')).toContain('b3')
+    expect(attackers(exercise('ob-2').fen, 'c3', 'w')).toContain('d4')
+  })
+  it('ob-3: a3 está atacado y sin defensa; después el alfil cubre b2 y si lo entregás quedan tablas', () => {
+    expect(attackers(exercise('ob-3').fen, 'a3', 'w')).toEqual(['d6'])
+    expect(attackers(exercise('ob-3').fen, 'a3', 'b')).toEqual([])
+    const c = play('ob-3', 'd6a3')
+    expect(pieces(c.fen(), 'p', 'b')).toEqual(['b3'])
+    c.move('b2')
+    c.move('Bxb2')
+    expect(pieces(c.fen(), 'p', 'b')).toEqual([])
+    expect(new Chess('8/8/6b1/3k4/8/8/8/3K4 w - - 0 1').isInsufficientMaterial()).toBe(true)
+  })
+  it('ob-4 y ob-5: el avance saca al peón del alcance del alfil', () => {
+    for (const [id, from, to, bishop] of [['ob-4', 'a5', 'a6', 'd2'], ['ob-5', 'b5', 'b6', 'c4']] as const) {
+      expect(attackers(exercise(id).fen, from, 'b'), id).toContain(bishop)
+      expect(color(to), id).not.toBe(color(bishop))
+      expect(play(id, from + to).attackers(to, 'b'), id).toEqual([])
+    }
+    // ob-4: con el alfil en e3, el peón propio de d4 tapa la diagonal hacia a7; ob-5: el alfil de a5 protege b6.
+    const c = play('ob-4', 'a5a6')
+    c.move('Be3')
+    expect(c.attackers('a7', 'b')).toEqual([])
+    c.move('a7')
+    c.move('Bxd4')
+    expect(c.moves()).toContain('a8=Q')
+    expect(play('ob-5', 'b5b6').attackers('b6', 'w')).toContain('a5')
+  })
+  it('ob-6: el rey en h5 cubre g6, que vigila el alfil; si captura ahí, recapturás y queda el peón de h6', () => {
+    expect(attackers(exercise('ob-6').fen, 'g6', 'b')).toEqual(['b1'])
+    const c = play('ob-6', 'g4h5')
+    expect(c.attackers('g6', 'w')).toContain('h5')
+    for (const m of ['Kd5', 'g6', 'Bxg6+', 'Kxg6']) c.move(m)
+    expect(pieces(c.fen(), 'p', 'w')).toEqual(['h6'])
   })
 })

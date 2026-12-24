@@ -50,4 +50,22 @@ export const HAND_MORE: Record<string, string> = {
     'El peón negro de g2 da jaque a tu rey en f1 y además ataca la torre de h1. Tu rey tiene que moverse, y la casilla que salva es g1: si el peón corona capturando la torre en h1, recapturás con el rey. Quedan los dos reyes solos y la partida es tablas. Es la misma idea del ejercicio anterior, del otro lado del tablero.',
   'tp-3':
     'El rey negro está en d3, lejos del peón de a2, así que nadie lo defiende. Tu torre de a1 ya lo ataca por la columna a y la puede capturar de inmediato. Después queda torre contra rey solo, que es una posición ganada. Si el rey negro estuviera pegado al peón, la cuenta sería otra.',
+  'ob-1':
+    'Los peones negros de d4 y e3 están en casillas negras, igual que su alfil de f8. Desde f3 tu rey cubre e2, que es blanca: ese alfil nunca la va a poder atacar. Si el peón avanza a e2, lo capturás. Con dos peones de menos, la partida es tablas porque los peones no pueden pasar.',
+  'ob-2':
+    'El alfil se planta en b3, justo delante del peón de b4, y desde ahí también cubre a2. Los dos peones quedan frenados. La casilla b3 es blanca y el alfil negro de c1 corre por las negras, así que no puede echarte. El único que podría molestar es el rey, y el tuyo, en d4, está cerca para defender.',
+  'ob-3':
+    'El peón de a3 está atacado por tu alfil de d6 y no lo defiende nadie. Después de capturarlo queda un solo peón, el de b3, y el alfil desde a3 cubre b2. Si el peón avanza, lo capturás aunque te cueste el alfil: rey y alfil contra rey solo es tablas. Contra un último peón, el alfil siempre puede valer medio punto.',
+  'ob-4':
+    'El alfil negro de d2 ataca al peón de a5, que está en casilla negra. En a6 pisa una casilla blanca y ese alfil ya no lo puede tocar. Tampoco llega a cubrir a7 a tiempo, porque tu propio peón de d4 tapa la diagonal que va de g1 a a7. El rey negro está en f6, demasiado lejos, y el peón corona.',
+  'ob-5':
+    'El alfil negro de c4 ataca al peón de b5, que está en casilla blanca. Al avanzar a b6 pasa a una casilla negra, fuera de su alcance, y además lo protege tu alfil de a5. Ahora hay dos peones en la sexta y el rey negro de e6 no puede frenarlos a los dos. Cuando un alfil rival ataque tu peón, fijate si un paso adelante lo cambia de color.',
+  'ob-6':
+    'Tus peones de g5 y h6 están en casillas negras, y el alfil negro de b1 vigila g6, que es blanca. Con el rey en h5 cubrís g6 y el avance del peón queda apoyado. Si el alfil lo captura ahí, recapturás con el rey y el otro peón sigue vivo. Si perdés un tiempo, el rey negro de d6 llega a frenarlos: por eso el rey va primero.',
+  'sp-1':
+    'Dar jaque en a8 tienta, pero el rey sale por h7 y no ganaste nada. En a7 la torre ataca el peón de c7, que no defiende nadie. Si las negras lo cuidan con la torre en d7, avanzás el peón a b6 y lo atacás por segunda vez. El peón de c7 no puede capturar en b6, porque dejaría su torre sin protección frente a la tuya.',
+  'sp-2':
+    'Desde b7 la torre ataca dos peones a la vez, el de a7 y el de h7, y las negras no pueden cuidar los dos. Además el rey negro de e8 queda encerrado en la última fila: solo puede ir a d8 o f8. Es el doble trabajo típico de la séptima: comer peones y encerrar al rey. Primero ubicá la torre; los peones caen después.',
+  'sp-3':
+    'Con las dos torres en la séptima, la primera captura en g7 con jaque y la otra la defiende desde b7. El rey solo puede ir a h8, porque su propia torre le tapa f8. Después la torre captura en h7, otra vez con jaque, y el rey vuelve a g8. Entonces la segunda torre llega a g7 y es mate.',
 }

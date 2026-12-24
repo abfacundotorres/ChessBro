@@ -955,3 +955,11 @@
 - Rating Chess.com blitz bajó de ~670 a ~566 en los últimos 4 meses (723 partidas, 340 G / 352 P / 31 T).
 - Conclusión: la configuración vigente ya encaja (nivel «Hasta 800» → rival de «Jugar» en 600; el plan ya ignora «posicional» y prioriza piezas colgadas y apertura). No se cambiaron números. Su rating de tácticas en Chess.com (1315) no sirve de referencia: está inflado respecto de sus partidas.
 - Supuesto: Chess.com = `magmavolcanico`; Lichess `ajedrezpordiversion` no se analizó.
+
+## H61 — Torre en la séptima y alfiles de colores opuestos
+- Lecciones `torre-septima` (b2) y `alfiles-opuestos` (b3), las dos que habían quedado afuera en H53. Total: 59 lecciones.
+- Ejercicios a mano (9): ocho salieron de una búsqueda con Stockfish de posiciones con una sola jugada buena (una variante temporal de `oppositeBishops.test.ts`, con el rey cerca de los peones y con torres; no se guardó); `sp-3` es el mate clásico de las dos torres. Cada uno pasa `verifyExercise` y `validateFen` en los tests. Los de alfiles se confirmaron además a profundidad 20–22 (la segunda mejor jugada pierde, o deja escapar la victoria con evaluación ~0). En la séptima, `sp-1` y `sp-2` son ventajas de +2,5 a +3 donde la alternativa queda en +1,5: ahí la jugada es claramente la mejor, no la única que conserva ventaja.
+- Se descartó un tercer candidato de séptima (torre a7 contra peón de b7): a profundidad 10 daba +2,9 y a 18 solo +1,8.
+- Puzzles de Lichess (6) elegidos por id, porque Lichess no tiene etiqueta para estos temas (`FIXED` en `add-lesson-puzzles.mjs`). También se miraron con Stockfish: la jugada de la solución es la única buena.
+- Las afirmaciones sobre casillas de los textos están en `exerciseMore.test.ts`. Los consejos generales no los verifica ningún programa (peones separados, «el jaque puede esperar»).
+- `FOCUS.endgame.more` suma las dos lecciones: aparecen en el plan cuando el punto débil son los finales y la lección no pasa de una banda por encima del nivel de partida.

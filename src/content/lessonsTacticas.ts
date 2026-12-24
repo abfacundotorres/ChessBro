@@ -217,6 +217,106 @@ export const TACTIC_LESSONS: Lesson[] = [
     ],
   },
   {
+    id: 'torre-septima',
+    band: 'b2',
+    title: 'La torre en la séptima fila',
+    summary: 'Qué gana una torre metida entre los peones rivales, y qué pasa cuando son dos.',
+    practice: 'rookEndgame',
+    steps: [
+      {
+        title: 'Dos trabajos a la vez',
+        text: 'Mirá la torre blanca de b7. Ataca el peón de f7 y, al mismo tiempo, no deja que el rey negro salga: solo puede moverse a f8 o h8. En la séptima fila una torre come peones y encierra al rey. Para las negras, esa fila es la segunda.',
+        fen: '6k1/1R3ppp/8/8/8/6P1/r4PKP/8 b - - 0 1',
+        highlights: ['b7', 'f7'],
+        challenge: choice(
+          '¿Por qué los peones rivales suelen ser blancos fáciles en la séptima?',
+          ['Porque muchos todavía están en su casilla inicial y ningún otro peón los defiende', 'Porque ahí valen menos', 'Porque los peones no pueden defender piezas'],
+          0,
+          'Un peón que no se movió no puede estar defendido por otro peón: lo tiene que cuidar una pieza, que queda atada.',
+        ),
+      },
+      {
+        title: 'El jaque puede esperar',
+        text: 'Cuando la torre entra en campo rival, dar jaque en la última fila tienta. Pero muchas veces ese jaque solo ayuda al rey a salir. Antes de darlo, compará: ¿qué peones ataco si me quedo en la séptima?',
+      },
+      {
+        title: 'Un jaque que gana una pieza',
+        text: 'Si el rey rival está en la séptima junto con una pieza suya, un jaque de torre por esa fila puede atacar las dos cosas. El rey tiene que moverse y la pieza cae. Buscá siempre qué hay al otro lado del rey y al otro lado de tu torre.',
+      },
+      {
+        title: 'Dos torres en la séptima',
+        text: 'Dos torres juntas en la séptima son un arma de mate: una da jaque y la otra la defiende por la misma fila. Con el rey en el rincón, muchas veces alcanza con capturar los peones con jaque, uno por uno.',
+        challenge: choice(
+          'Dos torres tuyas están en la séptima. ¿Qué mirás primero?',
+          ['Los jaques: una torre los da y la otra la defiende', 'Cómo cambiar una de las dos', 'Cómo traerlas de vuelta a defender'],
+          0,
+          'Las dos torres se protegen entre sí por la fila, así que el rey no puede capturar a la que da jaque.',
+        ),
+      },
+    ],
+    exercises: [
+      pos('sp-1', '6k1/2p2pp1/3r3p/1P6/2P5/5P1P/7K/R7 w - - 0 1', 'win', ['a1a7', 'd6d7'], ['a1a7'], 'La torre en la séptima ataca el peón de c7, que está sin defensa. El jaque en a8 no gana nada.'),
+      pos('sp-2', 'r3k3/p6p/6p1/P7/P7/5P1P/1R4K1/8 w - - 0 1', 'win', ['b2b7', 'a8d8'], ['b2b7'], 'La torre ataca a7 y h7 a la vez y encierra al rey en la última fila.'),
+      {
+        id: 'sp-3',
+        fen: '5rk1/1R2R1pp/8/8/8/q7/5PPP/6K1 w - - 0 1',
+        goal: { kind: 'mate', in: 3 },
+        line: ['e7g7', 'g8h8', 'g7h7', 'h8g8', 'b7g7'],
+        accept: ['e7g7'],
+        why: 'Las dos torres se defienden por la séptima: capturan en g7 y h7 con jaque, y la segunda da mate en g7.',
+      },
+      ...lichess('rookSeventh', 'La torre entra en la séptima con jaque: el rey tiene que moverse y cae lo que estaba en esa fila, o llega el mate.', 4),
+    ],
+  },
+  {
+    id: 'alfiles-opuestos',
+    band: 'b3',
+    title: 'Alfiles de colores opuestos',
+    summary: 'Por qué se salvan finales con dos peones de menos, y cómo ganarlos cuando se puede.',
+    practice: 'endgame',
+    steps: [
+      {
+        title: 'Cada uno en su color',
+        text: 'Si tu alfil corre por las casillas blancas y el del rival por las negras, nunca se van a cruzar. Lo que un alfil controla, el otro no lo puede discutir. Por eso estos finales terminan en tablas mucho más seguido que otros.',
+        challenge: choice(
+          'El alfil rival corre por casillas negras. ¿Dónde está segura tu pieza de ese alfil?',
+          ['En una casilla blanca', 'En una casilla negra', 'En cualquier casilla del borde'],
+          0,
+          'Un alfil no cambia nunca de color: en una casilla blanca, el alfil de casillas negras no te puede atacar.',
+        ),
+      },
+      {
+        title: 'El bloqueo',
+        text: 'Las negras tienen dos peones de más y no pueden ganar. El rey blanco está en e2, una casilla blanca, y el alfil negro solo corre por las negras: nadie lo puede echar de ahí. Para defender, buscá frenar los peones en casillas del color de tu alfil.',
+        fen: '5b2/8/8/3B4/1k1p4/4p3/4K3/8 b - - 0 1',
+        highlights: ['e2'],
+      },
+      {
+        title: 'El último peón',
+        text: 'Si al rival le queda un solo peón, tu alfil se puede entregar por él: rey y alfil contra rey solo es tablas, porque no hay forma de dar mate. Al revés, si vas ganando, cuidá tus peones: con uno solo casi nunca alcanza.',
+      },
+      {
+        title: 'Cómo se gana',
+        text: 'El que ataca necesita peones que el rival no pueda frenar a la vez: separados, o muy avanzados y con el rey al lado. Cada paso cambia al peón de color, así que un avance a tiempo lo saca del alcance del alfil rival.',
+        challenge: choice(
+          'Tenés dos peones pasados en un final de alfiles de colores opuestos. ¿Qué suele ser mejor?',
+          ['Que estén lejos uno del otro', 'Que estén uno detrás del otro', 'Que estén frenados en el color de tu alfil'],
+          0,
+          'Si están lejos, el rey y el alfil rivales tienen que repartirse, y es más difícil frenar los dos.',
+        ),
+      },
+    ],
+    exercises: [
+      pos('ob-1', '5b2/8/8/8/1k1p2K1/3Bp3/8/8 w - - 0 1', 'hold', ['g4f3', 'f8d6'], ['g4f3'], 'El rey llega a cubrir e2, una casilla blanca que el alfil negro no puede atacar: los peones no pasan.'),
+      pos('ob-2', '8/8/8/1k6/1p1K4/p7/8/2bB4 w - - 0 1', 'hold', ['d1b3', 'c1b2'], ['d1b3'], 'El alfil frena los dos peones desde b3, y el alfil negro no puede atacarlo en una casilla blanca.'),
+      pos('ob-3', '8/8/3B2b1/3k4/8/pp6/8/3K4 w - - 0 1', 'hold', ['d6a3', 'd5c4'], ['d6a3'], 'Queda un solo peón y tu alfil cubre b2: si avanza, lo capturás y son tablas.'),
+      pos('ob-4', '8/7B/5k2/P6p/3P3K/8/3b4/8 w - - 0 1', 'win', ['a5a6', 'f6g7'], ['a5a6'], 'En a6 el peón pisa una casilla blanca: el alfil negro ya no lo puede tocar y corona.'),
+      pos('ob-5', '8/8/2P1kp2/BP6/2b5/6K1/8/8 w - - 0 1', 'win', ['b5b6', 'e6f7'], ['b5b6'], 'El peón se escapa del alfil al pasar a una casilla negra, y hay dos peones para frenar.'),
+      pos('ob-6', '8/8/3k3P/6P1/6K1/8/3B4/1b6 w - - 0 1', 'win', ['g4h5', 'd6d5'], ['g4h5'], 'El rey apoya el avance a g6, la casilla blanca que vigila el alfil negro.'),
+      ...lichess('oppositeBishops', 'Un avance a tiempo: el alfil rival no llega a frenar al peón y el tuyo cuida lo demás.', 2),
+    ],
+  },
+  {
     id: 'finales-peones',
     band: 'b3',
     title: 'Finales de peones: cada tiempo cuenta',
