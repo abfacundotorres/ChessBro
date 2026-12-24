@@ -151,3 +151,4 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - [x] H59 El plan semanal usa las lecciones nuevas: cuando la lección principal de tu punto débil ya está hecha, propone las siguientes que lo trabajan (práctica, temas relacionados)
 - [x] H61 Lecciones «La torre en la séptima fila» (3 ejercicios a mano + 4 puzzles de Lichess) y «Alfiles de colores opuestos» (6 + 2), verificadas con Stockfish y chess.js; el plan las propone para los errores de finales
 - [x] H62 «Taller de aperturas» (`/taller`): 16 posiciones donde más se repite el mismo error en 3301 partidas reales de Chess.com, verificadas con Stockfish, más los errores de apertura de las partidas importadas (Chess.com y Lichess)
+- [x] H63 Taller de aperturas con las partidas de Lichess: conteos sobre 4595 partidas de los dos sitios y 5 posiciones nuevas (21 en total); la herramienta de errores lee PGN de Lichess
