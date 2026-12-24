@@ -23,6 +23,17 @@ describe('partida contra la app', () => {
     expect(await loadPlay(db)).toEqual(state({ moves: ['e2e4'] }))
   })
 
+  it('el freno de mano viaja con la partida en curso y con la guardada; uno dañado se ignora', async () => {
+    const brake = { real: 2, fixed: 1, decoys: 1, decoysOk: 0 }
+    await savePlay(state({ brake }), db)
+    expect((await loadPlay(db))?.brake).toEqual(brake)
+    await savePlay(state({ brake: { real: 1 } as never }), db)
+    expect((await loadPlay(db))?.brake).toBeUndefined()
+    const { id } = await saveFinishedGame(state({ brake }), 'resign', 'black', evals(), 12, 1, undefined, db)
+    expect((await db.games.get(id))?.play).toEqual({ points: 600, assists: 1, brake })
+    expect((await loadPlayGames(db))[0]?.brakes).toBe(2)
+  })
+
   it('la dificultad arranca según el nivel elegido al instalar y se puede fijar', async () => {
     expect(await getPoints(db)).toBe(600) // sin nivel guardado, getLevel cae en «Hasta 800»
     await setLevel('alto', db)

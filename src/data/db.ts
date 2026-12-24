@@ -1,3 +1,4 @@
+import type { BrakeStats } from '../engine/brake'
 import { Dexie, type EntityTable } from 'dexie'
 import type { Rating } from '../engine/glicko2'
 import type { ReviewCard } from '../engine/srs'
@@ -37,8 +38,8 @@ export interface ReviewRecord extends ReviewCard {
 
 export interface GameRecord extends ImportedGame {
   importedAt: number
-  /** Solo en partidas contra la app: dificultad del rival (escala 400–1800) y ayudas usadas (pistas + deshacer). */
-  play?: { points: number; assists: number }
+  /** Solo en partidas contra la app: dificultad del rival (escala 400–1800), ayudas usadas (pistas, deshacer y frenos corregidos) y freno de mano, si estaba activado. */
+  play?: { points: number; assists: number; brake?: BrakeStats }
   analysis?: {
     depth: number
     evals: PositionEval[]

@@ -13,6 +13,7 @@ import { MISSIONS } from '../../content/missions'
 import { Guide } from '../../ui/Guides'
 
 const TEACH_KEY = 'play.teach'
+const BRAKE_KEY = 'play.brake'
 
 export function Play() {
   const [session, setSession] = useState<PlayState | null | 'cargando'>('cargando')
@@ -39,6 +40,7 @@ function Setup({ saved, onResume, onStart, onDiscard }: { saved: PlayState | nul
   const savedPoints = useLiveQuery(() => getPoints(), [], DEFAULT_POINTS)
   const savedAdaptive = useLiveQuery(() => getAdaptiveOn(), [], true)
   const teach = useLiveQuery(async () => (await getSetting(TEACH_KEY)) !== 'off', [], true)
+  const brake = useLiveQuery(async () => (await getSetting(BRAKE_KEY)) !== 'off', [], true)
   const games = useLiveQuery(() => db.games.where('id').startsWith('app-').count(), [], 0)
   const [pickPoints, setPickPoints] = useState<number | null>(null)
   const [pickAdaptive, setPickAdaptive] = useState<boolean | null>(null)
@@ -162,6 +164,14 @@ function Setup({ saved, onResume, onStart, onDiscard }: { saved: PlayState | nul
         <input type="checkbox" className="size-6 accent-[var(--color-accent)]" checked={teach} onChange={(e) => void setSetting(TEACH_KEY, e.target.checked ? 'on' : 'off')} />
       </label>
 
+      <label className="flex min-h-12 items-center justify-between gap-3 rounded-xl bg-surface p-3">
+        <span>
+          <span className="font-semibold">Freno de mano</span>
+          <span className="block text-sm text-muted">Si tu jugada deja material en el aire, te frena antes de confirmarla. No te dice qué es, y a veces frena una jugada segura.</span>
+        </span>
+        <input type="checkbox" className="size-6 shrink-0 accent-[var(--color-accent)]" checked={brake} onChange={(e) => void setSetting(BRAKE_KEY, e.target.checked ? 'on' : 'off')} />
+      </label>
+
       <button type="button" className="btn-primary" onClick={start}>
         Empezar partida
       </button>
@@ -175,4 +185,4 @@ function Setup({ saved, onResume, onStart, onDiscard }: { saved: PlayState | nul
   )
 }
 
-export { TEACH_KEY }
+export { TEACH_KEY, BRAKE_KEY }

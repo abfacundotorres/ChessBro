@@ -1,3 +1,4 @@
+import type { BrakeStats } from '../engine/brake'
 import type { PositionEval } from '../engine/analysis'
 import type { GameRecord } from './db'
 import { db as defaultDb, type ChessBroDB } from './db'
@@ -20,9 +21,13 @@ export interface PlayState {
   adaptive?: boolean
   /** Jugadas en UCI. */
   moves: string[]
+  /** Freno de mano: lo que lleva la partida, solo si está activado. */
+  brake?: BrakeStats
 }
 
 const KEY = 'play.current'
+
+const isBrake = (b: unknown): b is BrakeStats => typeof b === 'object' && b !== null && (['real', 'fixed', 'decoys', 'decoysOk'] as const).every((k) => typeof (b as Record<string, unknown>)[k] === 'number')
 
 export async function loadPlay(db: ChessBroDB = defaultDb): Promise<PlayState | null> {
   try {
@@ -30,7 +35,7 @@ export async function loadPlay(db: ChessBroDB = defaultDb): Promise<PlayState | 
     if (!v || typeof v.startedAt !== 'number' || (typeof v.points !== 'number' && typeof (v as { level?: unknown }).level !== 'number') || (v.me !== 'w' && v.me !== 'b') || !Array.isArray(v.moves) || !v.moves.every((m) => typeof m === 'string')) return null
     // Partidas guardadas con el modelo viejo (nivel 1 a 6): se pasan a puntos.
     const points = typeof v.points === 'number' ? clampPoints(v.points) : pointsOfLevelValue((v as unknown as { level: number }).level)
-    return { startedAt: v.startedAt, points, me: v.me, moves: v.moves, ...(v.adaptive === true ? { adaptive: true } : {}) }
+    return { startedAt: v.startedAt, points, me: v.me, moves: v.moves, ...(v.adaptive === true ? { adaptive: true } : {}), ...(isBrake(v.brake) ? { brake: v.brake } : {}) }
   } catch {
     return null
   }
@@ -101,7 +106,7 @@ export async function saveFinishedGame(
     moves: s.moves,
     opening: null,
     importedAt: now,
-    play: { points: s.points, assists },
+    play: { points: s.points, assists, ...(s.brake ? { brake: s.brake } : {}) },
   }
   await db.games.put(game)
   const res = await saveAnalysis(game.id, evals, depth, toDateStr(new Date(now)), now, db)
@@ -124,7 +129,7 @@ export async function loadPlayGames(db: ChessBroDB = defaultDb): Promise<PlayGam
     const points = pointsOfGame(g)
     if (points === null) continue
     const result: PlayGameInfo['result'] = g.winner === null ? 'draw' : (g.winner === 'white') === (g.me === 'w') ? 'win' : 'loss'
-    out.push({ points, result, accuracy: g.analysis?.summary.accuracy ?? null, assists: g.play?.assists ?? 0, createdAt: g.createdAt })
+    out.push({ points, result, accuracy: g.analysis?.summary.accuracy ?? null, assists: g.play?.assists ?? 0, createdAt: g.createdAt, ...(g.play?.brake ? { brakes: g.play.brake.real } : {}) })
   }
   return out.sort((a, b) => a.createdAt - b.createdAt)
 }

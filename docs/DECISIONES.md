@@ -1016,3 +1016,12 @@
 - Seguras: menos de 4 puntos de pérdida (prof. 14) y ninguna captura rival que gane material. Inseguras: una sola pieza en peligro, el rival gana 2 puntos o más y la mejor respuesta es esa captura. Se sacaron 2 de 64 por quedar en el límite. Las posiciones no dicen rival ni partida.
 - Jefe final: 8 posiciones del Taller mezcladas, al menos una por villano, porque en los otros duelos el nombre ya anticipa el tema. Se muestra al vencer a los cinco.
 - «Próximo reto»: uno de los que tienen menos estrellas; cambia con la fecha o al mejorar ese reto. Se carga aparte para no agrandar el arranque.
+
+## H68 — Freno de mano, «¿La jugás?» con partidas nuevas y medidor de piezas colgadas
+- Motivo: en un ejercicio ya se sabe que hay algo para mirar; en la partida no avisa nadie. El freno lleva la pregunta de «¿La jugás?» al momento de mover.
+- Frena en serio con el mismo criterio del análisis: error «Pieza colgada» que no sea imprecisión (prof. 12). No frena mates permitidos ni otros errores: la pregunta es qué te comen.
+- No dice qué pieza es hasta que se decide. Para que frenar no equivalga a «está mal», una de cada 8 jugadas seguras que se prestan a la duda también frena. En 49 partidas de Lichess de Facu habría frenado en serio 53 veces; con una de cada 12 daba 35 falsas alarmas, por eso se subió.
+- La misma jugada no se frena dos veces. Si el motor tarda más de 6 s, la jugada se hace sin freno. Viene activado y se apaga en «Jugar».
+- Cada freno corregido cuenta como ayuda para la dificultad adaptativa, igual que una pista.
+- «¿La jugás?» suma hasta 2 jugadas inseguras y 2 seguras por partida analizada (últimas 30), con los criterios de las fijas y las evaluaciones guardadas. Salen primero las no vistas, y de esas, las propias. El rival y la jugada se muestran recién al contestar.
+- Medidor: solo partidas de Lichess y Chess.com, porque contra la app hay ayudas. Compara las últimas partidas (10 a 50) con otras tantas anteriores y dice que cambió solo si la diferencia supera lo esperable por azar (95 %). La referencia de 0,95 por partida sale de las 600 del H63, a prof. 10; la app analiza a prof. 14, así que no es idéntica.

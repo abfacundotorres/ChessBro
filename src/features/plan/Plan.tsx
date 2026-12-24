@@ -8,6 +8,7 @@ import { MAX_HOURS, MIN_HOURS, fitToSession, goalsFor, todayTasks, weekProgress,
 import { StreakChip } from '../../ui/StreakChip'
 import { FOCUS, MIN_GAMES, type Patterns as PatternsData } from '../../engine/patterns'
 import { Diagnosis } from '../home/Diagnosis'
+import { Hanging } from './Hanging'
 import { Trend } from './Trend'
 import { IconTile, iconForRoute } from '../../ui/Icon'
 
@@ -103,6 +104,10 @@ export function Progress() {
 
       <Details title="Tus errores">
         <Errors pat={pat} />
+      </Details>
+
+      <Details title="Piezas colgadas">
+        <Hanging />
       </Details>
 
       <Details title="Tus partidas en el tiempo">
