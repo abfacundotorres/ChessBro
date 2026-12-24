@@ -28,6 +28,7 @@ const FreeBoard = lazy(() => import('./features/board/FreeBoard').then((m) => ({
 const Openings = lazy(() => import('./features/openings/Openings').then((m) => ({ default: m.Openings })))
 const Workshop = lazy(() => import('./features/workshop/Workshop').then((m) => ({ default: m.Workshop })))
 const Winning = lazy(() => import('./features/workshop/Winning').then((m) => ({ default: m.Winning })))
+const Finish = lazy(() => import('./features/workshop/Finish').then((m) => ({ default: m.Finish })))
 const OpeningView = lazy(() => import('./features/openings/OpeningView').then((m) => ({ default: m.OpeningView })))
 const Settings = lazy(() => import('./features/settings/Settings').then((m) => ({ default: m.Settings })))
 
@@ -52,6 +53,8 @@ function RoutedScreens() {
         <Route path="/aperturas/:id" element={<OpeningView />} />
         <Route path="/taller" element={<Workshop />} />
         <Route path="/ganadas" element={<Winning />} />
+        <Route path="/ganadas/jugar/:id" element={<Finish />} />
+        <Route path="/ganadas/partida/:gameId/:ply" element={<Finish />} />
         <Route path="/repertorio" element={<Repertoire />} />
         <Route path="/repertorio/repaso" element={<ReviewRepertoire />} />
         <Route path="/repertorio/:id" element={<LineView />} />

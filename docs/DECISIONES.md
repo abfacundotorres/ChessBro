@@ -992,3 +992,11 @@
 - «De las partidas que importaste»: como mucho una por partida (la última ventaja perdida), 20 en total; no filtra por resultado, porque soltar +5 y ganar igual también enseña.
 - El avance comparte la clave del Taller en `settings`, con prefijos `v:` y `vm:`.
 - No incluye jugar la posición hasta el final contra la app: queda como posible paso siguiente.
+
+## H65 — Rematar contra la app
+- La partida arranca en la posición de antes del error, así que la primera jugada es la misma decisión de la partida real.
+- Termina solo con mate, tablas o mate en contra; el rival no abandona, porque parte de las ventajas se perdieron al final (ahogados, jaques sin fin).
+- «Soltar la ventaja» es pasar de más de +1,2 a +1,2 o menos (prof. 12). Se avisa y se puede volver a esa jugada; queda contado. Marca completa (2): sin soltarla y sin pistas; si no, 1. Se guarda la mejor.
+- Tres rivales de la escala propia (600, 1000 y 1400; por defecto 1000). No son Elo.
+- No se guarda como partida en «Partidas»: no empieza en la posición inicial y ensuciaría la precisión y las estadísticas.
+- Comprobado con Stockfish: jugando la mejor jugada (prof. 12), las 26 terminan en mate contra el rival de 1400 (`finishLeads.test.ts`).
