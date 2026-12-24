@@ -973,3 +973,13 @@
 - Ya corregido, no se incluyó: 3…f6 en la Italiana (23 de 130; 0 de 44 desde agosto). `cg5-dama`, `escandinava-caballo` y `dos-caballos-blancas` tampoco aparecieron desde agosto, pero esas posiciones salieron poco: quedan como repaso.
 - Una posición queda aprendida con 3 aciertos a la primera en días distintos. Otra jugada distinta de las listadas la decide el motor (menos de 10 puntos de pérdida), salvo las habituales, que siempre se marcan.
 - El plan manda al Taller cuando el punto débil es la apertura (antes, a la biblioteca).
+
+## H63 — Partidas de Lichess en el análisis
+- Facu confirmó que la cuenta de Lichess es suya y pasó el PGN exportado (1297 partidas, 1293 blitz, 25/4 a 23/12 de 2026). La API de partidas de Lichess da 404 desde el entorno de desarrollo con cualquier usuario. El PGN no se versiona.
+- Chess.com no tiene partidas entre el 24/4 y el 16/8 ni después del 8/11: esos tramos los cubre Lichess.
+- Los mismos errores aparecen en los dos sitios. Más repetidos: dama en d4 en la Escocesa (47 de 49), 5…♞xd5 en dos caballos (28 de 28), 2…♝c5 sin tomar e5 (32 de 44), caballo a d4 cuando atacan c6 con d5 (13 de 13 en tres posiciones).
+- Error grave en las primeras 10 jugadas: 43 % de las partidas hasta el 24/4, 35 % hasta julio, 32 % desde agosto. Mezcla dos sitios con rivales distintos: es orientativo.
+- 600 partidas enteras (300 recientes de cada sitio, prof. 10): precisión media 64 %; errores graves 224 / 830 / 261 en las jugadas 1–10 / 11–30 / 31 o más.
+- Ventajas perdidas: 425 partidas llegaron a +3 o más y 138 se perdieron. En 129 se identificó la jugada que la soltó: 44 pieza colgada, 26 táctica perdida, 19 posicional, 15 mate recibido, 12 apertura, 7 mate perdido, 6 final; 87 de esas 129 entre las jugadas 11 y 30.
+- Tiempo (Lichess, casi todo 3+0): 216 victorias y 64 derrotas por reloj.
+- Descartadas: 2.♕h5 ♞c6 3.♘f3 g6 (pierde poco), 3.♕xd4 c5 (4 de 57, ninguna desde agosto) y la defensa después de 8.♗xd5 en dos caballos (la posición ya está perdida: se corrige antes, con 5…♞a5).

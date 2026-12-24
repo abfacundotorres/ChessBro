@@ -58,6 +58,12 @@ describe('taller de aperturas: lo que dicen los textos', () => {
       expect(att(at(id), 'e5', 'b'), id).toEqual([])
       expect(att(at(id), 'e5', 'w'), id).toEqual(['f3'])
     }
+    const ita = at('e5-italiana-ac5')
+    expect(att(ita, 'e5', 'b')).toEqual([])
+    expect(att(at('e5-italiana-ac5', 'Nxe5'), 'f7', 'w')).toEqual(['c4', 'e5'])
+    expect(att(at('e5-italiana-ac5', 'Ng5', 'O-O'), 'f7', 'b')).toEqual(['f8', 'g8'])
+    expect(att(at('e5-c6'), 'e5', 'b')).toEqual([])
+    expect(att(at('e5-c6', 'Bc4', 'd5'), 'c4', 'b')).toEqual(['d5'])
     expect(att(at('e4-alfil'), 'e4', 'w')).toEqual([])
     expect(att(at('e4-alfil'), 'e4', 'b')).toEqual(['f6'])
     for (const u of ['h6', 'c6', 'Bc5']) expect(att(at('e4-alfil', u), 'e5', 'b'), u).toEqual([])
@@ -105,6 +111,30 @@ describe('taller de aperturas: lo que dicen los textos', () => {
     expect([att(at('philidor-ae6'), 'c4', 'b'), att(at('philidor-ae6'), 'c4', 'w')]).toEqual([['e6'], []])
     expect(at('philidor-ae6', 'Bxe6').moves()).toContain('fxe6')
     expect([att(at('ruy-cd4'), 'b5', 'b'), att(at('ruy-cd4'), 'b5', 'w')]).toEqual([['d4'], []])
+  })
+  it('d5 contra el caballo de c6: en d4 queda encerrado o cae el peón', () => {
+    for (const id of ['caballo-d5-directo', 'caballo-d5-escocesa']) expect(att(at(id), 'c6', 'w'), id).toEqual(['d5'])
+    const c = at('caballo-d5-directo', 'Nd4', 'c3', 'a6', 'a3') // turno negro: todas las salidas del caballo están cubiertas
+    expect(att(c, 'd4', 'w')).toContain('c3')
+    const out = c.moves({ square: 'd4', verbose: true })
+    expect(out.length).toBeGreaterThan(0)
+    for (const m of out) expect(att(c, m.to, 'w').length, m.san).toBeGreaterThan(0)
+    expect(at('caballo-d5-directo', 'Nce7', 'a3').moves()).toContain('Ng6')
+    const e = at('caballo-d5-escocesa', 'Nd4', 'Nxd4', 'exd4')
+    expect([att(e, 'd4', 'w'), att(e, 'd4', 'b')]).toEqual([['d1'], []])
+  })
+  it('b6: el golpe en f7 recupera la pieza', () => {
+    expect(at('b6-alfil-e4').get('e4')).toEqual({ type: 'b', color: 'b' })
+    expect(at('b6-alfil-e4', 'Bxf7+').inCheck()).toBe(true)
+    const c = at('b6-alfil-e4', 'Bxf7+', 'Kxf7', 'Ng5+')
+    expect(c.inCheck()).toBe(true)
+    expect(att(c, 'g5', 'b')).toEqual([])
+    for (const k of c.moves()) {
+      const d = new Chess(c.fen())
+      d.move(k)
+      expect(d.moves(), k).toContain(d.moves().includes('Nxe4+') ? 'Nxe4+' : 'Nxe4')
+    }
+    expect(att(at('b6-alfil-e4', 'd3'), 'e4', 'w')).toEqual(['d3'])
   })
   it('golpes: a5 ataca c4, el sacrificio en f7 y la dama de b3', () => {
     expect(att(at('dos-caballos-negras', 'Na5'), 'c4', 'b')).toEqual(['a5'])
