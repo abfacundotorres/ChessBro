@@ -986,7 +986,7 @@
 
 ## H64 — Cerrar partidas ganadas
 - Fuente: las 600 partidas completas del H63. Se buscaron las jugadas que bajaron de +3 o más a +1,2 o menos en partidas no ganadas (182); 179 se confirmaron a prof. 14. En 74 ya había 2 puntos de material o más; en 77 el material estaba igual o abajo (la ventaja era una táctica todavía no jugada). Por eso el texto aclara que «+3» es del motor.
-- Se eligieron 25 a mano, casi todas con material de más y con varias jugadas buenas: el objetivo es no soltar la ventaja, no encontrar una jugada única. Agrupadas en cuatro preguntas.
+- Se eligieron 26 a mano, casi todas con material de más y con varias jugadas buenas: el objetivo es no soltar la ventaja, no encontrar una jugada única. Agrupadas en cuatro preguntas.
 - Cualquier otra jugada que el motor vea con menos de 10 puntos de pérdida se acepta; la que se jugó en la partida, nunca.
 - Cada posición guarda la refutación (`refute`), que se muestra al resolver. Las posiciones no dicen rival ni partida (el repo es público).
 - «De las partidas que importaste»: como mucho una por partida (la última ventaja perdida), 20 en total; no filtra por resultado, porque soltar +5 y ganar igual también enseña.
