@@ -28,6 +28,7 @@ const FreeBoard = lazy(() => import('./features/board/FreeBoard').then((m) => ({
 const Openings = lazy(() => import('./features/openings/Openings').then((m) => ({ default: m.Openings })))
 const Workshop = lazy(() => import('./features/workshop/Workshop').then((m) => ({ default: m.Workshop })))
 const Winning = lazy(() => import('./features/workshop/Winning').then((m) => ({ default: m.Winning })))
+const Adventure = lazy(() => import('./features/adventure/Adventure').then((m) => ({ default: m.Adventure })))
 const Finish = lazy(() => import('./features/workshop/Finish').then((m) => ({ default: m.Finish })))
 const OpeningView = lazy(() => import('./features/openings/OpeningView').then((m) => ({ default: m.OpeningView })))
 const Settings = lazy(() => import('./features/settings/Settings').then((m) => ({ default: m.Settings })))
@@ -35,7 +36,7 @@ const Settings = lazy(() => import('./features/settings/Settings').then((m) => (
 /** Cuatro pestañas; cada una cubre varias rutas (por ejemplo, Aprender incluye lecciones, aperturas, táctica y finales). */
 const NAV: { to: string; label: string; icon: IconName; match: string[] }[] = [
   { to: '/', label: 'Hoy', icon: 'hoy', match: ['/', '/progreso'] },
-  { to: '/aprender', label: 'Aprender', icon: 'aprender', match: ['/aprender', '/lecciones', '/tactica', '/aperturas', '/taller', '/ganadas', '/repertorio', '/finales', '/tablero'] },
+  { to: '/aprender', label: 'Aprender', icon: 'aprender', match: ['/aprender', '/lecciones', '/tactica', '/aperturas', '/aventura', '/taller', '/ganadas', '/repertorio', '/finales', '/tablero'] },
   { to: '/jugar', label: 'Jugar', icon: 'jugar', match: ['/jugar'] },
   { to: '/partidas', label: 'Partidas', icon: 'partidas', match: ['/partidas'] },
   { to: '/ajustes', label: 'Ajustes', icon: 'ajustes', match: ['/ajustes'] },
@@ -52,6 +53,9 @@ function RoutedScreens() {
         <Route path="/aperturas" element={<Openings />} />
         <Route path="/aperturas/:id" element={<OpeningView />} />
         <Route path="/taller" element={<Workshop />} />
+        <Route path="/aventura" element={<Adventure />} />
+        <Route path="/aventura/duelo/:id" element={<Adventure />} />
+        <Route path="/aventura/vista/:mode" element={<Adventure />} />
         <Route path="/ganadas" element={<Winning />} />
         <Route path="/ganadas/jugar/:id" element={<Finish />} />
         <Route path="/ganadas/partida/:gameId/:ply" element={<Finish />} />

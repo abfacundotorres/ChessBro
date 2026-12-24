@@ -162,3 +162,41 @@ export function Guide({ name, size = 72, mood = 'contento', bob = false }: { nam
     </span>
   )
 }
+
+/** Cejas de villano sobre los ojos de cada pieza (el caballo está de perfil: una sola). */
+const BROWS: Record<GuideName, string> = {
+  peon: 'M42 24L55 31M78 24L65 31',
+  torre: 'M42 33L55 40M78 33L65 40',
+  alfil: 'M42 35L55 42M78 35L65 42',
+  dama: 'M42 39L55 46M78 39L65 46',
+  rey: 'M42 39L55 46M78 39L65 46',
+  caballo: 'M64 25L50 32',
+}
+
+/** La misma pieza en versión villano: colores fríos, cejas enojadas y medallón oscuro. */
+export function Villain({ name, size = 72, mood = 'contento', beaten = false }: { name: GuideName; size?: number; mood?: Mood; beaten?: boolean }) {
+  const inner = Math.round(size * 0.86)
+  const Draw = name === 'peon' ? null : DRAW[name]
+  return (
+    <span
+      aria-hidden="true"
+      className="relative inline-flex shrink-0 items-center justify-center rounded-full"
+      style={{ width: size, height: size, background: beaten ? 'linear-gradient(160deg,#E3F3E1,#BFDFC4)' : 'linear-gradient(160deg,#F3C9BF,#C9798A)' }}
+    >
+      <span className="inline-flex" style={{ filter: beaten ? 'grayscale(0.75)' : 'hue-rotate(225deg) saturate(0.75)' }}>
+        {Draw ? (
+          <svg width={inner} height={inner} viewBox="0 0 120 120" focusable="false">
+            <Draw mood={mood} />
+          </svg>
+        ) : (
+          <Mascot mood={mood} size={inner} />
+        )}
+      </span>
+      {!beaten && (
+        <svg className={`absolute ${name === 'peon' ? 'bob' : ''}`} width={inner} height={inner} viewBox="0 0 120 120" focusable="false">
+          <path d={BROWS[name]} stroke={INK} strokeWidth="5" strokeLinecap="round" fill="none" />
+        </svg>
+      )}
+    </span>
+  )
+}

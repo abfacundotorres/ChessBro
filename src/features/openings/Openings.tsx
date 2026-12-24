@@ -9,7 +9,7 @@ import { deepLinesOf } from '../../content/openingLines'
 import { useStyle } from '../../data/style'
 import { countDone, nextInOrder } from '../../engine/learnPath'
 import { PathMap, type PathSection } from '../../ui/PathMap'
-import type { GuideName } from '../../ui/Guides'
+import { Villain, type GuideName } from '../../ui/Guides'
 
 const GROUPS: OpeningGroup[] = ['e4-e5', 'e4-otras', 'd4', 'flanco']
 
@@ -24,6 +24,7 @@ export function gameStats(games: readonly GameRecord[]): StatGame[] {
 }
 
 export function Openings() {
+  const juego = useStyle() === 'juego'
   const [tab, setTab] = useState<'library' | 'mine'>('library')
   return (
     <div className="flex flex-col gap-4">
@@ -31,6 +32,19 @@ export function Openings() {
         <h1 className="text-2xl font-bold">Aperturas</h1>
         <p className="text-sm text-muted">Entender de qué va cada una vale más que memorizar jugadas.</p>
       </header>
+      {juego && (
+        <Link to="/aventura" className="flex items-center gap-3 rounded-2xl border-2! border-accent! bg-surface p-3 active:scale-[0.99]">
+          <Villain name="dama" size={64} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-semibold uppercase tracking-wide text-accent">Jugá</span>
+            <span className="block font-semibold leading-tight">La aventura de las aperturas</span>
+            <span className="block text-sm text-muted">Cinco villanos y dos juegos con tus errores de siempre.</span>
+          </span>
+          <span aria-hidden="true" className="text-2xl leading-none text-accent">
+            ›
+          </span>
+        </Link>
+      )}
       <div className="grid grid-cols-2 gap-2" role="tablist">
         <button type="button" role="tab" aria-selected={tab === 'library'} className={tab === 'library' ? 'btn-primary' : 'btn'} onClick={() => setTab('library')}>
           Biblioteca
@@ -39,7 +53,7 @@ export function Openings() {
           Tus aperturas
         </button>
       </div>
-      <Link to="/taller" className="btn-primary flex items-center justify-center">
+      <Link to="/taller" className={`${juego ? 'btn' : 'btn-primary'} flex items-center justify-center`}>
         Taller: corregí tus errores de apertura
       </Link>
       {tab === 'library' ? <Library /> : <Mine />}

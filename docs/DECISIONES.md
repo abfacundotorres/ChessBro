@@ -1000,3 +1000,12 @@
 - Tres rivales de la escala propia (600, 1000 y 1400; por defecto 1000). No son Elo.
 - No se guarda como partida en «Partidas»: no empieza en la posición inicial y ensuciaría la precisión y las estadísticas.
 - Comprobado con Stockfish: jugando la mejor jugada (prof. 12), las 26 terminan en mate contra el rival de 1400 (`finishLeads.test.ts`).
+
+## H66 — La aventura de las aperturas
+- Pedido: hacer más lúdica la parte de aperturas y que ayude con las dificultades reales. Los datos (H62–H64) dicen que lo que falla no es la teoría sino no cobrar lo que queda suelto y dejar piezas en el aire: por eso los juegos entrenan eso y no más líneas.
+- Duelos: las 21 posiciones del Taller, jugadas desde la primera jugada para reconocer el momento como en una partida. 3 corazones; un fallo muestra la buena y la posición vuelve al final. La primera respuesta de cada posición también cuenta para el Taller. Si el motor no responde, la jugada no cuesta corazón.
+- El marcador de cada villano suma `times`/`of` del Taller: son conteos de sus partidas ya revisadas, no se actualizan solos.
+- Vista rápida: cerca de la mitad de las posiciones no tiene nada, para que no se aprenda a tocar siempre. «Gana material» = la captura deja ganancia contando las recapturas en esa casilla; no mira tácticas más largas y la pregunta lo dice así. En las que tienen respuesta es única y Stockfish la da como la mejor jugada (en «cuidar», pasándole el turno al rival).
+- 96 posiciones son comienzos de la biblioteca con una última jugada del rival, a veces mala a propósito; 9 vienen de los errores del Taller.
+- Sin reloj: el apuro ya lo pone el blitz. Los villanos no se bloquean entre sí.
+- En estilo serio no se muestra la entrada: las mismas posiciones están en el Taller.
