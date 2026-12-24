@@ -1,6 +1,7 @@
 import type { Color } from '../engine/game'
 import type { RoutineKind } from '../engine/routine'
 import guard from './guardSpots.json'
+import check from './checkSpots.json'
 import raw from './routineSpots.json'
 
 /**
@@ -16,6 +17,8 @@ export interface RoutineSpot {
   /** Jugadas que valen; sin lista (partidas importadas), decide el motor con `cp`. */
   ok?: string[]
   cp?: number
+  /** En «jaque»: tu jaque y lo que sigue. */
+  line?: string[]
   prev?: { from: string; to: string }
   game?: { id: string; ply: number; rival: string }
 }
@@ -26,6 +29,7 @@ const make = (kind: RoutineKind, r: { fen: string; best: string; ok: string[] })
 
 export const ROUTINE: RoutineSpot[] = [
   ...(guard as { fen: string; best?: string; ok?: string[] }[]).flatMap((g) => (g.best && g.ok ? [make('ataca', { fen: g.fen, best: g.best, ok: g.ok })] : [])),
+  ...check.flatMap((r) => (r.line[0] ? [{ ...make('jaque', { fen: r.fen, best: r.line[0], ok: r.ok }), line: r.line }] : [])),
   ...(raw as { fen: string; kind: RoutineKind; best: string; ok: string[] }[]).map((r) => make(r.kind, r)),
 ]
 
@@ -39,6 +43,6 @@ export function routineRound(own: readonly RoutineSpot[] = [], seen: readonly st
   const all = mix([...own.map((s) => ({ s, rank: at.get(s.id) ?? 0 })), ...ROUTINE.filter((s) => !ids.has(s.id)).map((s) => ({ s, rank: at.get(s.id) ?? 1 }))])
     .sort((a, b) => a.rank - b.rank)
     .map((x) => x.s)
-  const first = (['ataca', 'gratis', 'cae', 'mate'] as const).flatMap((k) => all.find((s) => s.kind === k) ?? [])
+  const first = (['ataca', 'gratis', 'cae', 'mate', 'jaque'] as const).flatMap((k) => all.find((s) => s.kind === k) ?? [])
   return mix([...first, ...mix(all.filter((s) => !first.includes(s)).slice(0, 12)).slice(0, n - first.length)])
 }

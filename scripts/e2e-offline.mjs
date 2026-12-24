@@ -10,6 +10,7 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { Chess } from 'chess.js'
 
 const guardSpots = JSON.parse(readFileSync(new URL('../src/content/guardSpots.json', import.meta.url), 'utf8'))
+const checkSpots = JSON.parse(readFileSync(new URL('../src/content/checkSpots.json', import.meta.url), 'utf8'))
 
 const require = createRequire(import.meta.url)
 let chromium
@@ -34,7 +35,7 @@ const check = (ok, what) => {
 }
 
 const ROUTES = [
-  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/rutina', '/taller', '/aventura', '/aventura/duelo/dama', '/aventura/vista/cuidar', '/aventura/vista/jugar', '/aventura/vista/mate', '/aventura/duelo/final', '/ganadas', '/ganadas/jugar/mate-g7-f6', '/ajustes',
+  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/rutina', '/taller', '/aventura', '/aventura/duelo/dama', '/aventura/vista/cuidar', '/aventura/vista/jugar', '/aventura/vista/mate', '/aventura/vista/jaque', '/aventura/duelo/final', '/ganadas', '/ganadas/jugar/mate-g7-f6', '/ajustes',
   '/repertorio', '/repertorio/w-italiana-c3', '/repertorio/repaso', '/plan', '/finales/lucena', '/finales/philidor', '/tablero',
 ]
 
@@ -288,11 +289,30 @@ for (let r = 0; r < 40 && !saved; r++) {
   } else await page.click('button:has-text("Siguiente")')
 }
 check(saved, 'aventura: después de ver la pieza atacada se la salva en el tablero')
+// «¿Tenés un jaque bueno?»: jugar el jaque si lo hay, o decir que ninguno sirve.
+await go('/aventura/vista/jaque')
+let checksRight = 0
+let checksKnown = 0
+for (let k = 1; k <= 10; k++) {
+  await page.waitForSelector(`text=${k} de 10 · jugás con`, { timeout: 10000 })
+  const seen = await boardPieces()
+  const spot = checkSpots.find((g) => sameBoard(g.fen, seen))
+  if (spot) checksKnown++
+  if (spot?.line[0]) {
+    const m = new Chess(spot.fen).move(spot.line[0])
+    await sq(m.from).click()
+    await sq(m.to).click()
+  } else await page.click('button:has-text("Ningún jaque sirve")')
+  await page.waitForSelector('text=/¡Bien visto!|No era/', { timeout: 10000 })
+  if (spot && (await page.locator('text=¡Bien visto!').count())) checksRight++
+  await page.click(k === 10 ? 'button:has-text("Ver resultado")' : 'button:has-text("Siguiente")')
+}
+check(checksKnown >= 5 && checksRight === checksKnown, `aventura: «¿Tenés un jaque bueno?» acepta el jaque o que no hay (${checksRight} de ${checksKnown})`)
 // «La rutina»: una mal y después la buena; el resto, bien. Queda hecha en Hoy.
 await go('/rutina')
 let known = 0
 let missSeen = false
-const routineSpots = [...guardSpots.filter((g) => g.best), ...JSON.parse(readFileSync(new URL('../src/content/routineSpots.json', import.meta.url)))]
+const routineSpots = [...guardSpots.filter((g) => g.best), ...checkSpots.filter((g) => g.line[0]).map((g) => ({ ...g, best: g.line[0] })), ...JSON.parse(readFileSync(new URL('../src/content/routineSpots.json', import.meta.url)))]
 for (let k = 1; k <= 6; k++) {
   await page.waitForSelector(`text=${k} de 6 · jugás con`, { timeout: 10000 })
   const seen = await boardPieces()

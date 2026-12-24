@@ -1049,3 +1049,12 @@
 - Cuenta el primer intento. Se guardan los últimos 60 resultados y se nombra una pregunta débil solo si falló 3 veces o más y no hay empate.
 - Está en Hoy, en los dos estilos. No suma estrellas ni rachas.
 - `captures` ahora mira solo las piezas que atacan la casilla en vez de generar todas las jugadas.
+
+## H72 — «¿Tenés un jaque bueno?»
+- Motivo, sobre las 600 partidas del H63 (2658 errores sin contar imprecisiones): en 295 la mejor jugada era un jaque, y en 251 de esas no se dio ninguno. En otros 147 errores la jugada hecha fue un jaque (en 44, había otro jaque mejor). Hay que practicar las dos cosas.
+- Se miró y se descartó: el reloj (66 derrotas por tiempo en 1297 partidas de Lichess, 10 con ventaja de 3 puntos o más) y los errores encadenados (tras un error, el siguiente llega el 26 % de las veces contra 14 % de base, pero la mitad es la misma oportunidad que seguía ahí y dos jugadas después sigue en 23 %: es la posición, no el ánimo).
+- 70 posiciones propias desde la jugada 11: 29 con un jaque que gana y 41 donde se dio un jaque que era un error. En las primeras, toda jugada que no es jaque pierde 12 puntos o más; en las segundas, todos los jaques pierden 12 o más (prof. 12 a 14).
+- Solo entran jaques cuyo premio se ve en tres jugadas o en un mate de hasta 3: captura con jaque, doblete o una captura después de la respuesta. Se sacaron los mates más largos y una posición en el límite.
+- El jaque se juega en el tablero. Una jugada que no da jaque no resta: avisa y deja probar.
+- La segunda pregunta de La rutina pasa a ser «¿Qué gano con un jaque o una captura?» y se suman las 29 posiciones. Los resultados guardados siguen valiendo.
+- Las partidas analizadas suman hasta 2 jaques buenos cada una; de los malos no hay evaluación guardada.

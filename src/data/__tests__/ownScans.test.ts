@@ -91,3 +91,14 @@ it('la rutina suma lo atacado y lo gratis de tus partidas, con la mejor jugada y
   const again = await loadRoutine(db)
   expect(again.filter((s) => own.some((o) => o.id === s.id))).toEqual([])
 }, 60_000)
+
+it('saca el jaque bueno que dejaste pasar, con la línea que lo explica', async () => {
+  await db.games.clear()
+  // 5.♕a4+ ganaba el caballo de e4; se jugó 5.h3.
+  await db.games.put(await game('jaque', 'c3 Nf6 Nf3 d6 e3 h6 a3 Ne4 h3 Nf6'.split(' '), 'w'))
+  const s = (await loadOwnScans('jaque', db))[0]!
+  expect(s.target).not.toBeNull()
+  expect(s.check!.line[0]).toBe('Qa4+')
+  expect(s.check!.ok).toBeUndefined()
+  expect((await loadRoutine(db)).some((r) => r.kind === 'jaque' && r.game?.id === 'jaque')).toBe(true)
+}, 60_000)
