@@ -23,7 +23,7 @@ export const FOCUS: Record<ErrorKind, Focus> = {
   allowedMate: { theme: 'mateIn2', lessonId: 'refugio', more: ['amenazas', 'pasillo', 'defensa-activa'], to: null, advice: 'Antes de mover, repasá los jaques del rival y las casillas libres de tu rey.' },
   missedMate: { theme: 'mateIn2', lessonId: 'mate2', more: ['practica-mate1', 'practica-mate2', 'pasillo', 'mates-clasicos'], to: null, advice: 'Buscá primero todos los jaques propios: a veces el mate está en el menos obvio.' },
   missedTactic: { theme: 'fork', lessonId: 'horquilla', more: ['practica-horquilla', 'clavada', 'practica-clavada', 'tacticas-apertura', 'ensartada', 'descubierta', 'rayosx', 'intermedia'], to: null, advice: 'En cada jugada buscá jaques, capturas y amenazas, en ese orden.' },
-  opening: { theme: null, lessonId: 'apertura', more: ['tacticas-apertura', 'mi-primera-apertura'], to: '/aperturas', advice: 'Seguí los principios: centro, desarrollo y enroque, y repasá tus aperturas.' },
+  opening: { theme: null, lessonId: 'apertura', more: ['tacticas-apertura', 'mi-primera-apertura'], to: '/taller', advice: 'Seguí los principios: centro, desarrollo y enroque, y practicá en el Taller los errores que más repetís.' },
   endgame: { theme: 'endgame', lessonId: 'oposicion', more: ['cuadrado', 'finales-peones', 'torre-peon', 'finales-torre', 'torre-septima', 'alfiles-opuestos', 'tacticas-final'], to: null, advice: 'En el final activá el rey y contá los tiempos de los peones.' },
   positional: { theme: null, lessonId: 'profilaxis', more: ['jugada-tranquila'], to: null, advice: 'Comparé dos o tres jugadas candidatas antes de elegir; mejorá tu pieza peor ubicada.' },
 }

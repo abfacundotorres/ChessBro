@@ -26,13 +26,14 @@ const Games = lazy(() => import('./features/games/Games').then((m) => ({ default
 const GameDetail = lazy(() => import('./features/games/GameDetail').then((m) => ({ default: m.GameDetail })))
 const FreeBoard = lazy(() => import('./features/board/FreeBoard').then((m) => ({ default: m.FreeBoard })))
 const Openings = lazy(() => import('./features/openings/Openings').then((m) => ({ default: m.Openings })))
+const Workshop = lazy(() => import('./features/workshop/Workshop').then((m) => ({ default: m.Workshop })))
 const OpeningView = lazy(() => import('./features/openings/OpeningView').then((m) => ({ default: m.OpeningView })))
 const Settings = lazy(() => import('./features/settings/Settings').then((m) => ({ default: m.Settings })))
 
 /** Cuatro pestañas; cada una cubre varias rutas (por ejemplo, Aprender incluye lecciones, aperturas, táctica y finales). */
 const NAV: { to: string; label: string; icon: IconName; match: string[] }[] = [
   { to: '/', label: 'Hoy', icon: 'hoy', match: ['/', '/progreso'] },
-  { to: '/aprender', label: 'Aprender', icon: 'aprender', match: ['/aprender', '/lecciones', '/tactica', '/aperturas', '/repertorio', '/finales', '/tablero'] },
+  { to: '/aprender', label: 'Aprender', icon: 'aprender', match: ['/aprender', '/lecciones', '/tactica', '/aperturas', '/taller', '/repertorio', '/finales', '/tablero'] },
   { to: '/jugar', label: 'Jugar', icon: 'jugar', match: ['/jugar'] },
   { to: '/partidas', label: 'Partidas', icon: 'partidas', match: ['/partidas'] },
   { to: '/ajustes', label: 'Ajustes', icon: 'ajustes', match: ['/ajustes'] },
@@ -48,6 +49,7 @@ function RoutedScreens() {
         <Route path="/" element={<Home />} />
         <Route path="/aperturas" element={<Openings />} />
         <Route path="/aperturas/:id" element={<OpeningView />} />
+        <Route path="/taller" element={<Workshop />} />
         <Route path="/repertorio" element={<Repertoire />} />
         <Route path="/repertorio/repaso" element={<ReviewRepertoire />} />
         <Route path="/repertorio/:id" element={<LineView />} />

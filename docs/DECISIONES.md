@@ -963,3 +963,13 @@
 - Puzzles de Lichess (6) elegidos por id, porque Lichess no tiene etiqueta para estos temas (`FIXED` en `add-lesson-puzzles.mjs`). También se miraron con Stockfish: la jugada de la solución es la única buena.
 - Las afirmaciones sobre casillas de los textos están en `exerciseMore.test.ts`. Los consejos generales no los verifica ningún programa (peones separados, «el jaque puede esperar»).
 - `FOCUS.endgame.more` suma las dos lecciones: aparecen en el plan cuando el punto débil son los finales y la lección no pasa de una banda por encima del nivel de partida.
+
+## H62 — Taller de aperturas y análisis de todas las partidas
+- Datos: 3309 blitz y rápidas públicas de Chess.com (mayo de 2025 a noviembre de 2026), 3301 con jugadas suficientes. Primeras 10 jugadas de todas y 300 partidas recientes completas, Stockfish prof. 10 (`openingErrors.test.ts`).
+- Las partidas de Lichess están solo en el navegador del celular: no se analizaron acá. El Taller las lee en la app («De las partidas que importaste»), una vez analizadas. La cuenta `ajedrezpordiversion` sigue sin confirmarse.
+- Últimas 300 (9/10 a 8/11 de 2026): precisión media 63 %; 676 errores graves, de los que 116 fueron en las jugadas 1–10, 416 en las 11–30 y 144 después. Por tipo (errores y graves): posicional 358, piezas colgadas 300, apertura 291, táctica perdida 192, final 142, mate recibido 85, mate perdido 17. En 218 hubo en algún momento +3 o más según el motor, y 75 de esas se perdieron.
+- Apertura (3301): con algún error grave en las primeras 10 jugadas, 43 % hasta abril de 2026 y 33 % desde agosto. Puntos obtenidos: 56 % sin errores graves al empezar, 43 % con alguno (es una asociación, no prueba que la apertura sea la causa).
+- Lo más repetido: 1.e4 e5 2.♘f3 ♞c6 3.d4 con dama en d4 (28 de 30 veces c5 o ♞f6), 1.e4 d5 sin capturar (67 de 267; solo 3 de 49 desde agosto), 2…♝c5 sin tomar e5 (23 de 31), defensa de dos caballos con 5…♞xd5 (15 de 15).
+- Ya corregido, no se incluyó: 3…f6 en la Italiana (23 de 130; 0 de 44 desde agosto). `cg5-dama`, `escandinava-caballo` y `dos-caballos-blancas` tampoco aparecieron desde agosto, pero esas posiciones salieron poco: quedan como repaso.
+- Una posición queda aprendida con 3 aciertos a la primera en días distintos. Otra jugada distinta de las listadas la decide el motor (menos de 10 puntos de pérdida), salvo las habituales, que siempre se marcan.
+- El plan manda al Taller cuando el punto débil es la apertura (antes, a la biblioteca).
