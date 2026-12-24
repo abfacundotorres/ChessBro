@@ -28,6 +28,7 @@ const FreeBoard = lazy(() => import('./features/board/FreeBoard').then((m) => ({
 const Openings = lazy(() => import('./features/openings/Openings').then((m) => ({ default: m.Openings })))
 const Workshop = lazy(() => import('./features/workshop/Workshop').then((m) => ({ default: m.Workshop })))
 const Winning = lazy(() => import('./features/workshop/Winning').then((m) => ({ default: m.Winning })))
+const Routine = lazy(() => import('./features/routine/Routine').then((m) => ({ default: m.Routine })))
 const Adventure = lazy(() => import('./features/adventure/Adventure').then((m) => ({ default: m.Adventure })))
 const Finish = lazy(() => import('./features/workshop/Finish').then((m) => ({ default: m.Finish })))
 const OpeningView = lazy(() => import('./features/openings/OpeningView').then((m) => ({ default: m.OpeningView })))
@@ -53,6 +54,7 @@ function RoutedScreens() {
         <Route path="/aperturas" element={<Openings />} />
         <Route path="/aperturas/:id" element={<OpeningView />} />
         <Route path="/taller" element={<Workshop />} />
+        <Route path="/rutina" element={<Routine />} />
         <Route path="/aventura" element={<Adventure />} />
         <Route path="/aventura/duelo/:id" element={<Adventure />} />
         <Route path="/aventura/vista/:mode" element={<Adventure />} />

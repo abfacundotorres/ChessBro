@@ -34,7 +34,7 @@ const check = (ok, what) => {
 }
 
 const ROUTES = [
-  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/taller', '/aventura', '/aventura/duelo/dama', '/aventura/vista/cuidar', '/aventura/vista/jugar', '/aventura/vista/mate', '/aventura/duelo/final', '/ganadas', '/ganadas/jugar/mate-g7-f6', '/ajustes',
+  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/rutina', '/taller', '/aventura', '/aventura/duelo/dama', '/aventura/vista/cuidar', '/aventura/vista/jugar', '/aventura/vista/mate', '/aventura/duelo/final', '/ganadas', '/ganadas/jugar/mate-g7-f6', '/ajustes',
   '/repertorio', '/repertorio/w-italiana-c3', '/repertorio/repaso', '/plan', '/finales/lucena', '/finales/philidor', '/tablero',
 ]
 
@@ -251,6 +251,14 @@ await go('/aventura/vista/jugar')
 await page.click('button:has-text("Es segura, la juego")')
 await page.waitForSelector('text=/¡Bien visto!|No era/', { timeout: 10000 })
 check(true, 'aventura: «¿La jugás?» corrige la jugada propuesta')
+const boardPieces = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-square]')].flatMap((q) => {
+  const p = q.querySelector('[data-piece]')
+  return p ? [[q.getAttribute('data-square'), p.getAttribute('data-piece')]] : []
+})))
+const sameBoard = (fen, seen) => {
+  const pieces = new Chess(fen).board().flat().filter(Boolean)
+  return pieces.length === Object.keys(seen).length && pieces.every((x) => seen[x.square] === x.color + x.type.toUpperCase())
+}
 // Segundo paso de «¿Te están por comer algo?»: salvar la pieza. Las rondas salen al azar: se busca una con ese paso.
 await go('/aventura/vista/cuidar')
 let saved = false
@@ -259,14 +267,8 @@ for (let r = 0; r < 40 && !saved; r++) {
   await page.waitForSelector('text=/¡Bien visto!|No era/', { timeout: 10000 })
   if ((await page.locator('text=Ahora te toca').count()) > 0) {
     // Reconoce la posición exacta por las piezas del tablero.
-    const seen = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-square]')].flatMap((q) => {
-      const p = q.querySelector('[data-piece]')
-      return p ? [[q.getAttribute('data-square'), p.getAttribute('data-piece')]] : []
-    })))
-    const spot = guardSpots.find((g) => {
-      const pieces = new Chess(g.fen).board().flat().filter(Boolean)
-      return g.best && pieces.length === Object.keys(seen).length && pieces.every((x) => seen[x.square] === x.color + x.type.toUpperCase())
-    })
+    const seen = await boardPieces()
+    const spot = guardSpots.find((g) => g.best && sameBoard(g.fen, seen))
     if (spot) {
       const m = new Chess(spot.fen).move(spot.best)
       await sq(m.from).click()
@@ -286,6 +288,43 @@ for (let r = 0; r < 40 && !saved; r++) {
   } else await page.click('button:has-text("Siguiente")')
 }
 check(saved, 'aventura: después de ver la pieza atacada se la salva en el tablero')
+// «La rutina»: una mal y después la buena; el resto, bien. Queda hecha en Hoy.
+await go('/rutina')
+let known = 0
+let missSeen = false
+const routineSpots = [...guardSpots.filter((g) => g.best), ...JSON.parse(readFileSync(new URL('../src/content/routineSpots.json', import.meta.url)))]
+for (let k = 1; k <= 6; k++) {
+  await page.waitForSelector(`text=${k} de 6 · jugás con`, { timeout: 10000 })
+  const seen = await boardPieces()
+  const spot = routineSpots.find((g) => sameBoard(g.fen, seen))
+  const turn = (await page.locator('text=jugás con blancas').count()) ? 'w' : 'b'
+  const c = new Chess()
+  c.clear()
+  for (const [q, p] of Object.entries(seen)) c.put({ type: p[1].toLowerCase(), color: p[0] }, q)
+  // Una posición de las partidas guardadas en esta prueba no está en la lista: cualquier jugada sirve para seguir.
+  const chess = new Chess(spot?.fen ?? c.fen().replace(/ [wb] /, ` ${turn} `))
+  const play = async (m) => {
+    await sq(m.from).click()
+    await sq(m.to).click()
+  }
+  const legal = chess.moves({ verbose: true }).filter((m) => !m.promotion)
+  const wrong = spot && !missSeen ? legal.find((m) => !spot.ok.includes(m.san)) : null
+  if (wrong) {
+    await play(wrong)
+    await page.click('button:has-text("Probar otra")', { timeout: 5000 })
+    missSeen = true
+  } else if (spot) known++
+  await play(spot ? legal.find((m) => m.san === spot.best) : legal[0])
+  await page.waitForSelector(spot ? 'text=¡Bien!' : 'button:has-text("Siguiente"), button:has-text("Ver resultado"), button:has-text("Ver la buena")', { timeout: 15000 })
+  if (await page.locator('button:has-text("Ver la buena")').count()) await page.click('button:has-text("Ver la buena")')
+  await page.click(k === 6 ? 'button:has-text("Ver resultado")' : 'button:has-text("Siguiente")')
+}
+const routineText = await page.locator('section[aria-label="Resultado"]').innerText()
+check(missSeen && Number(routineText.match(/(\d) de 6/)?.[1]) >= known, `la rutina: seis posiciones sin conexión, y la que falló primero no cuenta (${known} bien)`)
+await go('/')
+await page.waitForSelector('text=La de hoy ya está', { timeout: 5000 })
+check(true, 'hoy: la rutina queda marcada como hecha')
+
 await go('/aventura/vista/mate')
 await page.click('button:has-text("No hay mate")')
 await page.waitForSelector('text=/te dan mate: tu rey|No hay mate en una:/', { timeout: 10000 })

@@ -1040,3 +1040,12 @@
 - El texto dice cómo se resolvió (sacarla, comerse al atacante, cuidarla, cortar el ataque u otra cosa mejor) y sale del tablero; un test lo comprueba en cada jugada de la lista.
 - Se sacaron 3 de 66 porque la captura no era claramente la mejor jugada del rival.
 - En las de tus partidas analizadas no hay lista: decide el motor; si no responde, la jugada no resta.
+
+## H71 — La rutina: posiciones sin pista
+- Motivo: cada juego de vista rápida ya anuncia qué buscar. En la partida hay que elegir la pregunta solo, y eso no se practicaba.
+- Tandas de 6 posiciones propias desde la jugada 11, al menos una de cada tipo (algo atacado, algo gratis, una jugada que cuelga algo, un mate en puerta), mezcladas y sin decir cuál es.
+- Son 99 posiciones: las de H69 y H70 y las de «¿La jugás?» donde como mucho la mitad de las jugadas legales sirve (si sirve casi todo, no hay nada que ver). Vale cualquier jugada que pierda menos de 10 puntos frente a la mejor (prof. 12). Se quitó una jugada de una lista por quedar en el límite.
+- Al fallar se nombra una de tres preguntas: ¿qué me ataca?, ¿hay algo gratis?, si muevo esto, ¿qué me comen o me dan mate? Sale del tablero, no del tipo de posición, así que depende de la jugada hecha. Si no se ve en una jugada, lo dice y no culpa a ninguna.
+- Cuenta el primer intento. Se guardan los últimos 60 resultados y se nombra una pregunta débil solo si falló 3 veces o más y no hay empate.
+- Está en Hoy, en los dos estilos. No suma estrellas ni rachas.
+- `captures` ahora mira solo las piezas que atacan la casilla en vez de generar todas las jugadas.

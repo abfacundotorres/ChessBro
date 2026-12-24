@@ -9,11 +9,15 @@ export type ScanMode = 'cobrar' | 'cuidar' | 'jugar' | 'mate'
 
 const VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 }
 
+/** Capturas legales en una casilla: solo mueve las piezas que la atacan, que es mucho más rápido que generar todo. */
+const capturesOn = (c: Chess, to: Square): Move[] =>
+  c.attackers(to, c.turn()).flatMap((square) => c.moves({ square, verbose: true }).filter((r) => r.to === to && r.captured))
+
 /** Material que deja la captura `m` si después los dos recapturan en esa casilla solo cuando les conviene. */
 export function gainOf(fen: string, m: Move): number {
   const c = new Chess(fen)
   c.move(m)
-  const back = c.moves({ verbose: true }).filter((r) => r.to === m.to && r.captured)
+  const back = capturesOn(c, m.to)
   // Recapturar siempre con lo más barato es lo mejor para quien recaptura.
   back.sort((a, b) => VALUE[a.piece]! - VALUE[b.piece]!)
   const reply = back[0] ? Math.max(0, gainOf(c.fen(), back[0])) : 0
@@ -58,7 +62,7 @@ function findCaptures(fen: string): Capture[] {
         piece: m.piece,
         captured: m.captured!,
         gain: gainOf(fen, m),
-        guards: c.moves({ verbose: true }).filter((r) => r.to === m.to && r.captured).map((r) => r.from),
+        guards: capturesOn(c, m.to).map((r) => r.from),
       }
     })
 }
