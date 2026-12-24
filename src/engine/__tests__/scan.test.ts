@@ -27,4 +27,11 @@ describe('vista rápida', () => {
     expect(judgeScan(after('e4 Nf6'), 'cuidar', 'e4').text).toBe('El caballo de f6 ataca tu peón de e4 y nadie lo cuida.')
     expect(passTurn(after('e4 e5 Qh5 Nc6 Qxf7+'))).toBeNull()
   })
+  it('mate en una: nombra la jugada y el rey; si no hay, cuenta las respuestas al jaque', () => {
+    const f = after('f3 e5 g4')
+    expect(judgeScan(f, 'mate', 'h4')).toEqual({ ok: true, text: 'Con ♕h4# te dan mate: tu rey de e1 no tiene salida.', arrow: { from: 'd8', to: 'h4' } })
+    expect(judgeScan(f, 'mate', null).ok).toBe(false)
+    expect(judgeScan(after('f3 e5 e4'), 'mate', null)).toEqual({ ok: true, text: 'No hay mate en una: a ♕h4+ podés responder con 2 jugadas legales.', arrow: { from: 'd8', to: 'h4' } })
+    expect(judgeScan(after('e4'), 'mate', null)).toEqual({ ok: true, text: 'No hay mate: el rival no tiene ni un jaque.', arrow: null })
+  })
 })

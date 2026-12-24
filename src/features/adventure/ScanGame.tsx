@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import type { ScanGame as Game } from '../../content/adventure'
 import { scanFen, scanRound, type Scan } from '../../content/scans'
 import { recordAdventure } from '../../data/adventure'
-import { markSeen, safeRound } from '../../data/ownScans'
+import { loadRound, markSeen } from '../../data/ownScans'
 import { scanStars } from '../../engine/duel'
 import { sanToFigurine } from '../../engine/game'
 import { judgeScan, type ScanAnswer } from '../../engine/scan'
@@ -20,8 +20,8 @@ export function ScanGame({ game, onExit }: { game: Game; onExit: () => void }) {
   const [round, setRound] = useState<{ n: number; scans: Scan[] } | null>(null)
   useEffect(() => {
     let alive = true
-    // Las de «¿La jugás?» salen también de las partidas guardadas; si no se pueden leer, quedan las fijas.
-    const load = game.mode === 'jugar' ? safeRound(ROUND).catch((e: unknown) => (console.error(e), scanRound(game.mode, ROUND))) : Promise.resolve(scanRound(game.mode, ROUND))
+    // También salen de las partidas guardadas; si no se pueden leer, quedan las fijas.
+    const load = loadRound(game.mode, ROUND).catch((e: unknown) => (console.error(e), scanRound(game.mode, ROUND)))
     void load.then((scans) => alive && setRound({ n, scans }))
     return () => {
       alive = false
@@ -73,7 +73,7 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
     const tapped = scan!.move && square === scan!.move.from ? scan!.move.to : square
     const a = judgeScan(scanFen(scan!), scan!.mode, tapped)
     setAnswer({ ...a, tapped })
-    if (scan!.mode === 'jugar') void markSeen(scan!.id).catch((e: unknown) => console.error(e))
+    void markSeen(scan!.id).catch((e: unknown) => console.error(e))
     const c = a.ok ? combo + 1 : 0
     setCombo(c)
     setBest(Math.max(best, c))
@@ -105,7 +105,7 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
           )}
         </p>
         <h1 className="text-lg font-bold leading-tight">{game.question}</h1>
-        <p className="text-sm text-muted">Tocá esa pieza en el tablero o, si no hay ninguna, el botón.</p>
+        <p className="text-sm text-muted">{game.hint}</p>
       </header>
       <Board
         fen={answer ? scanFen(scan) : scan.fen}
