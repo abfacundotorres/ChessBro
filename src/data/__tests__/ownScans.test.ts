@@ -62,3 +62,12 @@ it('saca lo que quedó gratis y los mates en una que permitiste', async () => {
   const m = (await loadOwnScans('mate', db)).filter((s) => s.target)
   expect(m.map((s) => [s.move!.san, s.target])).toEqual([['g4', 'h4']])
 }, 60_000)
+
+it('saca la pieza que ya estaba atacada y no se salvó, con la mejor jugada para comparar', async () => {
+  // 5…d5 y 6…d4 dejan el caballo de c3 atacado por el peón; las blancas juegan h3 y lo pierden.
+  await db.games.put(await game('atacada', 'e4 e5 Nf3 Nc6 Nc3 Nf6 d3 d5 a3 d4 h3 dxc3 bxc3 a6'.split(' '), 'w'))
+  const s = (await loadOwnScans('cuidar', db)).filter((x) => x.target)
+  expect(s.map((x) => [x.target, x.game?.ply])).toEqual([['c3', 10]])
+  expect(s[0]!.save!.best).toMatch(/^N/)
+  expect(s[0]!.save!.cp).toBeTypeOf('number')
+}, 60_000)

@@ -5,11 +5,12 @@ import raw from './scans.json'
 import safe from './safeMoves.json'
 import mate from './mateMoves.json'
 import cash from './cashSpots.json'
+import guard from './guardSpots.json'
 
 /**
  * Posiciones de apertura para los mini-juegos de vista rápida (H66). Salen de `src/test/scans.test.ts`: comienzos de las
  * líneas de la biblioteca con una última jugada del rival, filtradas con Stockfish, más posiciones reales del Taller.
- * Las de «jugar» (H67), «mate» y parte de las de «cobrar» (H69) son de partidas propias, de la jugada 11 en adelante (`src/test/safeMoves.test.ts`).
+ * Las de «jugar» (H67), «mate» y parte de las de «cobrar» (H69) y «cuidar» (H70) son de partidas propias, de la jugada 11 en adelante (`src/test/safeMoves.test.ts`).
  */
 export interface Scan {
   id: string
@@ -22,6 +23,8 @@ export interface Scan {
   prev: { from: string; to: string } | null
   /** Solo en «jugar» y «mate»: la jugada propuesta y la posición que queda. */
   move?: { from: string; to: string; san: string; after: string }
+  /** Solo en «cuidar» (H70): la mejor jugada para salvar la pieza y las que también sirven; sin lista, decide el motor con `cp`. */
+  save?: { best: string; ok?: string[]; cp?: number }
   /** Si salió de una partida tuya analizada (H68). */
   game?: { id: string; ply: number; rival: string }
 }
@@ -53,9 +56,12 @@ interface MoveSpot {
 interface Spot {
   fen: string
   target: string | null
+  best?: string
+  ok?: string[]
+  cp?: number
 }
 const moveId = (mode: ScanMode, r: MoveSpot) => `${mode}:${r.fen}:${r.san}`
-const spotId = (r: Spot) => `cobrar:${r.fen}`
+const spotId = (mode: ScanMode, r: Spot) => `${mode}:${r.fen}`
 
 /** «jugar» y «mate»: una jugada propuesta sobre una posición. */
 export function moveScan(mode: 'jugar' | 'mate', r: MoveSpot): Scan {
@@ -65,8 +71,8 @@ export function moveScan(mode: 'jugar' | 'mate', r: MoveSpot): Scan {
   return { id: moveId(mode, r), mode, moves: '', fen: r.fen, color, target: r.target, prev: null, move: { from: m.from, to: m.to, san: m.san, after: c.fen() } }
 }
 
-/** «cobrar» desde una posición suelta. */
-export const cashScan = (r: Spot): Scan => ({ id: spotId(r), mode: 'cobrar', moves: '', fen: r.fen, color: r.fen.split(' ')[1] === 'b' ? 'b' : 'w', target: r.target, prev: null })
+/** «cobrar» y «cuidar» desde una posición suelta. */
+export const spotScan = (mode: 'cobrar' | 'cuidar', r: Spot): Scan => ({ id: spotId(mode, r), mode, moves: '', fen: r.fen, color: r.fen.split(' ')[1] === 'b' ? 'b' : 'w', target: r.target, prev: null, ...(r.target && r.best ? { save: { best: r.best, ok: r.ok, cp: r.cp } } : {}) })
 
 interface Lazy {
   id: string
@@ -75,7 +81,7 @@ interface Lazy {
 }
 const fixed = (mode: ScanMode): Lazy[] => [
   ...RAW.filter((r) => r.mode === mode).map((r) => ({ id: rawId(r), target: r.target, build: () => toScan(r) })),
-  ...(mode === 'cobrar' ? cash.map((r) => ({ id: spotId(r), target: r.target, build: () => cashScan(r) })) : []),
+  ...(mode === 'cobrar' || mode === 'cuidar' ? ((mode === 'cobrar' ? cash : guard) as Spot[]).map((r) => ({ id: spotId(mode, r), target: r.target, build: () => spotScan(mode, r) })) : []),
   ...(mode === 'jugar' || mode === 'mate' ? (mode === 'jugar' ? safe : mate).map((r) => ({ id: moveId(mode, r), target: r.target, build: () => moveScan(mode, r) })) : []),
 ]
 

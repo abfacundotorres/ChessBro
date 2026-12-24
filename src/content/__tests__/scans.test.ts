@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { Chess, type Square } from 'chess.js'
 import { toCp, winPercent } from '../../engine/analysis'
 import { validateFen } from '../../engine/game'
-import { captures, judgeScan, loose, pickCapture, viewFen } from '../../engine/scan'
+import { captures, explainSave, judgeScan, loose, pickCapture, viewFen } from '../../engine/scan'
 import { nodeEngine } from '../../test/stockfishNode'
 import { allScans, scanFen } from '../scans'
 
@@ -85,4 +85,44 @@ describe('vista rápida: Stockfish', () => {
       }
     }
   }, 120_000)
+  it('«cuidar»: cada jugada que salva pierde poco, y la mejor está en la lista', async () => {
+    const sf = await nodeEngine()
+    const bad: string[] = []
+    for (const s of SCANS.filter((x) => x.save)) {
+      expect(validateFen(s.fen), s.id).toBeNull()
+      const { best, ok } = s.save!
+      expect(ok, s.id).toContain(best)
+      const win = winPercent(toCp((await sf.evaluate(s.fen, 13)).score))
+      for (const m of new Chess(s.fen).moves({ verbose: true }).filter((x) => ok!.includes(x.san))) {
+        const loss = win - winPercent(-toCp((await sf.evaluate(m.after, 12)).score))
+        if (loss > 13) bad.push(`${s.fen} ${m.san}: ${loss.toFixed(0)}`)
+      }
+    }
+    expect(bad).toEqual([])
+  }, 120_000)
+})
+
+describe('salvar la pieza: textos', () => {
+  it('lo que dice cada jugada buena se cumple en el tablero', () => {
+    const kinds = new Set<string>()
+    for (const s of SCANS.filter((x) => x.save)) {
+      for (const san of s.save!.ok!) {
+        const text = explainSave(s.fen, s.target!, san, true)
+        const label = `${s.fen} ${san}: ${text}`
+        const m = new Chess(s.fen).move(san)
+        const reply = new Chess(m.after)
+        const spot = m.from === s.target ? m.to : s.target!
+        const hit = reply.moves({ verbose: true }).filter((x) => x.captured && x.to === spot)
+        const free = loose(m.after, 'cobrar').includes(spot)
+        const k = /^Sacaste/.test(text) ? 'saca' : /^Te comiste/.test(text) ? 'come' : /bien cuidad/.test(text) ? 'cuida' : /ya no/.test(text) ? 'corta' : /sigue en peligro/.test(text) ? 'otra' : 'mate'
+        kinds.add(k)
+        expect(free, label).toBe(k === 'otra')
+        if (k === 'saca') expect(m.from, label).toBe(s.target)
+        if (k === 'come') expect(m.captured, label).toBeTruthy()
+        if (k === 'cuida') expect(hit.length, label).toBeGreaterThan(0)
+        if (k === 'corta') expect(hit, label).toEqual([])
+      }
+    }
+    expect(kinds.size).toBeGreaterThanOrEqual(5)
+  }, 30_000)
 })

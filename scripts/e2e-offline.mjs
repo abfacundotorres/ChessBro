@@ -6,7 +6,10 @@
 // buscando desbordes horizontales; después prueba el motor (Stockfish WASM), el repertorio, una lección,
 // un puzzle y el backup, todo desconectado. Termina con código 1 si algo falla.
 import { createRequire } from 'node:module'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
+import { Chess } from 'chess.js'
+
+const guardSpots = JSON.parse(readFileSync(new URL('../src/content/guardSpots.json', import.meta.url), 'utf8'))
 
 const require = createRequire(import.meta.url)
 let chromium
@@ -155,18 +158,7 @@ await sq('e4').click()
 await page.waitForSelector('.note-in', { timeout: 30000 })
 await page.waitForFunction(() => (document.querySelectorAll('ol li span')[2]?.textContent ?? '').trim().length > 0, null, { timeout: 30000 })
 check(true, 'jugar: aviso tras tu jugada y respuesta del rival sin conexión')
-// Freno de mano: con el peón en b7, 2.♗a6 regala el alfil.
 await page.waitForSelector('text=Tu turno.', { timeout: 30000 })
-const b7 = (await sq('b7').locator('[data-piece]').count()) > 0
-if (b7) {
-  await sq('f1').click()
-  await sq('a6').click()
-  await page.waitForSelector('text=¿qué te comen?', { timeout: 30000 })
-  await page.click('button:has-text("La cambio")')
-  await page.waitForSelector('text=¡Bien frenado!', { timeout: 5000 })
-  await sq('f1').locator('[data-piece]').waitFor({ timeout: 5000 })
-  check(true, 'jugar: el freno de mano para ♗a6 y, al cambiarla, el alfil vuelve a su casilla')
-}
 await page.click('button:has-text("Deshacer")')
 page.once('dialog', (d) => d.accept())
 await page.click('button:has-text("Rendirme")')
@@ -179,6 +171,35 @@ await go('/jugar')
 await page.reload() // el cambio de hash no desmonta la pantalla del resumen
 await page.waitForSelector('text=Tu historial contra ChessBro', { timeout: 20000 })
 check(true, 'jugar: el historial muestra la partida guardada')
+
+// Freno de mano, sobre una partida guardada fija (1.e4 e5) para no depender de lo que juegue el rival: 2.♗a6 regala el alfil.
+const setPlay = (value) =>
+  page.evaluate(async (v) => {
+    const name = (await indexedDB.databases()).map((d) => d.name).find((n) => /chessbro/i.test(n))
+    const db = await new Promise((ok, no) => {
+      const q = indexedDB.open(name)
+      q.onsuccess = () => ok(q.result)
+      q.onerror = () => no(q.error)
+    })
+    const tx = db.transaction('settings', 'readwrite')
+    if (v) tx.objectStore('settings').put({ key: 'play.current', value: JSON.stringify(v) })
+    else tx.objectStore('settings').delete('play.current')
+    await new Promise((ok) => (tx.oncomplete = ok))
+    db.close()
+  }, value)
+await setPlay({ startedAt: 1, points: 400, me: 'w', moves: ['e2e4', 'e7e5'] })
+await page.reload()
+await page.click('button:has-text("Seguir")')
+await page.waitForSelector('text=Tu turno.', { timeout: 30000 })
+await sq('f1').click()
+await sq('a6').click()
+await page.waitForSelector('text=¿qué te comen?', { timeout: 30000 })
+await page.click('button:has-text("La cambio")')
+await page.waitForSelector('text=¡Bien frenado!', { timeout: 5000 })
+await sq('f1').locator('[data-piece]').waitFor({ timeout: 5000 })
+check(true, 'jugar: el freno de mano para ♗a6 y, al cambiarla, el alfil vuelve a su casilla')
+await go('/')
+await setPlay(null)
 
 // Taller de aperturas: la jugada de siempre se reconoce, la buena resuelve y el avance queda guardado.
 await go('/taller?serie=gratis')
@@ -230,6 +251,41 @@ await go('/aventura/vista/jugar')
 await page.click('button:has-text("Es segura, la juego")')
 await page.waitForSelector('text=/¡Bien visto!|No era/', { timeout: 10000 })
 check(true, 'aventura: «¿La jugás?» corrige la jugada propuesta')
+// Segundo paso de «¿Te están por comer algo?»: salvar la pieza. Las rondas salen al azar: se busca una con ese paso.
+await go('/aventura/vista/cuidar')
+let saved = false
+for (let r = 0; r < 40 && !saved; r++) {
+  await page.click('button:has-text("Está todo cuidado")')
+  await page.waitForSelector('text=/¡Bien visto!|No era/', { timeout: 10000 })
+  if ((await page.locator('text=Ahora te toca').count()) > 0) {
+    // Reconoce la posición exacta por las piezas del tablero.
+    const seen = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-square]')].flatMap((q) => {
+      const p = q.querySelector('[data-piece]')
+      return p ? [[q.getAttribute('data-square'), p.getAttribute('data-piece')]] : []
+    })))
+    const spot = guardSpots.find((g) => {
+      const pieces = new Chess(g.fen).board().flat().filter(Boolean)
+      return g.best && pieces.length === Object.keys(seen).length && pieces.every((x) => seen[x.square] === x.color + x.type.toUpperCase())
+    })
+    if (spot) {
+      const m = new Chess(spot.fen).move(spot.best)
+      await sq(m.from).click()
+      await sq(m.to).click()
+      await page.waitForSelector('text=¡Resuelto!', { timeout: 5000 })
+      saved = true
+      break
+    }
+    // Una posición de las partidas guardadas en esta prueba: se empieza otra ronda.
+    await go('/aventura')
+    await go('/aventura/vista/cuidar')
+    continue
+  }
+  if ((await page.locator('button:has-text("Ver resultado")').count()) > 0) {
+    await page.click('button:has-text("Ver resultado")')
+    await page.click('button:has-text("Otra ronda")')
+  } else await page.click('button:has-text("Siguiente")')
+}
+check(saved, 'aventura: después de ver la pieza atacada se la salva en el tablero')
 await go('/aventura/vista/mate')
 await page.click('button:has-text("No hay mate")')
 await page.waitForSelector('text=/te dan mate: tu rey|No hay mate en una:/', { timeout: 10000 })
