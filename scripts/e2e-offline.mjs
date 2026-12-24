@@ -31,7 +31,7 @@ const check = (ok, what) => {
 }
 
 const ROUTES = [
-  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/taller', '/aventura', '/aventura/duelo/dama', '/aventura/vista/cuidar', '/ganadas', '/ganadas/jugar/mate-g7-f6', '/ajustes',
+  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/taller', '/aventura', '/aventura/duelo/dama', '/aventura/vista/cuidar', '/aventura/vista/jugar', '/aventura/duelo/final', '/ganadas', '/ganadas/jugar/mate-g7-f6', '/ajustes',
   '/repertorio', '/repertorio/w-italiana-c3', '/repertorio/repaso', '/plan', '/finales/lucena', '/finales/philidor', '/tablero',
 ]
 
@@ -212,6 +212,14 @@ for (let r = 0; r < 10; r++) {
 }
 const scanText = await page.locator('[aria-label=Resultado]').innerText()
 check(/[456] de 10/.test(scanText), 'aventura: decir siempre «nada» acierta solo las que no tienen nada')
+
+await go('/aventura/vista/jugar')
+await page.click('button:has-text("Es segura, la juego")')
+await page.waitForSelector('text=/¡Bien visto!|No era/', { timeout: 10000 })
+check(true, 'aventura: «¿La jugás?» corrige la jugada propuesta')
+await go('/')
+await page.waitForSelector('a:has-text("Próximo reto")', { timeout: 10000 })
+check(true, 'hoy: muestra el próximo reto de la aventura')
 
 // Partidas ganadas: el ahogado se reconoce y una jugada que mantiene la ventaja resuelve.
 await go('/ganadas?serie=cierre')

@@ -38,7 +38,7 @@ export function Openings() {
           <span className="min-w-0 flex-1">
             <span className="block text-xs font-semibold uppercase tracking-wide text-accent">Jugá</span>
             <span className="block font-semibold leading-tight">La aventura de las aperturas</span>
-            <span className="block text-sm text-muted">Cinco villanos y dos juegos con tus errores de siempre.</span>
+            <span className="block text-sm text-muted">Cinco villanos, un jefe final y tres juegos con tus errores.</span>
           </span>
           <span aria-hidden="true" className="text-2xl leading-none text-accent">
             ›

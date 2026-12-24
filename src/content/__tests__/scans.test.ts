@@ -1,16 +1,17 @@
 // Mini-juegos de vista rápida: la respuesta sale de `engine/scan.ts` y Stockfish confirma que es lo que importa en la posición.
 import { describe, expect, it } from 'vitest'
 import { Chess, type Square } from 'chess.js'
-import { toCp } from '../../engine/analysis'
+import { toCp, winPercent } from '../../engine/analysis'
+import { validateFen } from '../../engine/game'
 import { captures, judgeScan, loose, pickCapture, viewFen } from '../../engine/scan'
 import { nodeEngine } from '../../test/stockfishNode'
-import { allScans } from '../scans'
+import { allScans, scanFen } from '../scans'
 
 const SCANS = allScans()
 
 describe('vista rápida: estructura', () => {
   it('posiciones únicas, mitad con respuesta y mitad sin, y para los dos colores', () => {
-    for (const mode of ['cobrar', 'cuidar'] as const) {
+    for (const mode of ['cobrar', 'cuidar', 'jugar'] as const) {
       const list = SCANS.filter((s) => s.mode === mode)
       expect(new Set(list.map((s) => s.fen)).size).toBe(list.length)
       const yes = list.filter((s) => s.target).length
@@ -22,12 +23,12 @@ describe('vista rápida: estructura', () => {
   it('la respuesta guardada es la única y la explicación nombra casillas y defensas reales', () => {
     for (const s of SCANS) {
       const label = `${s.mode} ${s.id}`
-      expect(loose(s.fen, s.mode), label).toEqual(s.target ? [s.target] : [])
-      expect(judgeScan(s.fen, s.mode, s.target).ok, label).toBe(true)
-      expect(judgeScan(s.fen, s.mode, s.target ? null : 'a1').ok, label).toBe(false)
-      const cap = pickCapture(s.fen, s.mode)!
+      expect(loose(scanFen(s), s.mode), label).toEqual(s.target ? [s.target] : [])
+      expect(judgeScan(scanFen(s), s.mode, s.target).ok, label).toBe(true)
+      expect(judgeScan(scanFen(s), s.mode, s.target ? null : 'a1').ok, label).toBe(false)
+      const cap = pickCapture(scanFen(s), s.mode)!
       expect(cap, label).not.toBeNull()
-      const v = new Chess(viewFen(s.fen, s.mode)!)
+      const v = new Chess(viewFen(scanFen(s), s.mode)!)
       const owner = v.turn() === 'w' ? 'b' : 'w'
       expect(v.get(cap.to as Square)?.color, label).toBe(owner)
       if (cap.guards.length === 0) {
@@ -40,18 +41,28 @@ describe('vista rápida: estructura', () => {
 })
 
 describe('vista rápida: Stockfish', () => {
-  it('cuando hay algo para cobrar o cuidar, la mejor jugada es esa captura; si no, no es un sacrificio', async () => {
+  it('«jugar»: las seguras no pierden nada frente a la mejor y las inseguras cuestan caro', async () => {
+    const sf = await nodeEngine()
+    for (const s of SCANS.filter((x) => x.move)) {
+      expect(validateFen(s.fen), s.id).toBeNull()
+      const before = winPercent(toCp((await sf.evaluate(s.fen, 12)).score))
+      const loss = before - winPercent(-toCp((await sf.evaluate(s.move!.after, 12)).score))
+      if (s.target) expect(loss, s.id).toBeGreaterThan(10)
+      else expect(loss, s.id).toBeLessThan(8)
+    }
+  }, 120_000)
+  it.each(['cobrar', 'cuidar', 'jugar'] as const)('%s: cuando hay algo, la mejor jugada es esa captura; si no, no es un sacrificio', async (mode) => {
     const sf = await nodeEngine()
     const bad: string[] = []
-    for (const s of SCANS) {
-      const v = viewFen(s.fen, s.mode)!
+    for (const s of SCANS.filter((x) => x.mode === mode)) {
+      const v = viewFen(scanFen(s), s.mode)!
       const lines = await sf.search(v, 11, 3)
       const best = lines[0]!
       if (s.target) {
         const other = lines.find((l) => l.uci.slice(2, 4) !== s.target)
         const gap = other ? toCp(best.score) - toCp(other.score) : 999
-        if (best.uci.slice(2, 4) !== s.target || gap < 20) bad.push(`${s.mode} ${s.moves}: ${best.uci} (${gap})`)
-      } else if ((captures(v).find((c) => c.uci === best.uci)?.gain ?? 0) < 0) bad.push(`${s.mode} ${s.moves}: ${best.uci}`)
+        if (best.uci.slice(2, 4) !== s.target || gap < 20) bad.push(`${s.id}: ${best.uci} (${gap})`)
+      } else if ((captures(v).find((c) => c.uci === best.uci)?.gain ?? 0) < 0) bad.push(`${s.id}: ${best.uci}`)
     }
     expect(bad).toEqual([])
   }, 120_000)
