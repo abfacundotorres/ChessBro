@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { LEADS, LEAD_GROUPS, LEAD_STATS, toLeadPuzzle } from '../../content/leads'
 import { LEARNED_DAYS, getWorkshop, myLostLeads } from '../../data/workshop'
+import { getFinishes } from '../../data/finishes'
 import { explainError } from '../../engine/commentary'
 import { sanToFigurine } from '../../engine/game'
 import type { LostLead } from '../../engine/lostLeads'
@@ -24,6 +25,7 @@ const leadItems: TrainerItem[] = LEADS.map((p) => {
     usual: [p.played],
     refute: p.refute.length > 0 ? `Lo que seguía: ${p.refute.map(sanToFigurine).join(' ')}` : 'Terminó ahí: rey ahogado, tablas.',
     why: p.why,
+    play: `/ganadas/jugar/${p.id}`,
   }
 })
 
@@ -42,6 +44,7 @@ function mineItem(l: LostLead): TrainerItem {
     usual: [e.san],
     why: explainError(e),
     link: { to: `/partidas/${encodeURIComponent(l.gameId)}?ply=${e.ply}`, label: 'Ver la partida' },
+    play: `/ganadas/partida/${encodeURIComponent(l.gameId)}/${e.ply}`,
   }
 }
 
@@ -51,12 +54,16 @@ export function Winning() {
   const set = params.get('serie')
   const progress = useLiveQuery(() => getWorkshop(), [])
   const mine = useLiveQuery(() => myLostLeads(), [])
+  const finishes = useLiveQuery(() => getFinishes(), [])
   const mineItems = useMemo(() => (mine?.items ?? []).map(mineItem), [mine])
 
-  if (!progress || !mine) return <p className="text-muted">Cargando…</p>
+  if (!progress || !mine || !finishes) return <p className="text-muted">Cargando…</p>
 
   const items = set === 'mias' ? mineItems : set === 'todos' ? leadItems : set ? leadItems.filter((_, i) => LEADS[i]!.group === set) : []
   if (set && items.length > 0) return <Session key={set} items={items} progress={progress} labels={LEAD_LABELS} back="Cerrar partidas ganadas" onExit={() => setParams({})} />
+
+  const done = LEADS.filter((p) => finishes[`v:${p.id}`]).length
+  const nextPlay = LEADS.find((p) => !finishes[`v:${p.id}`]) ?? LEADS[0]!
 
   return (
     <div className="flex flex-col gap-4">
@@ -77,6 +84,19 @@ export function Winning() {
         {LEAD_GROUPS.map((g) => (
           <SeriesCard key={g.id} title={g.title} text={g.text} items={leadItems.filter((_, i) => LEADS[i]!.group === g.id)} progress={progress} onOpen={() => setParams({ serie: g.id })} />
         ))}
+      </section>
+
+      <section className="flex flex-col gap-2 rounded-xl bg-surface p-4">
+        <h2 className="flex items-baseline justify-between gap-2 font-semibold">
+          Rematalas contra la app
+          <span className="shrink-0 text-xs font-normal text-muted tabular-nums">
+            {done}/{LEADS.length} ganadas
+          </span>
+        </h2>
+        <p className="text-sm text-muted">Seguís la posición hasta el mate. Si soltás la ventaja, te aviso y podés volver a esa jugada.</p>
+        <Link to={`/ganadas/jugar/${nextPlay.id}`} className="btn flex items-center justify-center">
+          Jugar la siguiente
+        </Link>
       </section>
 
       <section className="flex flex-col gap-2 rounded-xl bg-surface p-4">

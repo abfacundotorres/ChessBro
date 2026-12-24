@@ -27,6 +27,8 @@ export interface TrainerItem {
   refute?: string
   why: string
   link?: { to: string; label: string }
+  /** Para seguir la posición contra la app. */
+  play?: string
 }
 
 /** Textos que cambian según la sección. */
@@ -174,6 +176,11 @@ export function Trainer({ items, labels, onAgain, onExit }: { items: TrainerItem
           >
             {i + 1 >= items.length ? 'Terminar' : 'Siguiente'}
           </button>
+          {item.play && (
+            <Link to={item.play} className="btn flex items-center justify-center">
+              Rematarla contra la app
+            </Link>
+          )}
           {item.link && (
             <Link to={item.link.to} className="btn flex items-center justify-center">
               {item.link.label}

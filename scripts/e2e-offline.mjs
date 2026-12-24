@@ -31,7 +31,7 @@ const check = (ok, what) => {
 }
 
 const ROUTES = [
-  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/taller', '/ganadas', '/ajustes',
+  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/taller', '/ganadas', '/ganadas/jugar/mate-g7-f6', '/ajustes',
   '/repertorio', '/repertorio/w-italiana-c3', '/repertorio/repaso', '/plan', '/finales/lucena', '/finales/philidor', '/tablero',
 ]
 
@@ -189,6 +189,18 @@ await sq('c8').click()
 await page.waitForSelector('text=En la partida jugaste:', { timeout: 10000 })
 check(true, 'partidas ganadas: reconoce la jugada que la soltó y acepta la buena, sin conexión')
 
+// Rematar contra la app: el ahogado se avisa y se puede volver atrás; después el rival contesta.
+await go('/ganadas/jugar/ahogado-dama')
+await page.waitForSelector('text=Rematala hasta el mate', { timeout: 20000 })
+await sq('e5').click()
+await sq('f6').click()
+await page.waitForSelector('text=el rey rival quedó ahogado', { timeout: 20000 })
+await page.click('button:has-text("Volver a esa jugada")', { timeout: 30000 })
+await sq('f5').click()
+await sq('f7').click()
+await page.waitForFunction(() => /Kg5|♔g5/.test(document.body.innerText) && /Tu turno/.test(document.body.innerText), null, { timeout: 30000 })
+check(true, 'rematar: avisa el ahogado, deja volver a la jugada y el rival contesta, sin conexión')
+
 // Misiones: partida corta con guía, sin conexión. «La pieza colgada»: ♕xh8 gana una torre.
 await go('/misiones/peon-cuelga')
 await page.waitForSelector('text=dice:', { timeout: 20000 })
@@ -261,6 +273,14 @@ await sq('d1').click()
 await sq('d8').click()
 await page.waitForSelector('[aria-label=Resultado]', { timeout: 40000 })
 check(/Ahí estaba/.test(await page.locator('[aria-label=Resultado]').innerText()), 'misiones: la misión armada con un error de tus partidas se juega y se cumple')
+
+// La misma partida sembrada, rematada desde «Cerrar partidas ganadas»: mate y marca guardada.
+await go('/ganadas/partida/e2e-g1/10')
+await page.waitForSelector('text=Rematala hasta el mate', { timeout: 20000 })
+await sq('d1').click()
+await sq('d8').click()
+await page.waitForSelector('text=Sin soltar la ventaja y sin pistas', { timeout: 20000 })
+check(true, 'rematar: una posición de tus partidas se gana y se reconoce sin ayudas')
 
 // 5) Lección con mini-juego.
 await go('/lecciones/peones')
