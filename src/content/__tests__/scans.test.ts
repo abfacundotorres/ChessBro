@@ -11,7 +11,7 @@ const SCANS = allScans()
 
 describe('vista rápida: estructura', () => {
   it('posiciones únicas, mitad con respuesta y mitad sin, y para los dos colores', () => {
-    for (const mode of ['cobrar', 'cuidar', 'jugar'] as const) {
+    for (const mode of ['cobrar', 'cuidar', 'jugar', 'mate'] as const) {
       const list = SCANS.filter((s) => s.mode === mode)
       expect(new Set(list.map((s) => s.fen)).size).toBe(list.length)
       const yes = list.filter((s) => s.target).length
@@ -26,6 +26,7 @@ describe('vista rápida: estructura', () => {
       expect(loose(scanFen(s), s.mode), label).toEqual(s.target ? [s.target] : [])
       expect(judgeScan(scanFen(s), s.mode, s.target).ok, label).toBe(true)
       expect(judgeScan(scanFen(s), s.mode, s.target ? null : 'a1').ok, label).toBe(false)
+      if (s.mode === 'mate') continue
       const cap = pickCapture(scanFen(s), s.mode)!
       expect(cap, label).not.toBeNull()
       const v = new Chess(viewFen(scanFen(s), s.mode)!)
@@ -43,7 +44,7 @@ describe('vista rápida: estructura', () => {
 describe('vista rápida: Stockfish', () => {
   it('«jugar»: las seguras no pierden nada frente a la mejor y las inseguras cuestan caro', async () => {
     const sf = await nodeEngine()
-    for (const s of SCANS.filter((x) => x.move)) {
+    for (const s of SCANS.filter((x) => x.mode === 'jugar')) {
       expect(validateFen(s.fen), s.id).toBeNull()
       const before = winPercent(toCp((await sf.evaluate(s.fen, 12)).score))
       const loss = before - winPercent(-toCp((await sf.evaluate(s.move!.after, 12)).score))
@@ -65,5 +66,23 @@ describe('vista rápida: Stockfish', () => {
       } else if ((captures(v).find((c) => c.uci === best.uci)?.gain ?? 0) < 0) bad.push(`${s.id}: ${best.uci}`)
     }
     expect(bad).toEqual([])
+  }, 120_000)
+  it('«mate»: el rival da mate justo donde dice, y en las otras tiene jaques pero ninguno alcanza', async () => {
+    const sf = await nodeEngine()
+    for (const s of SCANS.filter((x) => x.mode === 'mate')) {
+      expect(validateFen(s.fen), s.id).toBeNull()
+      const after = new Chess(s.move!.after)
+      const all = after.moves({ verbose: true })
+      expect([...new Set(all.filter((m) => m.san.endsWith('#')).map((m) => m.to))], s.id).toEqual(s.target ? [s.target] : [])
+      const ev = await sf.evaluate(s.move!.after, 10)
+      if (s.target) {
+        expect(ev.score, s.id).toEqual({ mate: 1 })
+        const before = (await sf.evaluate(s.fen, 10)).score
+        expect('mate' in before && before.mate < 0, `${s.id}: se podía evitar`).toBe(false)
+      } else {
+        expect(all.some((m) => m.san.endsWith('+')), s.id).toBe(true)
+        expect(judgeScan(s.move!.after, 'mate', null).text, s.id).toMatch(/^No hay mate en una: a .+ podés responder con (una sola jugada legal|\d+ jugadas legales)\.$/)
+      }
+    }
   }, 120_000)
 })

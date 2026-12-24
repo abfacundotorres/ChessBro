@@ -97,12 +97,16 @@ export interface ScanGame {
   text: string
   question: string
   none: string
+  hint: string
 }
 
+const TAP_PIECE = 'Tocá esa pieza en el tablero o, si no hay ninguna, el botón.'
+
 export const SCAN_GAMES: ScanGame[] = [
-  { mode: 'cobrar', title: '¿Hay algo gratis?', guide: 'peon', text: 'Tocá lo que el rival dejó suelto, si es que dejó algo.', question: '¿Qué podés capturar ganando material?', none: 'Nada gratis' },
-  { mode: 'cuidar', title: '¿Te están por comer algo?', guide: 'caballo', text: 'Tocá la pieza tuya que corre peligro, si es que hay una.', question: 'Si le tocara al rival, ¿qué te capturaría ganando material?', none: 'Está todo cuidado' },
-  { mode: 'jugar', title: '¿La jugás?', guide: 'torre', text: 'Posiciones de tus partidas, y se suman las que vas analizando: mirá la flecha antes de mover.', question: 'Si hacés la jugada de la flecha, ¿qué te comen ganando material?', none: 'Es segura, la juego' },
+  { mode: 'cobrar', title: '¿Hay algo gratis?', guide: 'peon', text: 'Tocá lo que el rival dejó suelto, si es que dejó algo. Hay posiciones de tus partidas.', question: '¿Qué podés capturar ganando material?', none: 'Nada gratis', hint: TAP_PIECE },
+  { mode: 'cuidar', title: '¿Te están por comer algo?', guide: 'caballo', text: 'Tocá la pieza tuya que corre peligro, si es que hay una.', question: 'Si le tocara al rival, ¿qué te capturaría ganando material?', none: 'Está todo cuidado', hint: TAP_PIECE },
+  { mode: 'jugar', title: '¿La jugás?', guide: 'torre', text: 'Posiciones de tus partidas, y se suman las que vas analizando: mirá la flecha antes de mover.', question: 'Si hacés la jugada de la flecha, ¿qué te comen ganando material?', none: 'Es segura, la juego', hint: TAP_PIECE },
+  { mode: 'mate', title: '¿Te dan mate?', guide: 'rey', text: 'Antes de mover, mirá los jaques: ¿alguno es mate en una?', question: 'Si hacés la jugada de la flecha, ¿el rival te da mate en una?', none: 'No hay mate', hint: 'Tocá la casilla adonde va la pieza que da mate o, si no hay, el botón.' },
 ]
 
 export const villainById = (id: string | undefined) => [...VILLAINS, BOSS].find((v) => v.id === id)

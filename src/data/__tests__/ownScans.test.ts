@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, expect, it } from 'vitest'
 import { Chess } from 'chess.js'
 import { ChessBroDB, type GameRecord } from '../db'
-import { getSeen, loadOwnScans, markSeen, safeRound } from '../ownScans'
+import { getSeen, loadOwnScans, loadRound, markSeen } from '../ownScans'
 import { analyzeGame, type PositionEval } from '../../engine/analysis'
 import { START_FEN } from '../../engine/game'
 import { nodeEngine } from '../../test/stockfishNode'
@@ -15,38 +15,50 @@ beforeEach(() => {
 // Italiana inventada: 6.♗a6?? regala el alfil; las otras jugadas blancas son normales.
 const SANS = 'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6 Ba6 bxa6 O-O O-O Re1 Re8 h3 h6'.split(' ')
 
-async function game(id: string): Promise<GameRecord> {
+async function game(id: string, sans = SANS, me: 'w' | 'b' = 'w'): Promise<GameRecord> {
   const sf = await nodeEngine()
   const c = new Chess()
   const evals: PositionEval[] = [await sf.evaluate(c.fen(), 12)]
   const moves: string[] = []
-  for (const s of SANS) {
+  for (const s of sans) {
     const m = c.move(s)
     moves.push(m.from + m.to)
     evals.push(await sf.evaluate(c.fen(), 12))
   }
   const p = (name: string) => ({ name, rating: 600 })
   return {
-    id, source: 'lichess', createdAt: 1, speed: 'blitz', rated: true, status: 'resign', white: p('Vos'), black: p('Rival'), winner: 'black', me: 'w', startFen: START_FEN, moves, opening: null, importedAt: 1,
-    analysis: { depth: 12, evals, analyzedAt: 1, summary: analyzeGame({ startFen: START_FEN, moves, evals, me: 'w' }) },
+    id, source: 'lichess', createdAt: 1, speed: 'blitz', rated: true, status: 'resign', white: p('Vos'), black: p('Rival'), winner: 'black', me, startFen: START_FEN, moves, opening: null, importedAt: 1,
+    analysis: { depth: 12, evals, analyzedAt: 1, summary: analyzeGame({ startFen: START_FEN, moves, evals, me }) },
   }
 }
 
 it('saca posiciones de una partida analizada, las pone primero y no las repite hasta agotar las demás', async () => {
   const g = await game('li-1')
   await db.games.bulkPut([g, { ...g, id: 'rota', createdAt: 2, moves: ['e2e5'] }, { ...g, id: 'sin-analizar', analysis: undefined }])
-  const own = await loadOwnScans(db)
+  const own = await loadOwnScans('jugar', db)
   expect(new Set(own.map((s) => s.game?.id))).toEqual(new Set(['li-1']))
   const bad = own.filter((s) => s.target)
   expect(bad.map((s) => [s.move!.san, s.target, s.game])).toEqual([['Ba6', 'a6', { id: 'li-1', ply: 10, rival: 'Rival' }]])
 
   const ids = (l: { id: string }[]) => l.map((s) => s.id)
-  const first = await safeRound(10, db)
+  const first = await loadRound('jugar', 10, db)
   expect(first).toHaveLength(10)
   for (const s of own) expect(ids(first)).toContain(s.id)
   for (const s of first) await markSeen(s.id, db)
   await markSeen(first[0]!.id, db)
   expect(await getSeen(db)).toHaveLength(10)
-  const second = await safeRound(10, db)
+  const second = await loadRound('jugar', 10, db)
   expect(ids(second).filter((x) => ids(first).includes(x))).toEqual([])
+}, 60_000)
+
+it('saca lo que quedó gratis y los mates en una que permitiste', async () => {
+  // 7.♘d4?? deja el caballo gratis y las negras juegan a6. En la otra, 5.f3 y 6.g4?? permiten ♝h4 mate.
+  const cash = await game('gratis', 'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6 O-O O-O Nd4 a6 Be3 h6'.split(' '), 'b')
+  await db.games.bulkPut([cash])
+  const free = (await loadOwnScans('cobrar', db)).filter((s) => s.target)
+  expect(free.map((s) => [s.target, s.color, s.game?.ply])).toEqual([['d4', 'b', 13]])
+  const fools = await game('loco', 'a3 e6 h3 Be7 a4 a6 b3 b6 f3 h6 g4 h5'.split(' '), 'w')
+  await db.games.put(fools)
+  const m = (await loadOwnScans('mate', db)).filter((s) => s.target)
+  expect(m.map((s) => [s.move!.san, s.target])).toEqual([['g4', 'h4']])
 }, 60_000)

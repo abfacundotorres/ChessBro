@@ -1025,3 +1025,10 @@
 - Cada freno corregido cuenta como ayuda para la dificultad adaptativa, igual que una pista.
 - «¿La jugás?» suma hasta 2 jugadas inseguras y 2 seguras por partida analizada (últimas 30), con los criterios de las fijas y las evaluaciones guardadas. Salen primero las no vistas, y de esas, las propias. El rival y la jugada se muestran recién al contestar.
 - Medidor: solo partidas de Lichess y Chess.com, porque contra la app hay ayudas. Compara las últimas partidas (10 a 50) con otras tantas anteriores y dice que cambió solo si la diferencia supera lo esperable por azar (95 %). La referencia de 0,95 por partida sale de las 600 del H63, a prof. 10; la app analiza a prof. 14, así que no es idéntica.
+
+## H69 — «¿Te dan mate?» y «¿Hay algo gratis?» en el medio juego
+- Motivo, sobre las 600 partidas del H63 (sin imprecisiones): de 346 tácticas perdidas, 224 eran una captura que ganaba material sola; de 164 mates permitidos, 82 eran mate en una.
+- «¿Te dan mate?» propone una jugada y pregunta si después hay mate en una. Se toca la casilla de llegada de la pieza que da mate, que es única. Las seguras son la mejor jugada en otras posiciones propias donde el rival tiene algún jaque; al contestar se muestra el jaque que deja menos respuestas legales.
+- «¿Hay algo gratis?» suma 61 posiciones propias desde la jugada 11. En las que tienen respuesta hay una sola pieza gratis, vale 2 puntos o más y capturarla es la mejor jugada. Se sacaron 3 de 64 porque otra jugada valía casi lo mismo.
+- Las partidas analizadas suman hasta 2 y 2 posiciones por juego. La memoria de posiciones vistas ahora vale para los cuatro juegos (600 ids).
+- El freno de mano sigue mirando solo material: avisar también del mate mezclaría dos preguntas.

@@ -1,11 +1,11 @@
 import { Chess, type Move, type Square } from 'chess.js'
-import type { Color } from './game'
+import { sanToFigurine, type Color } from './game'
 
 /**
  * Mini-juegos de vista rápida en la apertura: qué se puede capturar ganando material («cobrar») y qué te están por
- * capturar («cuidar»); en «jugar» la posición es la de después de tu jugada y le toca al rival. Solo mira el cambio en la casilla (quién captura y quién recaptura), no tácticas más largas.
+ * capturar («cuidar»); en «jugar» y «mate» la posición es la de después de tu jugada y le toca al rival. Solo mira el cambio en la casilla (quién captura y quién recaptura), no tácticas más largas.
  */
-export type ScanMode = 'cobrar' | 'cuidar' | 'jugar'
+export type ScanMode = 'cobrar' | 'cuidar' | 'jugar' | 'mate'
 
 const VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 }
 
@@ -68,8 +68,14 @@ export function passTurn(fen: string): string | null {
 
 export const viewFen = (fen: string, mode: ScanMode) => (mode === 'cuidar' ? passTurn(fen) : fen)
 
-/** Casillas donde una captura gana material. */
+/** Jugadas que dan mate en una para quien mueve. */
+export const mates = (fen: string): Move[] => new Chess(fen).moves({ verbose: true }).filter((m) => m.san.endsWith('#'))
+/** Jaques que no son mate. */
+export const checks = (fen: string): Move[] => new Chess(fen).moves({ verbose: true }).filter((m) => m.san.endsWith('+'))
+
+/** Casillas donde una captura gana material (en «mate», las casillas desde donde te dan mate). */
 export function loose(fen: string, mode: ScanMode): string[] {
+  if (mode === 'mate') return [...new Set(mates(fen).map((m) => m.to))]
   const v = viewFen(fen, mode)
   return v ? [...new Set(captures(v).filter((c) => c.gain > 0).map((c) => c.to))] : []
 }
@@ -106,10 +112,24 @@ export function explainCapture(fen: string, mode: ScanMode, c: Capture): string 
   return `${cap(prey)} tiene defensa: ${guard} recaptura y ${why}.`
 }
 
-const LEAD: Record<ScanMode, string> = { cobrar: 'No hay nada gratis. ', cuidar: 'Está todo cuidado. ', jugar: 'Es segura. ' }
+/** Explica el mate o, si no hay, el jaque que menos respuestas deja (el que más se parece). */
+function judgeMate(fen: string, tapped: string | null): ScanAnswer {
+  const all = mates(fen)
+  const m = all.find((x) => x.to === tapped) ?? all[0]
+  if (m) {
+    const king = new Chess(fen).findPiece({ type: 'k', color: m.color === 'w' ? 'b' : 'w' })[0]
+    return { ok: tapped !== null && m.to === tapped, text: `Con ${sanToFigurine(m.san)} te dan mate: tu rey de ${king} no tiene salida.`, arrow: { from: m.from, to: m.to } }
+  }
+  const near = checks(fen).map((x) => ({ x, n: new Chess(x.after).moves().length })).sort((a, b) => a.n - b.n)[0]
+  if (!near) return { ok: tapped === null, text: 'No hay mate: el rival no tiene ni un jaque.', arrow: null }
+  return { ok: tapped === null, text: `No hay mate en una: a ${sanToFigurine(near.x.san)} podés responder con ${near.n === 1 ? 'una sola jugada legal' : `${near.n} jugadas legales`}.`, arrow: { from: near.x.from, to: near.x.to } }
+}
+
+const LEAD: Record<Exclude<ScanMode, 'mate'>, string> = { cobrar: 'No hay nada gratis. ', cuidar: 'Está todo cuidado. ', jugar: 'Es segura. ' }
 
 /** Corrige una respuesta: una casilla tocada, o null = «nada». */
 export function judgeScan(fen: string, mode: ScanMode, tapped: string | null): ScanAnswer {
+  if (mode === 'mate') return judgeMate(fen, tapped)
   const free = loose(fen, mode)
   const ok = tapped === null ? free.length === 0 : free.includes(tapped)
   const c = pickCapture(fen, mode, free.length === 0 && tapped ? tapped : undefined) ?? pickCapture(fen, mode)
