@@ -31,8 +31,20 @@ export interface Capture {
   guards: string[]
 }
 
-/** Capturas legales de quien mueve, con lo que dejan. */
-export function captures(fen: string): Capture[] {
+const CACHE_MAX = 32
+const cache = new Map<string, readonly Capture[]>()
+
+/** Capturas legales de quien mueve, con lo que dejan. Recuerda las últimas posiciones: cada pregunta la consulta varias veces. */
+export function captures(fen: string): readonly Capture[] {
+  const hit = cache.get(fen)
+  if (hit) return hit
+  const list = findCaptures(fen)
+  if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value!)
+  cache.set(fen, list)
+  return list
+}
+
+function findCaptures(fen: string): Capture[] {
   return new Chess(fen)
     .moves({ verbose: true })
     .filter((m) => m.captured)

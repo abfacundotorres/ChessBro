@@ -258,16 +258,27 @@ for (let r = 0; r < 40 && !saved; r++) {
   await page.click('button:has-text("Está todo cuidado")')
   await page.waitForSelector('text=/¡Bien visto!|No era/', { timeout: 10000 })
   if ((await page.locator('text=Ahora te toca').count()) > 0) {
-    const target = / tu [a-z]+ de ([a-h][1-8])/.exec(await page.locator('.note-in').innerText())[1]
-    const color = (await page.locator('text=/jugás con (blancas|negras)/').innerText()).includes('blancas') ? 'w' : 'b'
-    for (const g of guardSpots.filter((x) => x.target === target && x.fen.split(' ')[1] === color)) {
-      const m = new Chess(g.fen).move(g.best)
+    // Reconoce la posición exacta por las piezas del tablero.
+    const seen = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-square]')].flatMap((q) => {
+      const p = q.querySelector('[data-piece]')
+      return p ? [[q.getAttribute('data-square'), p.getAttribute('data-piece')]] : []
+    })))
+    const spot = guardSpots.find((g) => {
+      const pieces = new Chess(g.fen).board().flat().filter(Boolean)
+      return g.best && pieces.length === Object.keys(seen).length && pieces.every((x) => seen[x.square] === x.color + x.type.toUpperCase())
+    })
+    if (spot) {
+      const m = new Chess(spot.fen).move(spot.best)
       await sq(m.from).click()
       await sq(m.to).click()
-      saved = await page.locator('text=/¡Resuelto!|Así no alcanza/').waitFor({ timeout: 3000 }).then(() => true, () => false)
-      if (saved) break
+      await page.waitForSelector('text=¡Resuelto!', { timeout: 5000 })
+      saved = true
+      break
     }
-    break
+    // Una posición de las partidas guardadas en esta prueba: se empieza otra ronda.
+    await go('/aventura')
+    await go('/aventura/vista/cuidar')
+    continue
   }
   if ((await page.locator('button:has-text("Ver resultado")').count()) > 0) {
     await page.click('button:has-text("Ver resultado")')
