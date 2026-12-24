@@ -50,6 +50,17 @@ export function Learn() {
         </Link>
       )}
 
+      <Link to="/taller" className="flex items-center gap-3 rounded-2xl bg-surface p-4 active:scale-[0.99]">
+        <IconTile name="repertorio" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Taller de aperturas</span>
+          <span className="block text-sm text-muted">Los errores que más repetís en las primeras 10 jugadas.</span>
+        </span>
+        <span aria-hidden="true" className="text-2xl leading-none text-muted">
+          ›
+        </span>
+      </Link>
+
       {juego ? (
         <div className="grid grid-cols-2 gap-3">
           {ITEMS.map((i) => (

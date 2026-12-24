@@ -66,6 +66,7 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - `src/engine/missions.ts` (juez de misiones: mate, coronar, ganar material, llegar a una casilla o aguantar N jugadas; estrellas) + `content/missions.ts` (110 misiones con guía) + `data/missions.ts` (estrellas guardadas) + `features/missions/` (lista y partida con el guía que explica antes y después de cada jugada; solo estilo Juego, enlace desde «Jugar»). Herramienta: `src/test/missions.test.ts` (`MISSIONS=1`, `MISSION_RUNS`, `MISSIONS_OUT`: un jugador fuerte las cumple contra el rival de cada una).
 - `src/engine/commentary.ts` (explicación de errores), `src/engine/speak.ts` (texto → voz), `src/lib/speech.ts` y `src/ui/Speak.tsx` (voz del navegador).
 - `src/test/oppositeBishops.test.ts` (`OB=<cantidad>`, `OBOUT=<archivo>`) — busca con Stockfish finales de alfiles de colores opuestos con pocas jugadas buenas.
+- `src/features/workshop/` (Taller de aperturas: `Workshop.tsx` lista, `Trainer.tsx` ejercicio) + `content/openingHabits.ts` (posiciones con tus errores repetidos; las verifica `content/__tests__/openingHabits.test.ts`) + `engine/openingWorkshop.ts` (agrupa por posición los errores de las primeras 10 jugadas) + `data/workshop.ts` (avance en `settings`). Herramienta: `src/test/openingErrors.test.ts` (`OE_IN`, `OE_USER`, `OE_OUT`: pasa por Stockfish partidas de Chess.com ya bajadas).
 
 ## Convenciones
 - Español rioplatense (es-AR). Notación figurativa (♘f3) en UI; SAN inglés internamente.
@@ -149,3 +150,4 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - [x] H58 Cinco lecciones de práctica para el nivel inicial con 44 puzzles de Lichess (mate en una, piezas colgadas, horquillas, clavadas, mate en dos); en el mate en una vale cualquier jugada que dé mate
 - [x] H59 El plan semanal usa las lecciones nuevas: cuando la lección principal de tu punto débil ya está hecha, propone las siguientes que lo trabajan (práctica, temas relacionados)
 - [x] H61 Lecciones «La torre en la séptima fila» (3 ejercicios a mano + 4 puzzles de Lichess) y «Alfiles de colores opuestos» (6 + 2), verificadas con Stockfish y chess.js; el plan las propone para los errores de finales
+- [x] H62 «Taller de aperturas» (`/taller`): 16 posiciones donde más se repite el mismo error en 3301 partidas reales de Chess.com, verificadas con Stockfish, más los errores de apertura de las partidas importadas (Chess.com y Lichess)

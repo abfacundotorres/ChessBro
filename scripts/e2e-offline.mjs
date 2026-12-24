@@ -31,7 +31,7 @@ const check = (ok, what) => {
 }
 
 const ROUTES = [
-  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/ajustes',
+  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/taller', '/ajustes',
   '/repertorio', '/repertorio/w-italiana-c3', '/repertorio/repaso', '/plan', '/finales/lucena', '/finales/philidor', '/tablero',
 ]
 
@@ -166,6 +166,17 @@ await go('/jugar')
 await page.reload() // el cambio de hash no desmonta la pantalla del resumen
 await page.waitForSelector('text=Tu historial contra ChessBro', { timeout: 20000 })
 check(true, 'jugar: el historial muestra la partida guardada')
+
+// Taller de aperturas: la jugada de siempre se reconoce, la buena resuelve y el avance queda guardado.
+await go('/taller?serie=gratis')
+await page.waitForSelector('text=El alfil negro salió a c5', { timeout: 20000 })
+await sq('b1').click()
+await sq('c3').click()
+await page.waitForSelector('text=Esa es la que venís jugando', { timeout: 10000 })
+await sq('f3').click()
+await sq('e5').click()
+await page.waitForSelector('text=Venías jugando:', { timeout: 10000 })
+check(true, 'taller: reconoce tu error de siempre y acepta la buena, sin conexión')
 
 // Misiones: partida corta con guía, sin conexión. «La pieza colgada»: ♕xh8 gana una torre.
 await go('/misiones/peon-cuelga')

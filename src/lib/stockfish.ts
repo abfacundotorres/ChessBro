@@ -157,3 +157,20 @@ export function getEngine(): Engine {
   shared ??= new Engine()
   return shared
 }
+
+/** Tope de espera al motor para decidir si una jugada distinta también sirve (en un teléfono lento o con el motor ocupado). */
+export const ENGINE_CHECK_MS = 8000
+
+/** Evalúa con el motor, pero nunca espera más de `ms`: si se pasa, libera al motor y rechaza. */
+export async function evaluateWithin(fen: string, depth: number, ms: number) {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), ms)
+  try {
+    return await Promise.race([
+      getEngine().evaluate(fen, depth, ctrl.signal),
+      new Promise<never>((_, reject) => ctrl.signal.addEventListener('abort', () => reject(new Error('El motor tardó demasiado')), { once: true })),
+    ])
+  } finally {
+    clearTimeout(timer)
+  }
+}

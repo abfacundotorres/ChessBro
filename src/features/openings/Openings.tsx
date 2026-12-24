@@ -39,6 +39,9 @@ export function Openings() {
           Tus aperturas
         </button>
       </div>
+      <Link to="/taller" className="btn-primary flex items-center justify-center">
+        Taller: corregí tus errores de apertura
+      </Link>
       {tab === 'library' ? <Library /> : <Mine />}
       <Link to="/repertorio" className="btn flex items-center justify-center">
         Ir al repertorio ({REPERTOIRE.length} líneas)

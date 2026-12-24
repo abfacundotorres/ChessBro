@@ -13,7 +13,7 @@ import { dueReviews, getProfile, initialProfile, recordAttempt, seenPuzzleIds, t
 import { loadPoolFor } from '../../data/puzzles'
 import { isGoodAlternative, type CardOrigin } from '../../engine/gameCards'
 import { KIND_LABELS, winPercent } from '../../engine/analysis'
-import { getEngine } from '../../lib/stockfish'
+import { ENGINE_CHECK_MS, evaluateWithin } from '../../lib/stockfish'
 import { Speak } from '../../ui/Speak'
 import { ThemeNotes } from '../../ui/ThemeNotes'
 
@@ -63,23 +63,6 @@ function engineChoice(state: PuzzleState): string {
 
 function today() {
   return toDateStr(new Date())
-}
-
-/** Tope de espera al motor para decidir si una jugada distinta también sirve (en un teléfono lento o con el motor ocupado). */
-const ENGINE_CHECK_MS = 8000
-
-/** Evalúa con el motor, pero nunca espera más de `ms`: si se pasa, libera al motor y rechaza. */
-async function evaluateWithin(fen: string, depth: number, ms: number) {
-  const ctrl = new AbortController()
-  const timer = setTimeout(() => ctrl.abort(), ms)
-  try {
-    return await Promise.race([
-      getEngine().evaluate(fen, depth, ctrl.signal),
-      new Promise<never>((_, reject) => ctrl.signal.addEventListener('abort', () => reject(new Error('El motor tardó demasiado')), { once: true })),
-    ])
-  } finally {
-    clearTimeout(timer)
-  }
 }
 
 export function Tactics() {
