@@ -18,12 +18,17 @@ import type { AdaptiveUpdate } from '../../engine/adaptive'
 import { feedbackFor, type Feedback } from '../../engine/playCoach'
 import { getEngine } from '../../lib/stockfish'
 import { terminalEval } from '../games/runAnalysis'
-import { TEACH_KEY } from './Play'
+import { useStyle } from '../../data/style'
+import { addBrake, brakeFor, brakeSummary, NO_BRAKES, type Brake } from '../../engine/brake'
+import { Guide } from '../../ui/Guides'
+import { BRAKE_KEY, TEACH_KEY } from './Play'
 
 /** Profundidad de las evaluaciones que alimentan los avisos y el análisis guardado. */
 const EVAL_DEPTH = 12
 const EVAL_TIMEOUT_MS = 20_000
 const REPLY_DELAY_MS = 350
+/** Tope del freno de mano: si el motor tarda más, la jugada se hace sin frenar. */
+const BRAKE_TIMEOUT_MS = 6_000
 
 const uciOf = (m: MoveInput) => `${m.from}${m.to}${m.promotion ?? ''}`
 const legalUcis = (fen: string) => new Chess(fen).moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion ?? ''))
@@ -49,12 +54,20 @@ export function PlayGame({ initial, onExit }: { initial: PlayState; onExit: () =
   const [result, setResult] = useState<{ id: string; cards: number; adaptive: AdaptiveUpdate | null } | null>(null)
   const [teach, setTeach] = useState(true)
   const [used, setUsed] = useState({ hints: 0, undos: 0 })
+  const juego = useStyle() === 'juego'
+  const [brakeOn, setBrakeOn] = useState<boolean | null>(null)
+  const [brakes, setBrakes] = useState(initial.brake ?? NO_BRAKES)
+  /** Jugada todavía sin confirmar: `brake` llega cuando el motor la miró y decidió frenarla. */
+  const [pending, setPending] = useState<{ m: MoveInput; fen: string; brake: Brake | null } | null>(null)
+  const [brakeNote, setBrakeNote] = useState<{ ok: boolean; title: string; text: string } | null>(null)
+  const decided = useRef(new Set<string>())
   const gen = useRef(0)
   const evals = useRef(new Map<string, Promise<PositionEval>>())
   const savedOnce = useRef(false)
 
   useEffect(() => {
     void getSetting(TEACH_KEY).then((v) => setTeach(v !== 'off'))
+    void getSetting(BRAKE_KEY).then((v) => setBrakeOn(v !== 'off'))
   }, [])
 
   // Si una partida guardada tiene jugadas inválidas, la reproducción lanza: se muestra el aviso en vez de una pantalla en blanco.
@@ -88,8 +101,8 @@ export function PlayGame({ initial, onExit }: { initial: PlayState; onExit: () =
 
   // Guarda la partida en curso en cada jugada.
   useEffect(() => {
-    if (!over && view) void savePlay({ ...initial, moves }).catch(() => undefined)
-  }, [moves, over, view, initial])
+    if (!over && view) void savePlay({ ...initial, moves, ...(brakeOn ? { brake: brakes } : {}) }).catch(() => undefined)
+  }, [moves, over, view, initial, brakeOn, brakes])
 
   // Mientras pensás, se evalúa tu posición (sirve para la pista y para el aviso de tu jugada).
   useEffect(() => {
@@ -137,19 +150,21 @@ export function PlayGame({ initial, onExit }: { initial: PlayState; onExit: () =
       const fens = [START_FEN, ...view.moves.map((m) => m.fen)]
       const all: PositionEval[] = []
       for (const f of fens) all.push(await getEval(f))
-      setResult(await saveFinishedGame({ ...initial, moves }, endEnd, endWinner ?? null, all, EVAL_DEPTH, used.hints + used.undos))
+      setResult(await saveFinishedGame({ ...initial, moves, brake: brakeOn ? brakes : undefined }, endEnd, endWinner ?? null, all, EVAL_DEPTH, used.hints + used.undos + (brakeOn ? brakes.fixed : 0)))
     })().catch((e) => {
       console.error(e)
       savedOnce.current = false
       setError(true)
     })
-  }, [endEnd, endWinner, view, moves, initial, getEval, used])
+  }, [endEnd, endWinner, view, moves, initial, getEval, used, brakeOn, brakes])
 
-  const onMove = useCallback(
-    (m: MoveInput): boolean => {
-      if (!view || !myTurn) return false
+  /** Hace la jugada (ya confirmada) y pide el aviso. */
+  const commit = useCallback(
+    (m: MoveInput) => {
+      if (!view) return
       const played = tryMove(view.fen, m)
-      if (!played) return false
+      if (!played) return
+      setPending(null)
       const fenBefore = view.fen
       const prev = moves.at(-1) ?? null
       const fenBeforePrev = moves.length >= 2 ? view.moves[moves.length - 2]!.fen : prev ? START_FEN : null
@@ -165,13 +180,58 @@ export function PlayGame({ initial, onExit }: { initial: PlayState; onExit: () =
           setFeedback({ ply, fenBefore, fb: feedbackFor({ fenBefore, played: uciOf(m), before, after, prevUci: prev, fenBeforePrev }) })
         })
         .catch(() => g === gen.current && setFeedback(null))
-      return true
     },
-    [view, myTurn, moves, teach, getEval],
+    [view, moves, teach, getEval],
   )
 
+  const onMove = useCallback(
+    (m: MoveInput): boolean => {
+      if (!view || !myTurn || pending) return false
+      const played = tryMove(view.fen, m)
+      if (!played) return false
+      setBrakeNote(null)
+      if (!brakeOn || decided.current.has(played.fen)) {
+        commit(m)
+        return true
+      }
+      const fenBefore = view.fen
+      const g = ++gen.current
+      setHint(null)
+      setShowBest(false)
+      setFeedback(null)
+      setPending({ m, fen: played.fen, brake: null })
+      const late = new Promise<never>((_, no) => setTimeout(() => no(new Error('El motor tardó demasiado')), BRAKE_TIMEOUT_MS))
+      Promise.race([Promise.all([getEval(fenBefore), getEval(played.fen)]), late])
+        .then(([before, after]) => brakeFor({ fenBefore, played: uciOf(m), before, after, seed: String(initial.startedAt) }))
+        .catch(() => null)
+        .then((brake) => {
+          if (g !== gen.current) return
+          if (brake) setPending({ m, fen: played.fen, brake })
+          else commit(m)
+        })
+      return true
+    },
+    [view, myTurn, pending, brakeOn, commit, getEval, initial.startedAt],
+  )
+
+  /** Respuesta al freno: jugarla igual o cambiarla. Recién ahí se cuenta qué había. */
+  function decide(anyway: boolean) {
+    if (!pending?.brake) return
+    const { m, fen, brake } = pending
+    decided.current.add(fen)
+    setBrakes((b) => addBrake(b, brake.kind, anyway))
+    const real = brake.kind === 'real'
+    setBrakeNote({
+      ok: real !== anyway,
+      title: real ? (anyway ? 'Dejaba material en el aire' : '¡Bien frenado!') : anyway ? '¡Bien mirado! Era una falsa alarma' : 'Era una falsa alarma',
+      text: real || anyway ? brake.text : `${brake.text} Podés jugarla igual.`,
+    })
+    if (anyway) commit(m)
+    else setPending(null)
+  }
+
   async function askHint() {
-    if (!view || !myTurn) return
+    if (!view || !myTurn || pending) return
     try {
       const ev = await getEval(view.fen)
       if (ev.best) {
@@ -184,8 +244,9 @@ export function PlayGame({ initial, onExit }: { initial: PlayState; onExit: () =
   }
 
   function undo() {
-    if (lastUserIdx < 0 || over) return
+    if (lastUserIdx < 0 || over || pending) return
     gen.current++
+    setBrakeNote(null)
     setUsed((u) => ({ ...u, undos: u.undos + 1 }))
     setMoves(moves.slice(0, lastUserIdx))
     setFeedback(null)
@@ -196,6 +257,8 @@ export function PlayGame({ initial, onExit }: { initial: PlayState; onExit: () =
 
   function resign() {
     if (over || !window.confirm('¿Te rendís? La partida se guarda como perdida.')) return
+    gen.current++
+    setPending(null)
     setResigned(true)
   }
 
@@ -241,22 +304,49 @@ export function PlayGame({ initial, onExit }: { initial: PlayState; onExit: () =
       </header>
 
       <Board
-        fen={view.fen}
+        fen={pending?.fen ?? view.fen}
         orientation={me === 'w' ? 'white' : 'black'}
-        lastMove={view.lastMove}
-        checkSquare={checkSquareOf(view.fen)}
-        movableColor={myTurn ? me : null}
+        lastMove={pending?.m ?? view.lastMove}
+        checkSquare={checkSquareOf(pending?.fen ?? view.fen)}
+        movableColor={myTurn && !pending ? me : null}
         onMove={onMove}
         arrows={arrows}
       />
 
       <p className="text-center font-medium" aria-live="polite">
-        {error ? 'No respondió el motor.' : resultText ?? (myTurn ? 'Tu turno.' : 'ChessBro piensa…')}
+        {error ? 'No respondió el motor.' : resultText ?? (pending ? (pending.brake ? 'Freno de mano.' : 'Mirando tu jugada…') : myTurn ? 'Tu turno.' : 'ChessBro piensa…')}
       </p>
       {error && !over && (
         <button type="button" className="btn" onClick={() => { setError(false); setRetry((n) => n + 1) }}>
           Reintentar
         </button>
+      )}
+
+      {pending?.brake && (
+        <section className="note-in flex flex-col gap-3 rounded-xl border-l-4 border-rival bg-surface p-4" aria-label="Freno de mano" aria-live="polite">
+          <div className="flex items-center gap-3">
+            {juego && <Guide name="torre" size={48} />}
+            <div>
+              <p className="font-semibold">Pará: si jugás {sanOf(view.fen, uciOf(pending.m))}, ¿qué te comen?</p>
+              <p className="text-sm text-muted">Puede haber algo en el aire o ser una falsa alarma. Mirá qué capturas tiene el rival.</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" className="btn" onClick={() => decide(false)}>
+              La cambio
+            </button>
+            <button type="button" className="btn" onClick={() => decide(true)}>
+              La juego igual
+            </button>
+          </div>
+        </section>
+      )}
+
+      {brakeNote && (
+        <div className={`note-in rounded-xl border-l-4 bg-surface p-3 text-sm ${brakeNote.ok ? 'border-accent' : 'border-red-500'}`} aria-live="polite">
+          <p className="font-semibold">{brakeNote.title}</p>
+          <p>{brakeNote.text}</p>
+        </div>
       )}
 
       {teach && feedback === 'pensando' && <p className="rounded-xl bg-surface p-3 text-sm text-muted">Mirando tu jugada…</p>}
@@ -297,10 +387,10 @@ export function PlayGame({ initial, onExit }: { initial: PlayState; onExit: () =
         </section>
       ) : (
         <div className="grid grid-cols-3 gap-2">
-          <button type="button" className="btn" disabled={!myTurn} onClick={() => void askHint()}>
+          <button type="button" className="btn" disabled={!myTurn || pending !== null} onClick={() => void askHint()}>
             Pista
           </button>
-          <button type="button" className="btn" disabled={lastUserIdx < 0} onClick={undo}>
+          <button type="button" className="btn" disabled={lastUserIdx < 0 || pending !== null} onClick={undo}>
             Deshacer
           </button>
           <button type="button" className="btn" onClick={resign}>
@@ -345,6 +435,7 @@ function GameSummary({ id, cards, adaptive, hints, undos }: { id: string | null;
                 : `Tu dificultad sigue en ${adaptive.to}.`}
         </p>
       )}
+      {g?.play?.brake && <p className="font-medium">{brakeSummary(g.play.brake)}</p>}
       {a && <KeyMoments id={id} errors={a.errors} />}
       {cards > 0 && <p>{cards === 1 ? '1 ejercicio nuevo' : `${cards} ejercicios nuevos`} en Repaso, sacados de tus errores.</p>}
       {(hints > 0 || undos > 0) && (

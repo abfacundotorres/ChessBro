@@ -102,7 +102,7 @@ export interface ScanGame {
 export const SCAN_GAMES: ScanGame[] = [
   { mode: 'cobrar', title: '¿Hay algo gratis?', guide: 'peon', text: 'Tocá lo que el rival dejó suelto, si es que dejó algo.', question: '¿Qué podés capturar ganando material?', none: 'Nada gratis' },
   { mode: 'cuidar', title: '¿Te están por comer algo?', guide: 'caballo', text: 'Tocá la pieza tuya que corre peligro, si es que hay una.', question: 'Si le tocara al rival, ¿qué te capturaría ganando material?', none: 'Está todo cuidado' },
-  { mode: 'jugar', title: '¿La jugás?', guide: 'torre', text: 'Posiciones de tus partidas, jugadas 11 a 30: mirá la flecha antes de mover.', question: 'Si hacés la jugada de la flecha, ¿qué te comen ganando material?', none: 'Es segura, la juego' },
+  { mode: 'jugar', title: '¿La jugás?', guide: 'torre', text: 'Posiciones de tus partidas, y se suman las que vas analizando: mirá la flecha antes de mover.', question: 'Si hacés la jugada de la flecha, ¿qué te comen ganando material?', none: 'Es segura, la juego' },
 ]
 
 export const villainById = (id: string | undefined) => [...VILLAINS, BOSS].find((v) => v.id === id)

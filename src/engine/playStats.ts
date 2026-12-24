@@ -11,6 +11,8 @@ export interface PlayGameInfo {
   accuracy: number | null
   /** Pistas + deshacer usados. */
   assists: number
+  /** Frenos de mano en serio (jugadas que dejaban material en el aire), si el freno estaba activado. */
+  brakes?: number
   createdAt: number
 }
 
