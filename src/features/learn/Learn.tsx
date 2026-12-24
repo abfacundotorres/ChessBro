@@ -9,7 +9,7 @@ import { useStyle } from '../../data/style'
 import { levelInfo } from '../../engine/level'
 import { nextInOrder } from '../../engine/learnPath'
 import { BAND_GUIDES } from '../../content/pathIcons'
-import { Guide } from '../../ui/Guides'
+import { Guide, Villain } from '../../ui/Guides'
 import { IconTile, type IconName } from '../../ui/Icon'
 import { Scene, type SceneName } from '../../ui/Scenes'
 
@@ -50,11 +50,11 @@ export function Learn() {
         </Link>
       )}
 
-      <Link to="/taller" className="flex items-center gap-3 rounded-2xl bg-surface p-4 active:scale-[0.99]">
-        <IconTile name="repertorio" />
+      <Link to={juego ? '/aventura' : '/taller'} className="flex items-center gap-3 rounded-2xl bg-surface p-4 active:scale-[0.99]">
+        {juego ? <Villain name="caballo" size={52} /> : <IconTile name="repertorio" />}
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold">Taller de aperturas</span>
-          <span className="block text-sm text-muted">Los errores que más repetís en las primeras 10 jugadas.</span>
+          <span className="block font-semibold">{juego ? 'La aventura de las aperturas' : 'Taller de aperturas'}</span>
+          <span className="block text-sm text-muted">{juego ? 'Vencé a los cinco villanos de tus primeras jugadas.' : 'Los errores que más repetís en las primeras 10 jugadas.'}</span>
         </span>
         <span aria-hidden="true" className="text-2xl leading-none text-muted">
           ›

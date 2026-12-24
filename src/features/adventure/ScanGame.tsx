@@ -1,0 +1,124 @@
+import { useState } from 'react'
+import type { ScanGame as Game } from '../../content/adventure'
+import { scanRound } from '../../content/scans'
+import { recordAdventure } from '../../data/adventure'
+import { scanStars } from '../../engine/duel'
+import { judgeScan, type ScanAnswer } from '../../engine/scan'
+import { Board } from '../../ui/Board'
+import { Guide } from '../../ui/Guides'
+import { Speak } from '../../ui/Speak'
+import { Stars } from '../../ui/Stars'
+
+const ROUND = 10
+
+/** Vista rápida: tocá la pieza que está suelta o decí que no hay ninguna. */
+export function ScanGame({ game, onExit }: { game: Game; onExit: () => void }) {
+  const [n, setN] = useState(0)
+  return (
+    <div className="flex flex-col gap-3">
+      <button type="button" className="back-link self-start" onClick={onExit}>
+        ← La aventura
+      </button>
+      <Play key={n} game={game} onAgain={() => setN(n + 1)} onExit={onExit} />
+    </div>
+  )
+}
+
+function Play({ game, onAgain, onExit }: { game: Game; onAgain: () => void; onExit: () => void }) {
+  const [round] = useState(() => scanRound(game.mode, ROUND))
+  const [i, setI] = useState(0)
+  const [right, setRight] = useState(0)
+  const [combo, setCombo] = useState(0)
+  const [best, setBest] = useState(0)
+  const [answer, setAnswer] = useState<(ScanAnswer & { tapped: string | null }) | null>(null)
+  const scan = round[i]
+
+  if (!scan) {
+    const stars = scanStars(right, round.length)
+    return (
+      <section className="flex flex-col items-center gap-3 rounded-xl bg-surface p-5 text-center" aria-label="Resultado">
+        <Guide name={game.guide} size={88} mood={stars > 0 ? 'contento' : 'pensando'} />
+        <p className="text-lg font-semibold">
+          {right} de {round.length}
+        </p>
+        <Stars n={stars} className="pop text-3xl" />
+        <p className="text-sm text-muted">{best >= 3 ? `Tu mejor racha: ${best} seguidas.` : 'Tomate tu tiempo: acá no corre el reloj.'}</p>
+        <div className="grid w-full grid-cols-2 gap-2">
+          <button type="button" className="btn-primary" onClick={onAgain}>
+            Otra ronda
+          </button>
+          <button type="button" className="btn" onClick={onExit}>
+            Volver al mapa
+          </button>
+        </div>
+      </section>
+    )
+  }
+
+  function reply(tapped: string | null) {
+    if (answer) return
+    const a = judgeScan(scan!.fen, scan!.mode, tapped)
+    setAnswer({ ...a, tapped })
+    const c = a.ok ? combo + 1 : 0
+    setCombo(c)
+    setBest(Math.max(best, c))
+    if (a.ok) setRight(right + 1)
+    if (i + 1 === round.length) {
+      const stars = scanStars(right + (a.ok ? 1 : 0), round.length)
+      if (stars > 0) void recordAdventure(`s:${game.mode}`, stars).catch((e: unknown) => console.error(e))
+    }
+  }
+
+  const marks: Record<string, 'ok' | 'bad'> = {}
+  if (answer) {
+    if (answer.tapped && !answer.ok) marks[answer.tapped] = 'bad'
+    if (scan.target) marks[scan.target] = 'ok'
+  }
+  return (
+    <>
+      <header>
+        <p className="flex justify-between text-xs text-muted tabular-nums">
+          <span>
+            {i + 1} de {round.length} · jugás con {scan.color === 'w' ? 'blancas' : 'negras'}
+          </span>
+          {combo >= 2 && (
+            <span key={combo} className="pop font-semibold text-accent">
+              ¡{combo} seguidas!
+            </span>
+          )}
+        </p>
+        <h1 className="text-lg font-bold leading-tight">{game.question}</h1>
+      </header>
+      <Board
+        fen={scan.fen}
+        orientation={scan.color === 'w' ? 'white' : 'black'}
+        lastMove={scan.prev}
+        movableColor={null}
+        onSquareTap={reply}
+        marks={marks}
+        arrows={answer?.arrow ? [{ startSquare: answer.arrow.from, endSquare: answer.arrow.to, color: 'rgba(36, 120, 255, 0.85)' }] : undefined}
+      />
+      {answer ? (
+        <section className="note-in flex flex-col gap-2 rounded-xl bg-surface p-4 text-sm" aria-live="polite">
+          <p className={`font-semibold ${answer.ok ? 'text-accent' : 'text-red-500'}`}>{answer.ok ? '¡Bien visto!' : 'No era'}</p>
+          <p>{answer.text}</p>
+          <Speak text={answer.text} />
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              setI(i + 1)
+              setAnswer(null)
+            }}
+          >
+            {i + 1 === round.length ? 'Ver resultado' : 'Siguiente'}
+          </button>
+        </section>
+      ) : (
+        <button type="button" className="btn" onClick={() => reply(null)}>
+          {game.none}
+        </button>
+      )}
+    </>
+  )
+}

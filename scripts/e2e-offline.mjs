@@ -31,7 +31,7 @@ const check = (ok, what) => {
 }
 
 const ROUTES = [
-  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/taller', '/ganadas', '/ganadas/jugar/mate-g7-f6', '/ajustes',
+  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/taller', '/aventura', '/aventura/duelo/dama', '/aventura/vista/cuidar', '/ganadas', '/ganadas/jugar/mate-g7-f6', '/ajustes',
   '/repertorio', '/repertorio/w-italiana-c3', '/repertorio/repaso', '/plan', '/finales/lucena', '/finales/philidor', '/tablero',
 ]
 
@@ -177,6 +177,41 @@ await sq('f3').click()
 await sq('e5').click()
 await page.waitForSelector('text=Venías jugando:', { timeout: 10000 })
 check(true, 'taller: reconoce tu error de siempre y acepta la buena, sin conexión')
+
+// Aventura de las aperturas: duelo completo sin perder corazones (las rondas salen en cualquier orden) y una tanda de vista rápida.
+await go('/aventura/duelo/centro')
+await page.click('text=¡A pelear!')
+for (let r = 0; r < 3; r++) {
+  await page.click('text=Saltar al momento clave')
+  await page.waitForSelector('text=¡Tu turno!', { timeout: 10000 })
+  await page.waitForTimeout(400)
+  const at = async (q) => (await sq(q).locator('[data-piece]').count()) > 0
+  const [a, b] = (await at('d5')) ? ['e4', 'd5'] : (await at('d6')) ? ['b1', 'c3'] : ['e4', 'e5']
+  await sq(a).click()
+  await sq(b).click()
+  await page.waitForSelector('text=¡Golpe certero!', { timeout: 10000 })
+  await page.click('button:has-text("Seguir")')
+}
+await page.waitForSelector('text=¡Venciste a El Caballo Rebelde!', { timeout: 10000 })
+await go('/aventura')
+await page.waitForSelector('a[href="#/aventura/duelo/centro"] [aria-label="3 de 3 estrellas"]', { timeout: 10000 })
+check(true, 'aventura: duelo ganado sin perder corazones y estrellas guardadas, sin conexión')
+await go('/aventura/duelo/dama')
+await page.click('text=¡A pelear!')
+await page.click('text=Saltar al momento clave')
+await page.waitForSelector('text=¡Tu turno!', { timeout: 10000 })
+await page.waitForTimeout(400)
+await sq('c7').click()
+await sq('c5').click()
+await page.waitForSelector('text=es justo lo que espera', { timeout: 10000 })
+check((await page.locator('[aria-label="Tus corazones: 2 de 3"]').count()) === 1, 'aventura: repetir el error de siempre cuesta un corazón al instante')
+await go('/aventura/vista/cobrar')
+for (let r = 0; r < 10; r++) {
+  await page.click('button:has-text("Nada gratis")')
+  await page.click(r < 9 ? 'button:has-text("Siguiente")' : 'button:has-text("Ver resultado")')
+}
+const scanText = await page.locator('[aria-label=Resultado]').innerText()
+check(/[456] de 10/.test(scanText), 'aventura: decir siempre «nada» acierta solo las que no tienen nada')
 
 // Partidas ganadas: el ahogado se reconoce y una jugada que mantiene la ventaja resuelve.
 await go('/ganadas?serie=cierre')
