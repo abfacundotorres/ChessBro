@@ -158,18 +158,7 @@ await sq('e4').click()
 await page.waitForSelector('.note-in', { timeout: 30000 })
 await page.waitForFunction(() => (document.querySelectorAll('ol li span')[2]?.textContent ?? '').trim().length > 0, null, { timeout: 30000 })
 check(true, 'jugar: aviso tras tu jugada y respuesta del rival sin conexión')
-// Freno de mano: con el peón en b7, 2.♗a6 regala el alfil.
 await page.waitForSelector('text=Tu turno.', { timeout: 30000 })
-const b7 = (await sq('b7').locator('[data-piece]').count()) > 0
-if (b7) {
-  await sq('f1').click()
-  await sq('a6').click()
-  await page.waitForSelector('text=¿qué te comen?', { timeout: 30000 })
-  await page.click('button:has-text("La cambio")')
-  await page.waitForSelector('text=¡Bien frenado!', { timeout: 5000 })
-  await sq('f1').locator('[data-piece]').waitFor({ timeout: 5000 })
-  check(true, 'jugar: el freno de mano para ♗a6 y, al cambiarla, el alfil vuelve a su casilla')
-}
 await page.click('button:has-text("Deshacer")')
 page.once('dialog', (d) => d.accept())
 await page.click('button:has-text("Rendirme")')
@@ -182,6 +171,35 @@ await go('/jugar')
 await page.reload() // el cambio de hash no desmonta la pantalla del resumen
 await page.waitForSelector('text=Tu historial contra ChessBro', { timeout: 20000 })
 check(true, 'jugar: el historial muestra la partida guardada')
+
+// Freno de mano, sobre una partida guardada fija (1.e4 e5) para no depender de lo que juegue el rival: 2.♗a6 regala el alfil.
+const setPlay = (value) =>
+  page.evaluate(async (v) => {
+    const name = (await indexedDB.databases()).map((d) => d.name).find((n) => /chessbro/i.test(n))
+    const db = await new Promise((ok, no) => {
+      const q = indexedDB.open(name)
+      q.onsuccess = () => ok(q.result)
+      q.onerror = () => no(q.error)
+    })
+    const tx = db.transaction('settings', 'readwrite')
+    if (v) tx.objectStore('settings').put({ key: 'play.current', value: JSON.stringify(v) })
+    else tx.objectStore('settings').delete('play.current')
+    await new Promise((ok) => (tx.oncomplete = ok))
+    db.close()
+  }, value)
+await setPlay({ startedAt: 1, points: 400, me: 'w', moves: ['e2e4', 'e7e5'] })
+await page.reload()
+await page.click('button:has-text("Seguir")')
+await page.waitForSelector('text=Tu turno.', { timeout: 30000 })
+await sq('f1').click()
+await sq('a6').click()
+await page.waitForSelector('text=¿qué te comen?', { timeout: 30000 })
+await page.click('button:has-text("La cambio")')
+await page.waitForSelector('text=¡Bien frenado!', { timeout: 5000 })
+await sq('f1').locator('[data-piece]').waitFor({ timeout: 5000 })
+check(true, 'jugar: el freno de mano para ♗a6 y, al cambiarla, el alfil vuelve a su casilla')
+await go('/')
+await setPlay(null)
 
 // Taller de aperturas: la jugada de siempre se reconoce, la buena resuelve y el avance queda guardado.
 await go('/taller?serie=gratis')
