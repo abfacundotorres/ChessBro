@@ -29,7 +29,7 @@ describe('aventura de las aperturas', () => {
     expect([rankOf(0), rankOf(MAX_STARS - 1), rankOf(MAX_STARS)]).toEqual(['Recién llegado', 'Guardián del centro', 'Leyenda de las aperturas'])
   })
   it('tandas de 10 sin repetir, con y sin respuesta', () => {
-    for (const mode of ['cobrar', 'cuidar', 'jugar', 'mate'] as const)
+    for (const mode of ['cobrar', 'cuidar', 'jugar', 'mate', 'jaque'] as const)
       for (let k = 0; k < 5; k++) {
         const r = scanRound(mode, 10)
         expect(new Set(r.map((s) => s.id)).size).toBe(10)

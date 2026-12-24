@@ -14,28 +14,32 @@ describe('la rutina', () => {
       expect(validateFen(s.fen), s.id).toBeNull()
       expect(s.ok, s.id).toContain(s.best)
     }
-    for (const k of ['ataca', 'gratis', 'cae', 'mate']) expect(ROUTINE.filter((s) => s.kind === k).length, k).toBeGreaterThan(12)
+    for (const k of ['ataca', 'gratis', 'cae', 'mate', 'jaque']) expect(ROUTINE.filter((s) => s.kind === k).length, k).toBeGreaterThan(12)
   })
   it('tandas de 6 con los cuatro tipos, sin repetir hasta ver casi todo', () => {
     const seen: string[] = []
     for (let k = 0; k < 8; k++) {
       const r = routineRound([], seen)
       expect(r).toHaveLength(6)
-      expect(new Set(r.map((s) => s.kind)).size).toBe(4)
+      expect(new Set(r.map((s) => s.kind)).size).toBe(5)
       expect(r.filter((s) => seen.includes(s.id))).toEqual([])
       seen.push(...r.map((s) => s.id))
     }
   })
-  it.each(['ataca', 'gratis', 'cae', 'mate'])('%s: lo que dice al fallar es cierto en cada jugada legal que no vale', (kind) => {
+  it.each(['ataca', 'gratis', 'cae', 'mate', 'jaque'])('%s: lo que dice al fallar es cierto en cada jugada legal que no vale', (kind) => {
     const count = [0, 0, 0, 0]
     for (const s of ROUTINE.filter((x) => x.kind === kind)) {
       for (const m of new Chess(s.fen).moves({ verbose: true }).filter((x) => !s.ok!.includes(x.san))) {
-        const r = explainMiss(s.fen, m.san, s.best)
+        const r = explainMiss(s.fen, m.san, s.best, s.line)
         const label = `${s.fen} ${m.san}: ${r.q} ${r.text}`
         count[r.q]!++
         if (r.q === 0) continue
         expect(r.arrow, label).not.toBeNull()
         if (r.q === 2) {
+          if (s.line) {
+            expect(r.arrow, label).toEqual(new Chess(s.fen).moves({ verbose: true }).filter((x) => x.san === s.best).map((x) => ({ from: x.from, to: x.to }))[0])
+            continue
+          }
           expect(captures(s.fen).some((c) => c.from === r.arrow!.from && c.to === r.arrow!.to && c.gain >= 2), label).toBe(true)
           continue
         }
@@ -49,7 +53,7 @@ describe('la rutina', () => {
         }
       }
       for (const san of s.ok!) {
-        const text = explainGood(s.fen, san, s.best)
+        const text = explainGood(s.fen, san, s.best, s.line)
         const threat = /^Te amenazaban mate/.test(text)
         const after = new Chess(s.fen)
         after.move(san)

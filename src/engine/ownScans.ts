@@ -1,5 +1,6 @@
 import { Chess, type Square } from 'chess.js'
 import { toCp, winPercent, type PositionEval } from './analysis'
+import { checkPrize } from './checkMove'
 import { captures, checks, loose, mates, passTurn, type ScanMode } from './scan'
 
 /** Posiciones de vista rápida sacadas de una partida ya analizada (H68, H69). */
@@ -9,9 +10,11 @@ export interface OwnScan {
   /** Tu jugada: la que se propone en «jugar» y «mate». */
   san: string
   target: string | null
-  /** Solo en «cuidar» y «cobrar»: la mejor jugada y su evaluación, para aceptar otras que también salven. */
+  /** Solo en «cuidar», «cobrar» y «jaque»: la mejor jugada y su evaluación, para aceptar otras que también salven. */
   best?: string
   cp?: number
+  /** Solo en «jaque»: tu jaque y lo que sigue. */
+  line?: string[]
 }
 
 export interface OwnScanInput {
@@ -23,6 +26,10 @@ export interface OwnScanInput {
 
 const FIRST_PLY = 8
 const sanOf = (fen: string, uci: string) => new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san
+const sansOf = (fen: string, pv: readonly string[]) => {
+  const c = new Chess(fen)
+  return pv.map((u) => c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san)
+}
 const PER_KIND = 2
 
 /**
@@ -44,6 +51,15 @@ export function ownScans(mode: ScanMode, { startFen, moves, me, evals }: OwnScan
     const win = winPercent(toCp(before.score))
     const loss = win - winPercent(-toCp(after.score))
     const spot = { ply, fen, san: m.san }
+
+    if (mode === 'jaque') {
+      // Solo con jaque bueno: de los que no sirven no hay evaluación guardada.
+      if (loss < 15 || yes.length === PER_KIND || /[+#]$/.test(m.san)) continue
+      const isMate = 'mate' in before.score && before.score.mate > 0
+      const line = sansOf(fen, before.pv.slice(0, isMate ? 5 : 3))
+      if (checkPrize(fen, line) && !yes.some((x) => x.best === line[0])) yes.push({ ...spot, target: before.best.slice(2, 4), best: line[0], cp: toCp(before.score), line })
+      continue
+    }
 
     if (mode === 'cobrar') {
       if (yes.length < PER_KIND && loss >= 15) {

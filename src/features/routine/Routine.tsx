@@ -74,10 +74,10 @@ function Round({ spots, onAgain }: { spots: RoutineSpot[]; onAgain: () => void }
     const base = { san: mv.san, fen: mv.fen, from: mv.from, to: mv.to }
     const finish = (ok: boolean) => {
       if (ok) {
-        setShown({ ...base, state: 'bien', text: explainGood(spot!.fen, mv.san, spot!.best) })
+        setShown({ ...base, state: 'bien', text: explainGood(spot!.fen, mv.san, spot!.best, spot!.line) })
         log('o')
       } else {
-        const miss = explainMiss(spot!.fen, mv.san, spot!.best)
+        const miss = explainMiss(spot!.fen, mv.san, spot!.best, spot!.line)
         setShown({ ...base, state: 'mal', text: miss.text, miss })
         log(String(miss.q))
       }
@@ -142,7 +142,7 @@ function Round({ spots, onAgain }: { spots: RoutineSpot[]; onAgain: () => void }
           {solution ? (
             <>
               <p className="font-semibold">La mejor era {sanToFigurine(spot.best)}</p>
-              <p>{explainGood(spot.fen, spot.best, spot.best)}</p>
+              <p>{explainGood(spot.fen, spot.best, spot.best, spot.line)}</p>
               {spot.ok && spot.ok.length > 1 && <p className="text-muted">También servían: {spot.ok.filter((s) => s !== spot.best).slice(0, 4).map(sanToFigurine).join(', ')}{spot.ok.length > 5 ? ' y otras' : ''}.</p>}
             </>
           ) : (

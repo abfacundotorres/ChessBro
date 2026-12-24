@@ -6,6 +6,7 @@ import safe from './safeMoves.json'
 import mate from './mateMoves.json'
 import cash from './cashSpots.json'
 import guard from './guardSpots.json'
+import check from './checkSpots.json'
 
 /**
  * Posiciones de apertura para los mini-juegos de vista rápida (H66). Salen de `src/test/scans.test.ts`: comienzos de las
@@ -25,6 +26,8 @@ export interface Scan {
   move?: { from: string; to: string; san: string; after: string }
   /** Solo en «cuidar» (H70): la mejor jugada para salvar la pieza y las que también sirven; sin lista, decide el motor con `cp`. */
   save?: { best: string; ok?: string[]; cp?: number }
+  /** Solo en «jaque» (H72): la línea del jaque bueno y los jaques que valen (sin lista, decide el motor con `cp`), o el jaque que diste y no servía. */
+  check?: { line: string[]; ok?: string[]; cp?: number; bait?: string }
   /** Si salió de una partida tuya analizada (H68). */
   game?: { id: string; ply: number; rival: string }
 }
@@ -74,6 +77,27 @@ export function moveScan(mode: 'jugar' | 'mate', r: MoveSpot): Scan {
 /** «cobrar» y «cuidar» desde una posición suelta. */
 export const spotScan = (mode: 'cobrar' | 'cuidar', r: Spot): Scan => ({ id: spotId(mode, r), mode, moves: '', fen: r.fen, color: r.fen.split(' ')[1] === 'b' ? 'b' : 'w', target: r.target, prev: null, ...(mode === 'cuidar' && r.target && r.best ? { save: { best: r.best, ok: r.ok, cp: r.cp } } : {}) })
 
+interface CheckSpot {
+  fen: string
+  line: string[]
+  ok?: string[]
+  cp?: number
+  bait?: string
+}
+export const CHECK_SPOTS: readonly CheckSpot[] = check
+
+/** «jaque»: `target` es la casilla de llegada del jaque bueno. */
+export const checkScan = (r: CheckSpot): Scan => ({
+  id: `jaque:${r.fen}`,
+  mode: 'jaque',
+  moves: '',
+  fen: r.fen,
+  color: r.fen.split(' ')[1] === 'b' ? 'b' : 'w',
+  target: r.line[0] ? new Chess(r.fen).move(r.line[0]).to : null,
+  prev: null,
+  check: { line: r.line, ok: r.ok, cp: r.cp, bait: r.bait },
+})
+
 interface Lazy {
   id: string
   target: string | null
@@ -82,10 +106,11 @@ interface Lazy {
 const fixed = (mode: ScanMode): Lazy[] => [
   ...RAW.filter((r) => r.mode === mode).map((r) => ({ id: rawId(r), target: r.target, build: () => toScan(r) })),
   ...(mode === 'cobrar' || mode === 'cuidar' ? ((mode === 'cobrar' ? cash : guard) as Spot[]).map((r) => ({ id: spotId(mode, r), target: r.target, build: () => spotScan(mode, r) })) : []),
+  ...(mode === 'jaque' ? CHECK_SPOTS.map((r) => ({ id: `jaque:${r.fen}`, target: r.line[0] ?? null, build: () => checkScan(r) })) : []),
   ...(mode === 'jugar' || mode === 'mate' ? (mode === 'jugar' ? safe : mate).map((r) => ({ id: moveId(mode, r), target: r.target, build: () => moveScan(mode, r) })) : []),
 ]
 
-export const allScans = (): Scan[] => (['cobrar', 'cuidar', 'jugar', 'mate'] as const).flatMap((m) => fixed(m).map((s) => s.build()))
+export const allScans = (): Scan[] => (['cobrar', 'cuidar', 'jugar', 'mate', 'jaque'] as const).flatMap((m) => fixed(m).map((s) => s.build()))
 
 /** Posición en la que se mira qué se puede capturar. */
 export const scanFen = (s: Scan) => s.move?.after ?? s.fen

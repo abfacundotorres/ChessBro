@@ -3,9 +3,9 @@ import { sanToFigurine, type Color } from './game'
 
 /**
  * Mini-juegos de vista rápida en la apertura: qué se puede capturar ganando material («cobrar») y qué te están por
- * capturar («cuidar»); en «jugar» y «mate» la posición es la de después de tu jugada y le toca al rival. Solo mira el cambio en la casilla (quién captura y quién recaptura), no tácticas más largas.
+ * capturar («cuidar»); en «jugar» y «mate» la posición es la de después de tu jugada y le toca al rival. «jaque» se corrige en `checkMove.ts`. Solo mira el cambio en la casilla (quién captura y quién recaptura), no tácticas más largas.
  */
-export type ScanMode = 'cobrar' | 'cuidar' | 'jugar' | 'mate'
+export type ScanMode = 'cobrar' | 'cuidar' | 'jugar' | 'mate' | 'jaque'
 
 const VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 }
 
@@ -141,10 +141,10 @@ function judgeMate(fen: string, tapped: string | null): ScanAnswer {
   return { ok: tapped === null, text: `No hay mate en una: a ${sanToFigurine(near.x.san)} podés responder con ${near.n === 1 ? 'una sola jugada legal' : `${near.n} jugadas legales`}.`, arrow: { from: near.x.from, to: near.x.to } }
 }
 
-const LEAD: Record<Exclude<ScanMode, 'mate'>, string> = { cobrar: 'No hay nada gratis. ', cuidar: 'Está todo cuidado. ', jugar: 'Es segura. ' }
+const LEAD: Record<Exclude<ScanMode, 'mate' | 'jaque'>, string> = { cobrar: 'No hay nada gratis. ', cuidar: 'Está todo cuidado. ', jugar: 'Es segura. ' }
 
 /** Corrige una respuesta: una casilla tocada, o null = «nada». */
-export function judgeScan(fen: string, mode: ScanMode, tapped: string | null): ScanAnswer {
+export function judgeScan(fen: string, mode: Exclude<ScanMode, 'jaque'>, tapped: string | null): ScanAnswer {
   if (mode === 'mate') return judgeMate(fen, tapped)
   const free = loose(fen, mode)
   const ok = tapped === null ? free.length === 0 : free.includes(tapped)
