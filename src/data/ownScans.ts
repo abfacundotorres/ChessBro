@@ -1,5 +1,6 @@
+import { colorOf, routineId, routineRound, type RoutineSpot } from '../content/routine'
 import { moveScan, scanRound, spotScan, type Scan } from '../content/scans'
-import { ownScans } from '../engine/ownScans'
+import { ownScans, type OwnScan } from '../engine/ownScans'
 import type { ScanMode } from '../engine/scan'
 import { db as defaultDb, type ChessBroDB } from './db'
 import { getSetting, setSetting } from './games'
@@ -8,13 +9,14 @@ const SEEN_KEY = 'scans.seen'
 const MAX_SEEN = 600
 const RECENT_GAMES = 30
 
-/** Posiciones de un juego de vista rápida, de tus partidas analizadas más recientes. */
-export async function loadOwnScans(mode: ScanMode, db: ChessBroDB = defaultDb): Promise<Scan[]> {
+type Found = OwnScan & { game: { id: string; ply: number; rival: string } }
+
+async function fromGames(mode: ScanMode, db: ChessBroDB): Promise<Found[]> {
   const games = (await db.games.toArray()).filter((g) => g.analysis).sort((a, b) => b.createdAt - a.createdAt).slice(0, RECENT_GAMES)
   return games.flatMap((g) => {
     try {
       return ownScans(mode, { startFen: g.startFen, moves: g.moves, me: g.me, evals: g.analysis!.evals }).map((s) => ({
-        ...(mode === 'cobrar' || mode === 'cuidar' ? spotScan(mode, s) : moveScan(mode, s)),
+        ...s,
         game: { id: g.id, ply: s.ply, rival: (g.me === 'w' ? g.black : g.white).name },
       }))
     } catch (e) {
@@ -22,6 +24,19 @@ export async function loadOwnScans(mode: ScanMode, db: ChessBroDB = defaultDb): 
       return []
     }
   })
+}
+
+/** Posiciones de un juego de vista rápida, de tus partidas analizadas más recientes. */
+export async function loadOwnScans(mode: ScanMode, db: ChessBroDB = defaultDb): Promise<Scan[]> {
+  return (await fromGames(mode, db)).map((s) => ({ ...(mode === 'cobrar' || mode === 'cuidar' ? spotScan(mode, s) : moveScan(mode, s)), game: s.game }))
+}
+
+/** Tanda de «La rutina»: suma lo que te atacaban y lo que quedó gratis en tus partidas analizadas. */
+export async function loadRoutine(db: ChessBroDB = defaultDb): Promise<RoutineSpot[]> {
+  const [guard, cash, seen] = await Promise.all([fromGames('cuidar', db), fromGames('cobrar', db), getSeen(db)])
+  const spot = (kind: 'ataca' | 'gratis') => (s: Found): RoutineSpot[] =>
+    s.target && s.best && s.cp !== undefined ? [{ id: routineId(s.fen), fen: s.fen, color: colorOf(s.fen), kind, best: s.best, cp: s.cp, game: s.game }] : []
+  return routineRound([...guard.flatMap(spot('ataca')), ...cash.flatMap(spot('gratis'))], seen)
 }
 
 export async function getSeen(db: ChessBroDB = defaultDb): Promise<string[]> {

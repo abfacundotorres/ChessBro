@@ -9,7 +9,7 @@ export interface OwnScan {
   /** Tu jugada: la que se propone en «jugar» y «mate». */
   san: string
   target: string | null
-  /** Solo en «cuidar»: la mejor jugada y su evaluación, para aceptar otras que también salven. */
+  /** Solo en «cuidar» y «cobrar»: la mejor jugada y su evaluación, para aceptar otras que también salven. */
   best?: string
   cp?: number
 }
@@ -22,6 +22,7 @@ export interface OwnScanInput {
 }
 
 const FIRST_PLY = 8
+const sanOf = (fen: string, uci: string) => new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san
 const PER_KIND = 2
 
 /**
@@ -48,7 +49,7 @@ export function ownScans(mode: ScanMode, { startFen, moves, me, evals }: OwnScan
       if (yes.length < PER_KIND && loss >= 15) {
         const cap = captures(fen).find((x) => x.uci === before.best)
         const free = loose(fen, 'cobrar')
-        if (cap && cap.gain >= 2 && free.length === 1 && free[0] === cap.to && !yes.some((x) => x.target === cap.to) && mates(fen).length === 0) yes.push({ ...spot, target: cap.to })
+        if (cap && cap.gain >= 2 && free.length === 1 && free[0] === cap.to && !yes.some((x) => x.target === cap.to) && mates(fen).length === 0) yes.push({ ...spot, target: cap.to, best: sanOf(fen, before.best), cp: toCp(before.score) })
       } else if (no.length < PER_KIND && loss <= 4) {
         const caps = captures(fen)
         if (caps.length >= 2 && caps.every((x) => x.gain <= 0 && (x.uci !== before.best || x.gain === 0))) no.push({ ...spot, target: null })
@@ -64,8 +65,7 @@ export function ownScans(mode: ScanMode, { startFen, moves, me, evals }: OwnScan
         // Ya estaba atacada, la jugada no la salvó y el rival se la comió (según el motor).
         if (free.length !== 1 || after.best.slice(2, 4) !== free[0] || c.get(free[0] as Square)?.color !== me) continue
         if (!captures(turned).some((x) => x.to === free[0] && x.gain >= 2) || yes.some((x) => x.target === free[0])) continue
-        const best = new Chess(fen).move({ from: before.best.slice(0, 2), to: before.best.slice(2, 4), promotion: before.best[4] }).san
-        yes.push({ ...spot, target: free[0]!, best, cp: toCp(before.score) })
+        yes.push({ ...spot, target: free[0]!, best: sanOf(fen, before.best), cp: toCp(before.score) })
       } else if (loss <= 4 && no.length < PER_KIND && free.length === 0 && captures(turned).length >= 2 && mates(turned).length === 0) no.push({ ...spot, target: null })
       continue
     }

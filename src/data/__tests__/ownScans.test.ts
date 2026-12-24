@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, expect, it } from 'vitest'
 import { Chess } from 'chess.js'
 import { ChessBroDB, type GameRecord } from '../db'
-import { getSeen, loadOwnScans, loadRound, markSeen } from '../ownScans'
+import { getSeen, loadOwnScans, loadRound, loadRoutine, markSeen } from '../ownScans'
 import { analyzeGame, type PositionEval } from '../../engine/analysis'
 import { START_FEN } from '../../engine/game'
 import { nodeEngine } from '../../test/stockfishNode'
@@ -70,4 +70,24 @@ it('saca la pieza que ya estaba atacada y no se salvó, con la mejor jugada para
   expect(s.map((x) => [x.target, x.game?.ply])).toEqual([['c3', 10]])
   expect(s[0]!.save!.best).toMatch(/^N/)
   expect(s[0]!.save!.cp).toBeTypeOf('number')
+}, 60_000)
+
+it('la rutina suma lo atacado y lo gratis de tus partidas, con la mejor jugada y su evaluación', async () => {
+  await db.games.clear()
+  await db.games.bulkPut([
+    await game('atacada', 'e4 e5 Nf3 Nc6 Nc3 Nf6 d3 d5 a3 d4 h3 dxc3 bxc3 a6'.split(' '), 'w'),
+    await game('gratis', 'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6 O-O O-O Nd4 a6 Be3 h6'.split(' '), 'b'),
+  ])
+  const round = await loadRoutine(db)
+  expect(round).toHaveLength(6)
+  const own = round.filter((s) => s.game)
+  expect(new Set(own.map((s) => s.kind))).toEqual(new Set(['ataca', 'gratis']))
+  for (const s of own) {
+    expect(new Chess(s.fen).moves()).toContain(s.best)
+    expect(s.cp).toBeTypeOf('number')
+    expect(s.ok).toBeUndefined()
+  }
+  for (const s of own) await markSeen(s.id, db)
+  const again = await loadRoutine(db)
+  expect(again.filter((s) => own.some((o) => o.id === s.id))).toEqual([])
 }, 60_000)

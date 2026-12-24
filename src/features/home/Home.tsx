@@ -11,6 +11,7 @@ import { OPENINGS, openingById } from '../../content/openings'
 import { getDaily, type DailyState } from '../../data/daily'
 import { dailyOpeningId, greetingFor } from '../../engine/daily'
 import { useStyle } from '../../data/style'
+import { RoutineCard } from './RoutineCard'
 import { toDateStr } from '../../engine/dates'
 
 /** Aparte: así Hoy no arrastra las posiciones de la aventura en el arranque. */
@@ -83,6 +84,8 @@ export function Home() {
       {error && <p className="rounded-3xl bg-surface p-6 text-center">No se pudo cargar el puzzle de hoy. Podés probar desde <Link to="/tactica" className="underline">Táctica</Link>.</p>}
       {daily === null && !error && <p className="rounded-3xl bg-surface p-6 text-center">No encontré un puzzle para hoy. Probá desde <Link to="/tactica" className="underline">Táctica</Link>.</p>}
       {puzzle && <DailyPuzzle key={puzzle.puzzle.id} daily={puzzle} onOutcome={(o) => setDaily((d) => (d && d !== 'cargando' ? { ...d, outcome: o } : d))} />}
+
+      <RoutineCard today={today} />
 
       {juego && (
         <Suspense fallback={null}>

@@ -72,7 +72,7 @@ export function moveScan(mode: 'jugar' | 'mate', r: MoveSpot): Scan {
 }
 
 /** «cobrar» y «cuidar» desde una posición suelta. */
-export const spotScan = (mode: 'cobrar' | 'cuidar', r: Spot): Scan => ({ id: spotId(mode, r), mode, moves: '', fen: r.fen, color: r.fen.split(' ')[1] === 'b' ? 'b' : 'w', target: r.target, prev: null, ...(r.target && r.best ? { save: { best: r.best, ok: r.ok, cp: r.cp } } : {}) })
+export const spotScan = (mode: 'cobrar' | 'cuidar', r: Spot): Scan => ({ id: spotId(mode, r), mode, moves: '', fen: r.fen, color: r.fen.split(' ')[1] === 'b' ? 'b' : 'w', target: r.target, prev: null, ...(mode === 'cuidar' && r.target && r.best ? { save: { best: r.best, ok: r.ok, cp: r.cp } } : {}) })
 
 interface Lazy {
   id: string
