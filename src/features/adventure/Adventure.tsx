@@ -1,6 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { MAX_STARS, SCAN_GAMES, VILLAINS, habitsOf, rankOf, record, scanGameOf, villainById } from '../../content/adventure'
+import { BOSS, bossOpen, MAX_STARS, SCAN_GAMES, VILLAINS, habitsOf, rankOf, record, scanGameOf, villainById } from '../../content/adventure'
 import { getAdventure } from '../../data/adventure'
 import { Guide, Villain } from '../../ui/Guides'
 import { Stars } from '../../ui/Stars'
@@ -16,7 +16,7 @@ export function Adventure() {
   const game = scanGameOf(mode)
   const exit = () => navigate('/aventura')
 
-  if (villain) return <DuelGame key={villain.id} villain={villain} next={VILLAINS[VILLAINS.indexOf(villain) + 1] ?? null} onExit={exit} />
+  if (villain) return <DuelGame key={villain.id} villain={villain} next={villain === BOSS ? null : (VILLAINS[VILLAINS.indexOf(villain) + 1] ?? (stars && bossOpen(stars) ? BOSS : null))} onExit={exit} />
   if (game) return <ScanGame key={game.mode} game={game} onExit={exit} />
   if (!stars) return <p className="text-muted">Cargando…</p>
 
@@ -65,6 +65,21 @@ export function Adventure() {
             </Link>
           )
         })}
+        {bossOpen(stars) ? (
+          <Link to="/aventura/duelo/final" className="flex items-center gap-3 rounded-2xl border-2! border-rival! bg-surface p-3 active:scale-[0.99]">
+            <Villain name={BOSS.piece} size={64} beaten={(stars['d:final'] ?? 0) > 0} />
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-baseline justify-between gap-x-2">
+                <span className="font-semibold leading-tight">{BOSS.name}</span>
+                <Stars n={stars['d:final'] ?? 0} />
+              </span>
+              <span className="block text-sm text-muted">{BOSS.trick}</span>
+              <span className="block text-xs text-muted">Jefe final · 8 rondas distintas cada vez</span>
+            </span>
+          </Link>
+        ) : (
+          <p className="rounded-2xl border border-dashed border-border p-4 text-center text-sm text-muted">Venciendo a los cinco aparece el jefe final.</p>
+        )}
       </section>
 
       <section className="flex flex-col gap-2">

@@ -3,9 +3,9 @@ import type { Color } from './game'
 
 /**
  * Mini-juegos de vista rápida en la apertura: qué se puede capturar ganando material («cobrar») y qué te están por
- * capturar («cuidar»). Solo mira el cambio en la casilla (quién captura y quién recaptura), no tácticas más largas.
+ * capturar («cuidar»); en «jugar» la posición es la de después de tu jugada y le toca al rival. Solo mira el cambio en la casilla (quién captura y quién recaptura), no tácticas más largas.
  */
-export type ScanMode = 'cobrar' | 'cuidar'
+export type ScanMode = 'cobrar' | 'cuidar' | 'jugar'
 
 const VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 }
 
@@ -66,7 +66,7 @@ export function passTurn(fen: string): string | null {
   }
 }
 
-export const viewFen = (fen: string, mode: ScanMode) => (mode === 'cobrar' ? fen : passTurn(fen))
+export const viewFen = (fen: string, mode: ScanMode) => (mode === 'cuidar' ? passTurn(fen) : fen)
 
 /** Casillas donde una captura gana material. */
 export function loose(fen: string, mode: ScanMode): string[] {
@@ -106,12 +106,14 @@ export function explainCapture(fen: string, mode: ScanMode, c: Capture): string 
   return `${cap(prey)} tiene defensa: ${guard} recaptura y ${why}.`
 }
 
+const LEAD: Record<ScanMode, string> = { cobrar: 'No hay nada gratis. ', cuidar: 'Está todo cuidado. ', jugar: 'Es segura. ' }
+
 /** Corrige una respuesta: una casilla tocada, o null = «nada». */
 export function judgeScan(fen: string, mode: ScanMode, tapped: string | null): ScanAnswer {
   const free = loose(fen, mode)
   const ok = tapped === null ? free.length === 0 : free.includes(tapped)
   const c = pickCapture(fen, mode, free.length === 0 && tapped ? tapped : undefined) ?? pickCapture(fen, mode)
-  const lead = free.length > 0 ? '' : mode === 'cobrar' ? 'No hay nada gratis. ' : 'Está todo cuidado. '
+  const lead = free.length > 0 ? '' : LEAD[mode]
   return { ok, text: lead + (c ? explainCapture(fen, mode, c) : ''), arrow: c ? { from: c.from, to: c.to } : null }
 }
 

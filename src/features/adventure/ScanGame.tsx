@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import type { ScanGame as Game } from '../../content/adventure'
-import { scanRound } from '../../content/scans'
+import { scanFen, scanRound } from '../../content/scans'
 import { recordAdventure } from '../../data/adventure'
 import { scanStars } from '../../engine/duel'
+import { sanToFigurine } from '../../engine/game'
 import { judgeScan, type ScanAnswer } from '../../engine/scan'
 import { Board } from '../../ui/Board'
 import { Guide } from '../../ui/Guides'
@@ -55,9 +56,11 @@ function Play({ game, onAgain, onExit }: { game: Game; onAgain: () => void; onEx
     )
   }
 
-  function reply(tapped: string | null) {
+  function reply(square: string | null) {
     if (answer) return
-    const a = judgeScan(scan!.fen, scan!.mode, tapped)
+    // Tocar la pieza que se va a mover vale lo mismo que tocar la casilla de llegada.
+    const tapped = scan!.move && square === scan!.move.from ? scan!.move.to : square
+    const a = judgeScan(scanFen(scan!), scan!.mode, tapped)
     setAnswer({ ...a, tapped })
     const c = a.ok ? combo + 1 : 0
     setCombo(c)
@@ -69,6 +72,8 @@ function Play({ game, onAgain, onExit }: { game: Game; onAgain: () => void; onEx
     }
   }
 
+  const blue = 'rgba(36, 120, 255, 0.85)'
+  const arrow = answer ? answer.arrow : scan.move
   const marks: Record<string, 'ok' | 'bad'> = {}
   if (answer) {
     if (answer.tapped && !answer.ok) marks[answer.tapped] = 'bad'
@@ -88,19 +93,20 @@ function Play({ game, onAgain, onExit }: { game: Game; onAgain: () => void; onEx
           )}
         </p>
         <h1 className="text-lg font-bold leading-tight">{game.question}</h1>
+        <p className="text-sm text-muted">Tocá esa pieza en el tablero o, si no hay ninguna, el botón.</p>
       </header>
       <Board
-        fen={scan.fen}
+        fen={answer ? scanFen(scan) : scan.fen}
         orientation={scan.color === 'w' ? 'white' : 'black'}
-        lastMove={scan.prev}
+        lastMove={answer && scan.move ? scan.move : scan.prev}
         movableColor={null}
         onSquareTap={reply}
         marks={marks}
-        arrows={answer?.arrow ? [{ startSquare: answer.arrow.from, endSquare: answer.arrow.to, color: 'rgba(36, 120, 255, 0.85)' }] : undefined}
+        arrows={arrow ? [{ startSquare: arrow.from, endSquare: arrow.to, color: blue }] : undefined}
       />
       {answer ? (
         <section className="note-in flex flex-col gap-2 rounded-xl bg-surface p-4 text-sm" aria-live="polite">
-          <p className={`font-semibold ${answer.ok ? 'text-accent' : 'text-red-500'}`}>{answer.ok ? '¡Bien visto!' : 'No era'}</p>
+          <p className={`font-semibold ${answer.ok ? 'text-accent' : 'text-red-500'}`}>{answer.ok ? '¡Bien visto!' : 'No era'}{scan.move && ` · ${sanToFigurine(scan.move.san)}`}</p>
           <p>{answer.text}</p>
           <Speak text={answer.text} />
           <button

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { habitsOf, type Villain as VillainDef } from '../../content/adventure'
-import { toHabitPuzzle, type Habit } from '../../content/openingHabits'
+import { duelIds, type Villain as VillainDef } from '../../content/adventure'
+import { HABITS, toHabitPuzzle, type Habit } from '../../content/openingHabits'
 import { recordAdventure } from '../../data/adventure'
 import { recordWorkshop } from '../../data/workshop'
 import { winPercent } from '../../engine/analysis'
@@ -19,7 +19,6 @@ import { Stars } from '../../ui/Stars'
 
 const STEP_MS = 550
 
-const shuffle = (ids: string[]) => ids.map((id) => ({ id, r: Math.random() })).sort((a, b) => a.r - b.r).map((x) => x.id)
 const pick = (l: string[], n: number) => l[n % l.length]!
 
 interface Outcome {
@@ -30,9 +29,8 @@ interface Outcome {
 
 /** Duelo: el villano te juega la apertura desde la primera jugada y en el momento clave te toca a vos. */
 export function DuelGame({ villain, next, onExit }: { villain: VillainDef; next: VillainDef | null; onExit: () => void }) {
-  const habits = useMemo(() => habitsOf(villain.id), [villain.id])
   const [started, setStarted] = useState(false)
-  const [duel, setDuel] = useState<Duel>(() => startDuel(shuffle(habits.map((h) => h.id))))
+  const [duel, setDuel] = useState<Duel>(() => startDuel(duelIds(villain.id)))
   // Resultado de la ronda actual: la vida y los corazones cambian al instante, y la posición siguiente llega con «Seguir».
   const [pending, setPending] = useState<Duel | null>(null)
   const [turn, setTurn] = useState(0)
@@ -40,10 +38,10 @@ export function DuelGame({ villain, next, onExit }: { villain: VillainDef; next:
   const [line, setLine] = useState(villain.intro)
   const [mood, setMood] = useState<'contento' | 'sorprendido'>('contento')
   const state = duelState(duel)
-  const habit = habits.find((h) => h.id === duel.queue[0])
+  const habit = HABITS.find((h) => h.id === duel.queue[0])
 
   function restart() {
-    setDuel(startDuel(shuffle(habits.map((h) => h.id))))
+    setDuel(startDuel(duelIds(villain.id)))
     setPending(null)
     setTurn((t) => t + 1)
     setSeen(new Set())

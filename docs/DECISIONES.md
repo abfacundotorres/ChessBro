@@ -1009,3 +1009,10 @@
 - 96 posiciones son comienzos de la biblioteca con una última jugada del rival, a veces mala a propósito; 9 vienen de los errores del Taller.
 - Sin reloj: el apuro ya lo pone el blitz. Los villanos no se bloquean entre sí.
 - En estilo serio no se muestra la entrada: las mismas posiciones están en el Taller.
+
+## H67 — «¿La jugás?», jefe final y próximo reto
+- Motivo: en las 600 partidas revisadas enteras, 830 de 1315 errores graves fueron entre las jugadas 11 y 30, y la aventura cubría solo las primeras 10.
+- «¿La jugás?» muestra una jugada con una flecha sobre la posición de antes, para obligar a imaginar cómo queda. La mitad son jugadas que hizo Facu y que dejaban una pieza en el aire; la otra mitad, la mejor jugada en otras posiciones suyas. No hay capturas, jaques ni coronaciones: el cambio enredaría la pregunta.
+- Seguras: menos de 4 puntos de pérdida (prof. 14) y ninguna captura rival que gane material. Inseguras: una sola pieza en peligro, el rival gana 2 puntos o más y la mejor respuesta es esa captura. Se sacaron 2 de 64 por quedar en el límite. Las posiciones no dicen rival ni partida.
+- Jefe final: 8 posiciones del Taller mezcladas, al menos una por villano, porque en los otros duelos el nombre ya anticipa el tema. Se muestra al vencer a los cinco.
+- «Próximo reto»: uno de los que tienen menos estrellas; cambia con la fecha o al mejorar ese reto. Se carga aparte para no agrandar el arranque.

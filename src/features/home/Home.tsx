@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { DailyPuzzle } from './DailyPuzzle'
 import { DailyOpening } from './DailyOpening'
@@ -10,7 +10,11 @@ import { BackupReminder } from './BackupReminder'
 import { OPENINGS, openingById } from '../../content/openings'
 import { getDaily, type DailyState } from '../../data/daily'
 import { dailyOpeningId, greetingFor } from '../../engine/daily'
+import { useStyle } from '../../data/style'
 import { toDateStr } from '../../engine/dates'
+
+/** Aparte: así Hoy no arrastra las posiciones de la aventura en el arranque. */
+const NextChallenge = lazy(() => import('./NextChallenge').then((m) => ({ default: m.NextChallenge })))
 
 /** Aperturas con líneas a fondo: las únicas que sirven para «apertura del día» (las genéricas no tienen nada para entrenar). */
 /** Aperturas sin líneas a fondo (un test fija esta lista); así Hoy no arrastra las 88 líneas en el arranque. */
@@ -20,6 +24,7 @@ const DAILY_OPENING_IDS = OPENINGS.filter((o) => !WITHOUT_DEEP.includes(o.id)).m
 /** «Hoy»: te recibe el puzzle del día y la apertura del día. Lo de la semana y los errores vive en «Tu progreso». */
 export function Home() {
   const today = toDateStr(new Date())
+  const juego = useStyle() === 'juego'
   const [daily, setDaily] = useState<DailyState | null | 'cargando'>('cargando')
   const [error, setError] = useState(false)
 
@@ -78,6 +83,12 @@ export function Home() {
       {error && <p className="rounded-3xl bg-surface p-6 text-center">No se pudo cargar el puzzle de hoy. Podés probar desde <Link to="/tactica" className="underline">Táctica</Link>.</p>}
       {daily === null && !error && <p className="rounded-3xl bg-surface p-6 text-center">No encontré un puzzle para hoy. Probá desde <Link to="/tactica" className="underline">Táctica</Link>.</p>}
       {puzzle && <DailyPuzzle key={puzzle.puzzle.id} daily={puzzle} onOutcome={(o) => setDaily((d) => (d && d !== 'cargando' ? { ...d, outcome: o } : d))} />}
+
+      {juego && (
+        <Suspense fallback={null}>
+          <NextChallenge today={today} />
+        </Suspense>
+      )}
 
       {opening && <DailyOpening opening={opening} />}
 
