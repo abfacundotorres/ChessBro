@@ -6,7 +6,10 @@
 // buscando desbordes horizontales; después prueba el motor (Stockfish WASM), el repertorio, una lección,
 // un puzzle y el backup, todo desconectado. Termina con código 1 si algo falla.
 import { createRequire } from 'node:module'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
+import { Chess } from 'chess.js'
+
+const guardSpots = JSON.parse(readFileSync(new URL('../src/content/guardSpots.json', import.meta.url), 'utf8'))
 
 const require = createRequire(import.meta.url)
 let chromium
@@ -230,6 +233,30 @@ await go('/aventura/vista/jugar')
 await page.click('button:has-text("Es segura, la juego")')
 await page.waitForSelector('text=/¡Bien visto!|No era/', { timeout: 10000 })
 check(true, 'aventura: «¿La jugás?» corrige la jugada propuesta')
+// Segundo paso de «¿Te están por comer algo?»: salvar la pieza. Las rondas salen al azar: se busca una con ese paso.
+await go('/aventura/vista/cuidar')
+let saved = false
+for (let r = 0; r < 40 && !saved; r++) {
+  await page.click('button:has-text("Está todo cuidado")')
+  await page.waitForSelector('text=/¡Bien visto!|No era/', { timeout: 10000 })
+  if ((await page.locator('text=Ahora te toca').count()) > 0) {
+    const target = / tu [a-z]+ de ([a-h][1-8])/.exec(await page.locator('.note-in').innerText())[1]
+    const color = (await page.locator('text=/jugás con (blancas|negras)/').innerText()).includes('blancas') ? 'w' : 'b'
+    for (const g of guardSpots.filter((x) => x.target === target && x.fen.split(' ')[1] === color)) {
+      const m = new Chess(g.fen).move(g.best)
+      await sq(m.from).click()
+      await sq(m.to).click()
+      saved = await page.locator('text=/¡Resuelto!|Así no alcanza/').waitFor({ timeout: 3000 }).then(() => true, () => false)
+      if (saved) break
+    }
+    break
+  }
+  if ((await page.locator('button:has-text("Ver resultado")').count()) > 0) {
+    await page.click('button:has-text("Ver resultado")')
+    await page.click('button:has-text("Otra ronda")')
+  } else await page.click('button:has-text("Siguiente")')
+}
+check(saved, 'aventura: después de ver la pieza atacada se la salva en el tablero')
 await go('/aventura/vista/mate')
 await page.click('button:has-text("No hay mate")')
 await page.waitForSelector('text=/te dan mate: tu rey|No hay mate en una:/', { timeout: 10000 })

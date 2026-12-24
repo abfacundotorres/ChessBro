@@ -137,6 +137,28 @@ export function judgeScan(fen: string, mode: ScanMode, tapped: string | null): S
   return { ok, text: lead + (c ? explainCapture(fen, mode, c) : ''), arrow: c ? { from: c.from, to: c.to } : null }
 }
 
+/** Qué logró una jugada que salva la pieza de `target` (H70), o qué te comen si no la salvó. `good` lo decide el motor. */
+export function explainSave(fen: string, target: string, san: string, good: boolean): string {
+  const threat = pickCapture(fen, 'cuidar', target)
+  const c = new Chess(fen)
+  const piece = NAME[c.get(target as Square)!.type]!
+  const m = c.move(san)
+  if (c.isCheckmate()) return '¡Es mate! Eso resuelve todo.'
+  const after = c.fen()
+  const free = c.isGameOver() ? [] : loose(after, 'cobrar')
+  if (!good) {
+    const cap = free.length > 0 ? pickCapture(after, 'jugar') : null
+    return cap ? explainCapture(after, 'jugar', cap) : 'No te comen nada enseguida, pero el motor ve que perdés por otro lado.'
+  }
+  const it = piece[1] === 'la' ? 'la' : 'lo'
+  const spot = m.from === target ? m.to : target
+  if (free.includes(spot)) return `Tu ${piece[0]} sigue en peligro, pero la jugada consigue algo que vale más.`
+  if (m.from === target) return `Sacaste ${piece[1]} ${piece[0]}: en ${m.to} no te ${it} comen ganando material.`
+  if (threat && m.to === threat.from) return `Te comiste la pieza que ${it} atacaba.`
+  if (captures(after).some((x) => x.to === target)) return `Ahora tu ${piece[0]} de ${target} está bien ${it === 'la' ? 'cuidada' : 'cuidado'}.`
+  return `A tu ${piece[0]} de ${target} ya no ${it} pueden capturar en la próxima jugada.`
+}
+
 export const sideOf = (fen: string): Color => (fen.split(' ')[1] === 'b' ? 'b' : 'w')
 
 /** Cada posición de una serie de jugadas (SAN) desde el comienzo, con la jugada que llevó hasta ahí. */

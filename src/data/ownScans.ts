@@ -1,5 +1,5 @@
-import { cashScan, moveScan, scanRound, type Scan } from '../content/scans'
-import { ownScans, type OwnMode } from '../engine/ownScans'
+import { moveScan, scanRound, spotScan, type Scan } from '../content/scans'
+import { ownScans } from '../engine/ownScans'
 import type { ScanMode } from '../engine/scan'
 import { db as defaultDb, type ChessBroDB } from './db'
 import { getSetting, setSetting } from './games'
@@ -9,12 +9,12 @@ const MAX_SEEN = 600
 const RECENT_GAMES = 30
 
 /** Posiciones de un juego de vista rápida, de tus partidas analizadas más recientes. */
-export async function loadOwnScans(mode: OwnMode, db: ChessBroDB = defaultDb): Promise<Scan[]> {
+export async function loadOwnScans(mode: ScanMode, db: ChessBroDB = defaultDb): Promise<Scan[]> {
   const games = (await db.games.toArray()).filter((g) => g.analysis).sort((a, b) => b.createdAt - a.createdAt).slice(0, RECENT_GAMES)
   return games.flatMap((g) => {
     try {
       return ownScans(mode, { startFen: g.startFen, moves: g.moves, me: g.me, evals: g.analysis!.evals }).map((s) => ({
-        ...(mode === 'cobrar' ? cashScan(s) : moveScan(mode, s)),
+        ...(mode === 'cobrar' || mode === 'cuidar' ? spotScan(mode, s) : moveScan(mode, s)),
         game: { id: g.id, ply: s.ply, rival: (g.me === 'w' ? g.black : g.white).name },
       }))
     } catch (e) {
@@ -43,6 +43,6 @@ export async function markSeen(id: string, db: ChessBroDB = defaultDb): Promise<
 
 /** Tanda de un juego: primero lo que no viste, y de eso, lo de tus partidas nuevas. */
 export async function loadRound(mode: ScanMode, n: number, db: ChessBroDB = defaultDb): Promise<Scan[]> {
-  const [own, seen] = await Promise.all([mode === 'cuidar' ? [] : loadOwnScans(mode, db), getSeen(db)])
+  const [own, seen] = await Promise.all([loadOwnScans(mode, db), getSeen(db)])
   return scanRound(mode, n, Math.random, own, seen)
 }

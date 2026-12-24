@@ -1032,3 +1032,11 @@
 - «¿Hay algo gratis?» suma 61 posiciones propias desde la jugada 11. En las que tienen respuesta hay una sola pieza gratis, vale 2 puntos o más y capturarla es la mejor jugada. Se sacaron 3 de 64 porque otra jugada valía casi lo mismo.
 - Las partidas analizadas suman hasta 2 y 2 posiciones por juego. La memoria de posiciones vistas ahora vale para los cuatro juegos (600 ids).
 - El freno de mano sigue mirando solo material: avisar también del mate mezclaría dos preguntas.
+
+## H70 — Lo que ya te estaban atacando
+- Motivo, sobre las 600 partidas del H63, desde la jugada 11: de 457 piezas colgadas, en 208 (46 %) el rival ya amenazaba ganar 2 puntos o más antes de la jugada, y en 138 (30 %) la pieza que quedó suelta era la misma. En una posición cualquiera de 52 partidas de Lichess esa amenaza existe el 23 % de las veces (222 de 974).
+- «Posicional» y «final» son etiquetas de descarte: de 1026 errores revisados a prof. 12, 502 no perdían material en las jugadas siguientes. No hay un patrón único para armar un ejercicio, así que no se tocó.
+- «¿Te están por comer algo?» suma 63 posiciones propias (31 con algo en peligro). En esas, después de verla hay que salvarla: vale cualquier jugada que pierda menos de 10 puntos frente a la mejor (lista calculada a prof. 12), aunque sea un contraataque. El acierto exige los dos pasos.
+- El texto dice cómo se resolvió (sacarla, comerse al atacante, cuidarla, cortar el ataque u otra cosa mejor) y sale del tablero; un test lo comprueba en cada jugada de la lista.
+- Se sacaron 3 de 66 porque la captura no era claramente la mejor jugada del rival.
+- En las de tus partidas analizadas no hay lista: decide el motor; si no responde, la jugada no resta.

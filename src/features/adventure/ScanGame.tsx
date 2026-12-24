@@ -5,8 +5,11 @@ import { scanFen, scanRound, type Scan } from '../../content/scans'
 import { recordAdventure } from '../../data/adventure'
 import { loadRound, markSeen } from '../../data/ownScans'
 import { scanStars } from '../../engine/duel'
-import { sanToFigurine } from '../../engine/game'
-import { judgeScan, type ScanAnswer } from '../../engine/scan'
+import { winPercent } from '../../engine/analysis'
+import { isGoodAlternative } from '../../engine/gameCards'
+import { checkSquareOf, sanToFigurine, tryMove, type MoveInput } from '../../engine/game'
+import { explainSave, judgeScan, type ScanAnswer } from '../../engine/scan'
+import { ENGINE_CHECK_MS, evaluateWithin } from '../../lib/stockfish'
 import { Board } from '../../ui/Board'
 import { Guide } from '../../ui/Guides'
 import { Speak } from '../../ui/Speak'
@@ -43,6 +46,8 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
   const [combo, setCombo] = useState(0)
   const [best, setBest] = useState(0)
   const [answer, setAnswer] = useState<(ScanAnswer & { tapped: string | null }) | null>(null)
+  /** Segundo paso de «cuidar»: la jugada para salvar la pieza. `ok` queda en null mientras el motor la mira. */
+  const [save, setSave] = useState<{ san: string; fen: string; from: string; to: string; ok: boolean | null; text: string } | null>(null)
   const scan = round[i]
 
   if (!scan) {
@@ -74,20 +79,54 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
     const a = judgeScan(scanFen(scan!), scan!.mode, tapped)
     setAnswer({ ...a, tapped })
     void markSeen(scan!.id).catch((e: unknown) => console.error(e))
-    const c = a.ok ? combo + 1 : 0
+    // Si hay que salvar la pieza, el punto se decide con la jugada.
+    if (!scan!.save) score(a.ok)
+  }
+
+  function score(ok: boolean) {
+    const c = ok ? combo + 1 : 0
     setCombo(c)
     setBest(Math.max(best, c))
-    if (a.ok) setRight(right + 1)
+    if (ok) setRight(right + 1)
     if (i + 1 === round.length) {
-      const stars = scanStars(right + (a.ok ? 1 : 0), round.length)
+      const stars = scanStars(right + (ok ? 1 : 0), round.length)
       if (stars > 0) void recordAdventure(`s:${game.mode}`, stars).catch((e: unknown) => console.error(e))
     }
   }
 
+  function onSave(m: MoveInput): boolean {
+    const goal = scan!.save
+    if (!goal || !answer || save) return false
+    const mv = tryMove(scan!.fen, m)
+    if (!mv) return false
+    const base = { san: mv.san, fen: mv.fen, from: mv.from, to: mv.to }
+    const seen = answer.ok
+    const finish = (ok: boolean) => {
+      setSave({ ...base, ok, text: explainSave(scan!.fen, scan!.target!, mv.san, ok) })
+      score(ok && seen)
+    }
+    if (mv.san === goal.best || goal.ok || mv.san.endsWith('#')) {
+      finish(mv.san === goal.best || mv.san.endsWith('#') || goal.ok!.includes(mv.san))
+      return true
+    }
+    setSave({ ...base, ok: null, text: 'Consultando al motor…' })
+    void evaluateWithin(mv.fen, 12, ENGINE_CHECK_MS)
+      .then((e) => finish(isGoodAlternative(goal.cp ?? 0, e.score, winPercent)))
+      .catch((e: unknown) => {
+        console.error(e)
+        // Sin motor no se puede juzgar: la jugada no resta.
+        setSave({ ...base, ok: true, text: `El motor no respondió. Esta vez la damos por buena.` })
+        score(seen)
+      })
+    return true
+  }
+
+  const saving = answer !== null && scan.save !== undefined && save === null
+  const boardFen = save ? save.fen : answer ? scanFen(scan) : scan.fen
   const blue = 'rgba(36, 120, 255, 0.85)'
-  const arrow = answer ? answer.arrow : scan.move
+  const arrow = save ? null : answer ? answer.arrow : scan.move
   const marks: Record<string, 'ok' | 'bad'> = {}
-  if (answer) {
+  if (answer && !save) {
     if (answer.tapped && !answer.ok) marks[answer.tapped] = 'bad'
     if (scan.target) marks[scan.target] = 'ok'
   }
@@ -108,11 +147,13 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
         <p className="text-sm text-muted">{game.hint}</p>
       </header>
       <Board
-        fen={answer ? scanFen(scan) : scan.fen}
+        fen={boardFen}
         orientation={scan.color === 'w' ? 'white' : 'black'}
-        lastMove={answer && scan.move ? scan.move : scan.prev}
-        movableColor={null}
-        onSquareTap={reply}
+        lastMove={save ?? (answer && scan.move ? scan.move : scan.prev)}
+        checkSquare={checkSquareOf(boardFen)}
+        movableColor={saving ? scan.color : null}
+        onMove={onSave}
+        onSquareTap={saving ? undefined : reply}
         marks={marks}
         arrows={arrow ? [{ startSquare: arrow.from, endSquare: arrow.to, color: blue }] : undefined}
       />
@@ -121,6 +162,17 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
           <p className={`font-semibold ${answer.ok ? 'text-accent' : 'text-red-500'}`}>{answer.ok ? '¡Bien visto!' : 'No era'}{scan.move && ` · ${sanToFigurine(scan.move.san)}`}</p>
           <p>{answer.text}</p>
           <Speak text={answer.text} />
+          {saving && <p className="font-semibold">Ahora te toca: ¿cómo lo resolvés? Jugala en el tablero.</p>}
+          {save && (
+            <div className={`border-l-4 pl-3 ${save.ok === false ? 'border-red-500' : 'border-accent'}`}>
+              <p className="font-semibold">
+                {save.ok === null ? '' : save.ok ? '¡Resuelto! ' : 'Así no alcanza. '}
+                {sanToFigurine(save.san)}
+              </p>
+              <p>{save.text}</p>
+              {save.ok !== null && save.san !== scan.save!.best && <p className="text-muted">La que más le gusta al motor: {sanToFigurine(scan.save!.best)}.</p>}
+            </div>
+          )}
           {scan.game && (
             <Link to={`/partidas/${scan.game.id}?ply=${scan.game.ply}`} className="flex min-h-12 items-center text-muted underline">
               De tu partida contra {scan.game.rival}, jugada {Math.floor(scan.game.ply / 2) + 1}
@@ -129,9 +181,11 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
           <button
             type="button"
             className="btn-primary"
+            disabled={saving || save?.ok === null}
             onClick={() => {
               setI(i + 1)
               setAnswer(null)
+              setSave(null)
             }}
           >
             {i + 1 === round.length ? 'Ver resultado' : 'Siguiente'}
