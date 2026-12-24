@@ -2102,5 +2102,73 @@
    ],
    "rating": 893
   }
+ ],
+ "oppositeBishops": [
+  {
+   "id": "macwO",
+   "fen": "8/8/K5p1/6Bp/1Pk4P/8/6b1/8 w - - 1 73",
+   "line": [
+    "b4b5",
+    "g2f1",
+    "b5b6"
+   ],
+   "rating": 768
+  },
+  {
+   "id": "lWCUA",
+   "fen": "8/2bP4/8/8/5pP1/5Bk1/4K2p/8 w - - 8 70",
+   "line": [
+    "g4g5",
+    "g3h4",
+    "g5g6",
+    "h2h1r",
+    "f3h1"
+   ],
+   "rating": 1192
+  }
+ ],
+ "rookSeventh": [
+  {
+   "id": "fwkHh",
+   "fen": "8/2n2kp1/8/6P1/3R1P2/4P1K1/1r6/8 w - - 1 45",
+   "line": [
+    "d4d7",
+    "f7g6",
+    "d7c7"
+   ],
+   "rating": 727
+  },
+  {
+   "id": "eZdpJ",
+   "fen": "3r4/pb4kN/np1p2p1/2pP4/2P3p1/8/PP3PPP/4R1K1 w - - 1 24",
+   "line": [
+    "e1e7",
+    "g7h6",
+    "e7b7"
+   ],
+   "rating": 768
+  },
+  {
+   "id": "v6035",
+   "fen": "3R4/6k1/5pr1/p5p1/1p5p/1P5P/P1r2PP1/4R1K1 w - - 1 41",
+   "line": [
+    "e1e7",
+    "g7h6",
+    "d8h8"
+   ],
+   "rating": 895
+  },
+  {
+   "id": "HLp9v",
+   "fen": "5r2/1rp2kp1/pp3pp1/2p5/8/2P5/P1P1RPPP/3R2K1 w - - 0 24",
+   "line": [
+    "d1d7",
+    "f7g8",
+    "e2e7",
+    "g8h7",
+    "e7g7"
+   ],
+   "rating": 1087
+  }
  ]
 }

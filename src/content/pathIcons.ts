@@ -42,6 +42,8 @@ export const LESSON_ICONS: Record<string, IconName> = {
   'torre-final': 'torre',
   'torre-peon': 'torre',
   'finales-torre': 'torre',
+  'torre-septima': 'torre',
+  'alfiles-opuestos': 'escudo',
   'finales-peones': 'peon',
   zugzwang: 'escudo',
   'practica-mate1': 'corona',

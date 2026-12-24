@@ -8,7 +8,7 @@ import { THEME_MORE } from './themeBlurbs'
 /** Herramientas para escribir lecciones. */
 
 /** Temas de los puzzles de lección que se explican con la clave de otro tema. */
-const THEME_KEY: Record<string, string> = { mateIn3: 'mateLong', defensiveMoveEasy: 'defensiveMove', pawnEndgameB: 'pawnEndgame', rookEndgameB: 'rookEndgame', mateIn1P: 'mateIn1', hangingPieceP: 'hangingPiece', forkP: 'fork', pinP: 'pin', mateIn2P: 'mateIn2', quietMoveB: 'quietMove', openingTactic: 'opening', endgameTactic: 'endgame', defensiveMoveB: 'defensiveMove' }
+const THEME_KEY: Record<string, string> = { mateIn3: 'mateLong', defensiveMoveEasy: 'defensiveMove', pawnEndgameB: 'pawnEndgame', rookEndgameB: 'rookEndgame', mateIn1P: 'mateIn1', hangingPieceP: 'hangingPiece', forkP: 'fork', pinP: 'pin', mateIn2P: 'mateIn2', quietMoveB: 'quietMove', openingTactic: 'opening', endgameTactic: 'endgame', defensiveMoveB: 'defensiveMove', oppositeBishops: 'endgame', rookSeventh: 'endgame' }
 
 type RawPuzzle = { id: string; fen: string; line: string[]; rating: number }
 

@@ -562,8 +562,8 @@ const BASE_LESSONS: Lesson[] = [
 export const ORDER = [
   'piezas-mov', 'reglas-esp', 'jaque-mate', 'seguridad', 'balanza', 'mate1', 'practica-mate1', 'practica-colgadas', 'mate-dama', 'apertura', 'carrera', 'mi-primera-apertura', 'aperturas-negras', 'trampas',
   'amenazas', 'tacticas-apertura', 'mate2', 'practica-mate2', 'mates-clasicos', 'pasillo', 'horquilla', 'practica-horquilla', 'clavada', 'practica-clavada', 'ensartada', 'sacrificios', 'coronar', 'mate-torre',
-  'peones', 'piezas', 'torre', 'refugio', 'descubierta', 'rayosx', 'intermedia', 'interferencia', 'desviacion', 'defensor', 'ataque-rey', 'atrapada', 'cuadrado', 'oposicion', 'cerrar',
-  'lucena', 'philidor', 'torre-final', 'torre-peon', 'finales-peones', 'finales-torre', 'tacticas-final', 'jugada-tranquila', 'defensa-activa', 'calculo', 'zugzwang', 'profilaxis', 'transicion',
+  'peones', 'piezas', 'torre', 'torre-septima', 'refugio', 'descubierta', 'rayosx', 'intermedia', 'interferencia', 'desviacion', 'defensor', 'ataque-rey', 'atrapada', 'cuadrado', 'oposicion', 'cerrar',
+  'lucena', 'philidor', 'torre-final', 'torre-peon', 'finales-peones', 'finales-torre', 'alfiles-opuestos', 'tacticas-final', 'jugada-tranquila', 'defensa-activa', 'calculo', 'zugzwang', 'profilaxis', 'transicion',
 ]
 
 export const LESSONS: Lesson[] = [...BEGINNER_LESSONS, ...BASE_LESSONS, ...NEW_LESSONS, ...ADVANCED_LESSONS, ...TACTIC_LESSONS]
