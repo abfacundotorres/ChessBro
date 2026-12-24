@@ -1,7 +1,8 @@
 import { toCp } from '../engine/analysis'
 import { workshopItems, type WorkshopItem } from '../engine/openingWorkshop'
 import { START_FEN } from '../engine/game'
-import { db as defaultDb, type ChessBroDB } from './db'
+import { lostLeads, type LostLead } from '../engine/lostLeads'
+import { db as defaultDb, type ChessBroDB, type GameRecord } from './db'
 import { getSetting, setSetting } from './games'
 
 /** Avance del Taller de aperturas. Va en `settings`, así que el backup lo incluye sin migración. */
@@ -55,6 +56,22 @@ export function practiceOrder<T>(items: readonly T[], idOf: (t: T) => string, pr
   return [...items].sort((a, b) => (progress[idOf(a)]?.days ?? 0) - (progress[idOf(b)]?.days ?? 0))
 }
 
+const cpAt = (g: GameRecord, ply: number) => {
+  const e = g.analysis!.evals[ply]
+  return e ? toCp(e.score) : null
+}
+
+/** Jugadas tuyas que soltaron una ventaja clara, de todas las partidas analizadas en la app. */
+export async function myLostLeads(db: ChessBroDB = defaultDb): Promise<{ analyzed: number; pending: number; items: LostLead[] }> {
+  const games = await db.games.toArray()
+  const done = games.filter((g) => g.analysis !== undefined)
+  return {
+    analyzed: done.length,
+    pending: games.length - done.length,
+    items: lostLeads(done.map((g) => ({ id: g.id, createdAt: g.createdAt, me: g.me, errors: g.analysis!.summary.errors, cpBefore: (ply: number) => cpAt(g, ply) }))),
+  }
+}
+
 /** Tus errores de apertura, de todas las partidas analizadas en la app (Chess.com, Lichess y las jugadas contra ChessBro). */
 export async function myOpeningErrors(db: ChessBroDB = defaultDb): Promise<{ analyzed: number; pending: number; items: WorkshopItem[] }> {
   const games = (await db.games.toArray()).filter((g) => g.startFen === START_FEN)
@@ -69,10 +86,7 @@ export async function myOpeningErrors(db: ChessBroDB = defaultDb): Promise<{ ana
         me: g.me,
         opening: g.opening,
         errors: g.analysis!.summary.errors,
-        cpBefore: (ply: number) => {
-          const e = g.analysis!.evals[ply]
-          return e ? toCp(e.score) : null
-        },
+        cpBefore: (ply: number) => cpAt(g, ply),
       })),
     ),
   }

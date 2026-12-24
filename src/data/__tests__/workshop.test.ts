@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { ChessBroDB, type GameRecord } from '../db'
-import { getWorkshop, myOpeningErrors, nextMark, parseWorkshop, practiceOrder, recordWorkshop } from '../workshop'
+import { getWorkshop, myLostLeads, myOpeningErrors, nextMark, parseWorkshop, practiceOrder, recordWorkshop } from '../workshop'
 import { START_FEN } from '../../engine/game'
 import type { MoveError, PositionEval } from '../../engine/analysis'
 
@@ -37,5 +37,13 @@ describe('taller de aperturas: avance', () => {
     const r = await myOpeningErrors(db)
     expect([r.analyzed, r.pending, r.items.length]).toEqual([2, 1, 1])
     expect(r.items[0]).toMatchObject({ times: 2, bestCp: 40 })
+  })
+  it('encuentra la ventaja que se soltó en una partida analizada', async () => {
+    const g = game('l1', 'lichess', true)
+    g.analysis!.evals = [0, 0, 500, 100, 0].map((cp) => ({ score: { cp }, best: 'g1f3', pv: ['g1f3'] }))
+    await db.games.bulkPut([g, game('l2', 'lichess', false)])
+    const r = await myLostLeads(db)
+    expect([r.analyzed, r.pending]).toEqual([1, 1])
+    expect(r.items).toMatchObject([{ gameId: 'l1', before: 500, after: -100 }])
   })
 })
