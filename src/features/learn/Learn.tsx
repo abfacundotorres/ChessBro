@@ -61,6 +61,17 @@ export function Learn() {
         </span>
       </Link>
 
+      <Link to="/ganadas" className="flex items-center gap-3 rounded-2xl bg-surface p-4 active:scale-[0.99]">
+        <IconTile name="partidas" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Cerrar partidas ganadas</span>
+          <span className="block text-sm text-muted">Posiciones tuyas en las que ibas ganando y se te escapó.</span>
+        </span>
+        <span aria-hidden="true" className="text-2xl leading-none text-muted">
+          ›
+        </span>
+      </Link>
+
       {juego ? (
         <div className="grid grid-cols-2 gap-3">
           {ITEMS.map((i) => (

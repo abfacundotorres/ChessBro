@@ -67,6 +67,7 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - `src/engine/commentary.ts` (explicación de errores), `src/engine/speak.ts` (texto → voz), `src/lib/speech.ts` y `src/ui/Speak.tsx` (voz del navegador).
 - `src/test/oppositeBishops.test.ts` (`OB=<cantidad>`, `OBOUT=<archivo>`) — busca con Stockfish finales de alfiles de colores opuestos con pocas jugadas buenas.
 - `src/features/workshop/` (Taller de aperturas: `Workshop.tsx` lista, `Trainer.tsx` ejercicio) + `content/openingHabits.ts` (posiciones con tus errores repetidos; las verifica `content/__tests__/openingHabits.test.ts`) + `engine/openingWorkshop.ts` (agrupa por posición los errores de las primeras 10 jugadas) + `data/workshop.ts` (avance en `settings`). Herramienta: `src/test/openingErrors.test.ts` (`OE_IN`, `OE_USER`, `OE_OUT`: pasa por Stockfish partidas de Chess.com ya bajadas).
+- `src/features/workshop/Winning.tsx` (`/ganadas`, «Cerrar partidas ganadas»; comparte `Session.tsx` y `Trainer.tsx` con el Taller) + `content/leads.ts` (25 posiciones propias con ventaja; las verifica `content/__tests__/leads.test.ts`) + `engine/lostLeads.ts` (jugadas que bajaron de +3 a +1,2 o menos en las partidas analizadas).
 
 ## Convenciones
 - Español rioplatense (es-AR). Notación figurativa (♘f3) en UI; SAN inglés internamente.
@@ -152,3 +153,4 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - [x] H61 Lecciones «La torre en la séptima fila» (3 ejercicios a mano + 4 puzzles de Lichess) y «Alfiles de colores opuestos» (6 + 2), verificadas con Stockfish y chess.js; el plan las propone para los errores de finales
 - [x] H62 «Taller de aperturas» (`/taller`): 16 posiciones donde más se repite el mismo error en 3301 partidas reales de Chess.com, verificadas con Stockfish, más los errores de apertura de las partidas importadas (Chess.com y Lichess)
 - [x] H63 Taller de aperturas con las partidas de Lichess: conteos sobre 4595 partidas de los dos sitios y 5 posiciones nuevas (21 en total); la herramienta de errores lee PGN de Lichess
+- [x] H64 «Cerrar partidas ganadas» (`/ganadas`): 25 posiciones propias en las que iba ganando, en cuatro preguntas (amenaza de mate, defensor de lo que captura, pieza atacada, cierre sin riesgos), más las ventajas perdidas de las partidas importadas

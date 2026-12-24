@@ -31,7 +31,7 @@ const check = (ok, what) => {
 }
 
 const ROUTES = [
-  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/taller', '/ajustes',
+  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/taller', '/ganadas', '/ajustes',
   '/repertorio', '/repertorio/w-italiana-c3', '/repertorio/repaso', '/plan', '/finales/lucena', '/finales/philidor', '/tablero',
 ]
 
@@ -177,6 +177,17 @@ await sq('f3').click()
 await sq('e5').click()
 await page.waitForSelector('text=Venías jugando:', { timeout: 10000 })
 check(true, 'taller: reconoce tu error de siempre y acepta la buena, sin conexión')
+
+// Partidas ganadas: el ahogado se reconoce y una jugada que mantiene la ventaja resuelve.
+await go('/ganadas?serie=cierre')
+await page.waitForSelector('text=Doce puntos arriba', { timeout: 20000 })
+await sq('f7').click()
+await sq('e7').click()
+await page.waitForSelector('text=Esa es la que jugaste en la partida', { timeout: 10000 })
+await sq('g8').click()
+await sq('c8').click()
+await page.waitForSelector('text=En la partida jugaste:', { timeout: 10000 })
+check(true, 'partidas ganadas: reconoce la jugada que la soltó y acepta la buena, sin conexión')
 
 // Misiones: partida corta con guía, sin conexión. «La pieza colgada»: ♕xh8 gana una torre.
 await go('/misiones/peon-cuelga')

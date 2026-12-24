@@ -983,3 +983,12 @@
 - Ventajas perdidas: 425 partidas llegaron a +3 o más y 138 se perdieron. En 129 se identificó la jugada que la soltó: 44 pieza colgada, 26 táctica perdida, 19 posicional, 15 mate recibido, 12 apertura, 7 mate perdido, 6 final; 87 de esas 129 entre las jugadas 11 y 30.
 - Tiempo (Lichess, casi todo 3+0): 216 victorias y 64 derrotas por reloj.
 - Descartadas: 2.♕h5 ♞c6 3.♘f3 g6 (pierde poco), 3.♕xd4 c5 (4 de 57, ninguna desde agosto) y la defensa después de 8.♗xd5 en dos caballos (la posición ya está perdida: se corrige antes, con 5…♞a5).
+
+## H64 — Cerrar partidas ganadas
+- Fuente: las 600 partidas completas del H63. Se buscaron las jugadas que bajaron de +3 o más a +1,2 o menos en partidas no ganadas (182); 179 se confirmaron a prof. 14. En 74 ya había 2 puntos de material o más; en 77 el material estaba igual o abajo (la ventaja era una táctica todavía no jugada). Por eso el texto aclara que «+3» es del motor.
+- Se eligieron 25 a mano, casi todas con material de más y con varias jugadas buenas: el objetivo es no soltar la ventaja, no encontrar una jugada única. Agrupadas en cuatro preguntas.
+- Cualquier otra jugada que el motor vea con menos de 10 puntos de pérdida se acepta; la que se jugó en la partida, nunca.
+- Cada posición guarda la refutación (`refute`), que se muestra al resolver. Las posiciones no dicen rival ni partida (el repo es público).
+- «De las partidas que importaste»: como mucho una por partida (la última ventaja perdida), 20 en total; no filtra por resultado, porque soltar +5 y ganar igual también enseña.
+- El avance comparte la clave del Taller en `settings`, con prefijos `v:` y `vm:`.
+- No incluye jugar la posición hasta el final contra la app: queda como posible paso siguiente.

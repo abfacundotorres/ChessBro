@@ -23,14 +23,25 @@ export interface TrainerItem {
   bestCp: number
   /** Lo que venís jugando (SAN). */
   usual: string[]
+  /** Cómo se castiga lo que jugaste (texto ya armado), si se conoce. */
+  refute?: string
   why: string
-  link: { to: string; label: string }
+  link?: { to: string; label: string }
 }
+
+/** Textos que cambian según la sección. */
+export interface TrainerLabels {
+  prompt: string
+  usual: string
+  before: string
+}
+export const OPENING_LABELS: TrainerLabels = { prompt: 'Encontrá la mejor jugada.', usual: 'Esa es la que venís jugando. Buscá otra.', before: 'Venías jugando:' }
+export const LEAD_LABELS: TrainerLabels = { prompt: 'Vas ganando. Encontrá una jugada que mantenga la ventaja.', usual: 'Esa es la que jugaste en la partida. Buscá otra.', before: 'En la partida jugaste:' }
 
 type Phase = 'play' | 'checking' | 'usual' | 'wrong' | 'solved'
 
 /** Una posición por vez: encontrá una jugada mejor que la que venís haciendo. */
-export function Trainer({ items, describeUsual, onAgain, onExit }: { items: TrainerItem[]; describeUsual: (sans: readonly string[]) => string; onAgain: () => void; onExit: () => void }) {
+export function Trainer({ items, labels, onAgain, onExit }: { items: TrainerItem[]; labels: TrainerLabels; onAgain: () => void; onExit: () => void }) {
   const [i, setI] = useState(0)
   const [phase, setPhase] = useState<Phase>('play')
   const [failed, setFailed] = useState(false)
@@ -116,10 +127,10 @@ export function Trainer({ items, describeUsual, onAgain, onExit }: { items: Trai
     : phase === 'checking'
       ? 'Consultando al motor…'
       : phase === 'usual'
-        ? 'Esa es la que venís jugando. Buscá otra.'
+        ? labels.usual
         : phase === 'wrong'
           ? 'No es esa. Probá otra.'
-          : 'Encontrá la mejor jugada.'
+          : labels.prompt
 
   return (
     <div className="flex flex-col gap-3">
@@ -144,7 +155,10 @@ export function Trainer({ items, describeUsual, onAgain, onExit }: { items: Trai
       </p>
       {solved ? (
         <div className="flex flex-col gap-2 rounded-xl bg-surface p-4 text-sm">
-          <p className="text-muted">Venías jugando: {describeUsual(item.usual)}</p>
+          <p className="text-muted">
+            {labels.before} {item.usual.map(sanToFigurine).join(', ')}
+          </p>
+          {item.refute && <p className="text-muted">{item.refute}</p>}
           <p>{item.why}</p>
           <Speak text={item.why} auto />
           <button
@@ -160,9 +174,11 @@ export function Trainer({ items, describeUsual, onAgain, onExit }: { items: Trai
           >
             {i + 1 >= items.length ? 'Terminar' : 'Siguiente'}
           </button>
-          <Link to={item.link.to} className="btn flex items-center justify-center">
-            {item.link.label}
-          </Link>
+          {item.link && (
+            <Link to={item.link.to} className="btn flex items-center justify-center">
+              {item.link.label}
+            </Link>
+          )}
         </div>
       ) : (
         <button type="button" className="btn" disabled={hint || phase === 'checking'} onClick={() => setHint(true)}>

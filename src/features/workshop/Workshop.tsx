@@ -1,15 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { HABITS, HABIT_GROUPS, HABIT_STATS, toHabitPuzzle } from '../../content/openingHabits'
-import { LEARNED_DAYS, getWorkshop, myOpeningErrors, practiceOrder, type WorkshopProgress } from '../../data/workshop'
+import { LEARNED_DAYS, getWorkshop, myOpeningErrors } from '../../data/workshop'
 import { explainError } from '../../engine/commentary'
-import { sanToFigurine } from '../../engine/game'
 import type { WorkshopItem } from '../../engine/openingWorkshop'
-import { Trainer, type TrainerItem } from './Trainer'
-
-const SESSION = 5
-const fig = (list: readonly string[]) => list.map(sanToFigurine).join(', ')
+import { SESSION, SeriesCard, Session } from './Session'
+import { OPENING_LABELS, type TrainerItem } from './Trainer'
 
 const habitItems: TrainerItem[] = HABITS.map((h) => {
   const p = toHabitPuzzle(h)
@@ -47,8 +44,6 @@ function mineItem(w: WorkshopItem): TrainerItem {
   }
 }
 
-const learned = (items: readonly TrainerItem[], p: WorkshopProgress) => items.filter((i) => (p[i.id]?.days ?? 0) >= LEARNED_DAYS).length
-
 /** Taller de aperturas: los errores que más repetís en las primeras 10 jugadas, para corregirlos de a uno. */
 export function Workshop() {
   const [params, setParams] = useSearchParams()
@@ -56,20 +51,13 @@ export function Workshop() {
   const progress = useLiveQuery(() => getWorkshop(), [])
   const mine = useLiveQuery(() => myOpeningErrors(), [])
   const mineItems = useMemo(() => (mine?.items ?? []).map(mineItem), [mine])
-  const [round, setRound] = useState(0)
 
   if (!progress || !mine) return <p className="text-muted">Cargando…</p>
 
   const items = set === 'mias' ? mineItems : set === 'todos' ? habitItems : set ? habitItems.filter((_, i) => HABITS[i]!.group === set) : []
   if (set && items.length > 0) {
     return (
-      <div className="flex flex-col gap-3">
-        <button type="button" className="back-link self-start" onClick={() => setParams({})}>
-          ← Taller de aperturas
-        </button>
-        {/* La tanda se elige al entrar: el avance que se guarda en el medio no la reordena. */}
-        <Session key={`${set}-${round}`} items={items} progress={progress} onAgain={() => setRound((r) => r + 1)} onExit={() => setParams({})} />
-      </div>
+      <Session key={set} items={items} progress={progress} labels={OPENING_LABELS} back="Taller de aperturas" onExit={() => setParams({})} />
     )
   }
 
@@ -91,17 +79,7 @@ export function Workshop() {
         <h2 className="font-semibold">Lo que más se repite</h2>
         {HABIT_GROUPS.map((g) => {
           const list = habitItems.filter((_, i) => HABITS[i]!.group === g.id)
-          return (
-            <button key={g.id} type="button" className="rounded-xl bg-surface p-4 text-left active:scale-[0.99]" onClick={() => setParams({ serie: g.id })}>
-              <span className="flex items-baseline justify-between gap-2">
-                <span className="font-medium">{g.title}</span>
-                <span className="shrink-0 text-xs text-muted tabular-nums">
-                  {learned(list, progress)}/{list.length} aprendidas
-                </span>
-              </span>
-              <span className="block text-sm text-muted">{g.text}</span>
-            </button>
-          )
+          return <SeriesCard key={g.id} title={g.title} text={g.text} items={list} progress={progress} onOpen={() => setParams({ serie: g.id })} />
         })}
       </section>
 
@@ -142,9 +120,4 @@ export function Workshop() {
       </details>
     </div>
   )
-}
-
-function Session({ items, progress, onAgain, onExit }: { items: TrainerItem[]; progress: WorkshopProgress; onAgain: () => void; onExit: () => void }) {
-  const [batch] = useState(() => practiceOrder(items, (i) => i.id, progress).slice(0, SESSION))
-  return <Trainer items={batch} describeUsual={fig} onAgain={onAgain} onExit={onExit} />
 }
