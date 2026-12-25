@@ -7,6 +7,7 @@ import mate from './mateMoves.json'
 import cash from './cashSpots.json'
 import guard from './guardSpots.json'
 import check from './checkSpots.json'
+import recap from './recaptureSpots.json'
 
 /**
  * Posiciones de apertura para los mini-juegos de vista rápida (H66). Salen de `src/test/scans.test.ts`: comienzos de las
@@ -28,6 +29,8 @@ export interface Scan {
   save?: { best: string; ok?: string[]; cp?: number }
   /** Solo en «jaque» (H72): la línea del jaque bueno y los jaques que valen (sin lista, decide el motor con `cp`), o el jaque que diste y no servía. */
   check?: { line: string[]; ok?: string[]; cp?: number; bait?: string }
+  /** Solo en «recaptura» (H73): qué te comieron y dónde, la mejor jugada y las que valen (sin lista, decide el motor con `cp`). */
+  recap?: { took: string; square: string; best: string; line: string[]; ok?: string[]; cp?: number }
   /** Si salió de una partida tuya analizada (H68). */
   game?: { id: string; ply: number; rival: string }
 }
@@ -98,6 +101,34 @@ export const checkScan = (r: CheckSpot): Scan => ({
   check: { line: r.line, ok: r.ok, cp: r.cp, bait: r.bait },
 })
 
+interface RecapSpot {
+  fen: string
+  from: string
+  square: string
+  took: string
+  best: string
+  line: string[]
+  ok?: string[]
+  cp?: number
+}
+export const RECAP_SPOTS: readonly RecapSpot[] = recap
+
+/** «recaptura»: `target` es null si hay que recapturar, y la casilla de la jugada buena si no. */
+export const recapScan = (r: RecapSpot): Scan => ({
+  id: `recaptura:${r.fen}`,
+  mode: 'recaptura',
+  moves: '',
+  fen: r.fen,
+  color: r.fen.split(' ')[1] === 'b' ? 'b' : 'w',
+  target: recapTarget(r),
+  prev: { from: r.from, to: r.square },
+  recap: { took: r.took, square: r.square, best: r.best, line: r.line, ok: r.ok, cp: r.cp },
+})
+function recapTarget(r: RecapSpot): string | null {
+  const to = new Chess(r.fen).move(r.best).to
+  return to === r.square ? null : to
+}
+
 interface Lazy {
   id: string
   target: string | null
@@ -107,10 +138,11 @@ const fixed = (mode: ScanMode): Lazy[] => [
   ...RAW.filter((r) => r.mode === mode).map((r) => ({ id: rawId(r), target: r.target, build: () => toScan(r) })),
   ...(mode === 'cobrar' || mode === 'cuidar' ? ((mode === 'cobrar' ? cash : guard) as Spot[]).map((r) => ({ id: spotId(mode, r), target: r.target, build: () => spotScan(mode, r) })) : []),
   ...(mode === 'jaque' ? CHECK_SPOTS.map((r) => ({ id: `jaque:${r.fen}`, target: r.line[0] ?? null, build: () => checkScan(r) })) : []),
+  ...(mode === 'recaptura' ? RECAP_SPOTS.map((r) => ({ id: `recaptura:${r.fen}`, target: recapTarget(r), build: () => recapScan(r) })) : []),
   ...(mode === 'jugar' || mode === 'mate' ? (mode === 'jugar' ? safe : mate).map((r) => ({ id: moveId(mode, r), target: r.target, build: () => moveScan(mode, r) })) : []),
 ]
 
-export const allScans = (): Scan[] => (['cobrar', 'cuidar', 'jugar', 'mate', 'jaque'] as const).flatMap((m) => fixed(m).map((s) => s.build()))
+export const allScans = (): Scan[] => (['cobrar', 'cuidar', 'jugar', 'mate', 'jaque', 'recaptura'] as const).flatMap((m) => fixed(m).map((s) => s.build()))
 
 /** Posición en la que se mira qué se puede capturar. */
 export const scanFen = (s: Scan) => s.move?.after ?? s.fen

@@ -108,6 +108,7 @@ export const SCAN_GAMES: ScanGame[] = [
   { mode: 'jugar', title: '¿La jugás?', guide: 'torre', text: 'Posiciones de tus partidas, y se suman las que vas analizando: mirá la flecha antes de mover.', question: 'Si hacés la jugada de la flecha, ¿qué te comen ganando material?', none: 'Es segura, la juego', hint: TAP_PIECE },
   { mode: 'mate', title: '¿Te dan mate?', guide: 'rey', text: 'Antes de mover, mirá los jaques: ¿alguno es mate en una?', question: 'Si hacés la jugada de la flecha, ¿el rival te da mate en una?', none: 'No hay mate', hint: 'Tocá la casilla adonde va la pieza que da mate o, si no hay, el botón.' },
   { mode: 'jaque', title: '¿Tenés un jaque bueno?', guide: 'dama', text: 'En tus partidas dejaste pasar jaques que ganaban y diste otros que no servían. ¿Cuál es este?', question: '¿Tenés un jaque que gane algo?', none: 'Ningún jaque sirve', hint: 'Jugá el jaque en el tablero o, si ninguno gana nada, tocá el botón.' },
+  { mode: 'recaptura', title: 'Te comieron, ¿y ahora?', guide: 'alfil', text: 'Recapturar, con qué pieza, o hacer algo mejor. Cuando no recapturás es cuando más fallás.', question: '¿Cómo seguís?', none: '', hint: 'Jugá tu respuesta en el tablero. No siempre es recapturar.' },
 ]
 
 export const villainById = (id: string | undefined) => [...VILLAINS, BOSS].find((v) => v.id === id)

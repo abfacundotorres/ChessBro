@@ -11,6 +11,7 @@ import { Chess } from 'chess.js'
 
 const guardSpots = JSON.parse(readFileSync(new URL('../src/content/guardSpots.json', import.meta.url), 'utf8'))
 const checkSpots = JSON.parse(readFileSync(new URL('../src/content/checkSpots.json', import.meta.url), 'utf8'))
+const recaptureSpots = JSON.parse(readFileSync(new URL('../src/content/recaptureSpots.json', import.meta.url), 'utf8'))
 
 const require = createRequire(import.meta.url)
 let chromium
@@ -35,7 +36,7 @@ const check = (ok, what) => {
 }
 
 const ROUTES = [
-  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/rutina', '/taller', '/aventura', '/aventura/duelo/dama', '/aventura/vista/cuidar', '/aventura/vista/jugar', '/aventura/vista/mate', '/aventura/vista/jaque', '/aventura/duelo/final', '/ganadas', '/ganadas/jugar/mate-g7-f6', '/ajustes',
+  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/rutina', '/taller', '/aventura', '/aventura/duelo/dama', '/aventura/vista/cuidar', '/aventura/vista/jugar', '/aventura/vista/mate', '/aventura/vista/jaque', '/aventura/vista/recaptura', '/aventura/duelo/final', '/ganadas', '/ganadas/jugar/mate-g7-f6', '/ajustes',
   '/repertorio', '/repertorio/w-italiana-c3', '/repertorio/repaso', '/plan', '/finales/lucena', '/finales/philidor', '/tablero',
 ]
 
@@ -308,6 +309,34 @@ for (let k = 1; k <= 10; k++) {
   await page.click(k === 10 ? 'button:has-text("Ver resultado")' : 'button:has-text("Siguiente")')
 }
 check(checksKnown >= 5 && checksRight === checksKnown, `aventura: «¿Tenés un jaque bueno?» acepta el jaque o que no hay (${checksRight} de ${checksKnown})`)
+// «Te comieron, ¿y ahora?»: la primera, mal; el resto, bien.
+await go('/aventura/vista/recaptura')
+let recapRight = 0
+let recapKnown = 0
+let recapMiss = false
+for (let k = 1; k <= 10; k++) {
+  await page.waitForSelector(`text=${k} de 10 · jugás con`, { timeout: 10000 })
+  const seen = await boardPieces()
+  const spot = recaptureSpots.find((g) => sameBoard(g.fen, seen))
+  const turn = (await page.locator('text=jugás con blancas').count()) ? 'w' : 'b'
+  const c = new Chess()
+  c.clear()
+  for (const [q, p] of Object.entries(seen)) c.put({ type: p[1].toLowerCase(), color: p[0] }, q)
+  const legal = new Chess(spot?.fen ?? c.fen().replace(/ [wb] /, ` ${turn} `)).moves({ verbose: true }).filter((m) => !m.promotion)
+  const wrong = spot && !recapMiss ? legal.find((m) => !spot.ok.includes(m.san)) : null
+  const m = wrong ?? (spot ? legal.find((x) => x.san === spot.best) : legal[0])
+  await sq(m.from).click()
+  await sq(m.to).click()
+  await page.waitForSelector('text=/¡Bien visto!|No era/', { timeout: 15000 })
+  const good = (await page.locator('text=¡Bien visto!').count()) === 1
+  if (wrong) recapMiss = !good
+  else if (spot) {
+    recapKnown++
+    if (good) recapRight++
+  }
+  await page.click(k === 10 ? 'button:has-text("Ver resultado")' : 'button:has-text("Siguiente")')
+}
+check(recapMiss && recapKnown >= 5 && recapRight === recapKnown, `aventura: «Te comieron, ¿y ahora?» corrige la mala y acepta la buena (${recapRight} de ${recapKnown})`)
 // «La rutina»: una mal y después la buena; el resto, bien. Queda hecha en Hoy.
 await go('/rutina')
 let known = 0

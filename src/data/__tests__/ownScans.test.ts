@@ -102,3 +102,15 @@ it('saca el jaque bueno que dejaste pasar, con la línea que lo explica', async 
   expect(s.check!.ok).toBeUndefined()
   expect((await loadRoutine(db)).some((r) => r.kind === 'jaque' && r.game?.id === 'jaque')).toBe(true)
 }, 60_000)
+
+it('saca la recaptura que faltó, con lo que te comieron', async () => {
+  await db.games.clear()
+  // 5…♗xf3 y había que recapturar en f3; se jugó 6.a5.
+  await db.games.put(await game('recaptura', 'e4 d6 Nf3 Bg4 h3 h6 a4 a6 b3 Bxf3 a5 Bxe4'.split(' '), 'w'))
+  const s = (await loadOwnScans('recaptura', db))[0]!
+  expect(s.target).toBeNull()
+  expect(s.prev).toEqual({ from: 'g4', to: 'f3' })
+  expect(s.recap).toMatchObject({ took: 'n', square: 'f3' })
+  expect(s.recap!.best).toMatch(/xf3$/)
+  expect(s.recap!.ok).toBeUndefined()
+}, 60_000)

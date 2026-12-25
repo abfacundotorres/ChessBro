@@ -1,5 +1,5 @@
 import { colorOf, routineId, routineRound, type RoutineSpot } from '../content/routine'
-import { checkScan, moveScan, scanRound, spotScan, type Scan } from '../content/scans'
+import { checkScan, moveScan, recapScan, scanRound, spotScan, type Scan } from '../content/scans'
 import { ownScans, type OwnScan } from '../engine/ownScans'
 import type { ScanMode } from '../engine/scan'
 import { db as defaultDb, type ChessBroDB } from './db'
@@ -29,6 +29,7 @@ async function fromGames(mode: ScanMode, db: ChessBroDB): Promise<Found[]> {
 /** Posiciones de un juego de vista rápida, de tus partidas analizadas más recientes. */
 export async function loadOwnScans(mode: ScanMode, db: ChessBroDB = defaultDb): Promise<Scan[]> {
   if (mode === 'jaque') return (await fromGames(mode, db)).map((s) => ({ ...checkScan({ fen: s.fen, line: s.line!, cp: s.cp }), game: s.game }))
+  if (mode === 'recaptura') return (await fromGames(mode, db)).map((s) => ({ ...recapScan({ fen: s.fen, from: s.took!.from, square: s.took!.square, took: s.took!.piece, best: s.best!, line: s.line!, cp: s.cp }), game: s.game }))
   return (await fromGames(mode, db)).map((s) => ({ ...(mode === 'cobrar' || mode === 'cuidar' ? spotScan(mode, s) : moveScan(mode, s)), game: s.game }))
 }
 
