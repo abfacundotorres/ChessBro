@@ -7,8 +7,8 @@ import { captures, explainSave, judgeScan, loose, pickCapture, viewFen } from '.
 import { nodeEngine } from '../../test/stockfishNode'
 import { allScans, scanFen } from '../scans'
 
-// «jaque» tiene su propio test (checkSpots.test.ts).
-const SCANS = allScans().flatMap((s) => (s.mode === 'jaque' ? [] : [{ ...s, mode: s.mode }]))
+// «jaque» y «recaptura» tienen su propio test (checkSpots.test.ts, recaptureSpots.test.ts).
+const SCANS = allScans().flatMap((s) => (s.mode === 'jaque' || s.mode === 'recaptura' ? [] : [{ ...s, mode: s.mode }]))
 
 describe('vista rápida: estructura', () => {
   it('posiciones únicas, mitad con respuesta y mitad sin, y para los dos colores', () => {

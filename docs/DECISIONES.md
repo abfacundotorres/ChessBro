@@ -1058,3 +1058,12 @@
 - El jaque se juega en el tablero. Una jugada que no da jaque no resta: avisa y deja probar.
 - La segunda pregunta de La rutina pasa a ser «¿Qué gano con un jaque o una captura?» y se suman las 29 posiciones. Los resultados guardados siguen valiendo.
 - Las partidas analizadas suman hasta 2 jaques buenos cada una; de los malos no hay evaluación guardada.
+
+## H73 — «Te comieron, ¿y ahora?»
+- Motivo, sobre las 600 partidas del H63, en posiciones con evaluación entre −6 y +6 (16 % de las jugadas son error): en el medio juego, cuando se podía recapturar y se jugó otra cosa, falló el 34 % (51 de 148), la tasa más alta de las situaciones miradas. En general, de 257 errores con recaptura disponible, en 95 se recapturó y había algo mejor, en 44 se recapturó mal y en 35 faltó recapturar.
+- Ojo: recapturar en sí no es una debilidad (8 a 12 % de error). El juego entrena la decisión, no la costumbre.
+- Se miró y no se destaca: finales (14 %), cambios parejos (7 a 20 %), salir de jaque (9 a 14 %). Avanzar peones delante del propio rey falla 30 % contra 25 % de los otros peones: diferencia chica y difícil de explicar en el tablero.
+- 82 posiciones propias: 28 en las que hay que recapturar (varias, de jugadas bien hechas, para equilibrar) y 54 en las que no. Cada recaptura vale o pierde 13 puntos o más; ninguna queda en el medio.
+- Solo entran las que se explican mirando el tablero: la pieza que recaptura se pierde, había algo más valioso o se suelta otra cosa. Las que solo entiende el motor se sacaron.
+- No se sumó a La rutina: con cinco tipos y seis posiciones, un sexto tipo la volvería previsible.
+- Las partidas analizadas suman hasta 2 y 2.

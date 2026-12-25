@@ -1,6 +1,7 @@
-import { Chess, type Square } from 'chess.js'
+import { Chess, type Move, type Square } from 'chess.js'
 import { toCp, winPercent, type PositionEval } from './analysis'
 import { checkPrize } from './checkMove'
+import { missReason, prize, recaptures } from './recapture'
 import { captures, checks, loose, mates, passTurn, type ScanMode } from './scan'
 
 /** Posiciones de vista rápida sacadas de una partida ya analizada (H68, H69). */
@@ -13,8 +14,10 @@ export interface OwnScan {
   /** Solo en «cuidar», «cobrar» y «jaque»: la mejor jugada y su evaluación, para aceptar otras que también salven. */
   best?: string
   cp?: number
-  /** Solo en «jaque»: tu jaque y lo que sigue. */
+  /** Solo en «jaque» y «recaptura»: la mejor jugada y lo que sigue. */
   line?: string[]
+  /** Solo en «recaptura»: lo que te acaban de comer. */
+  took?: { from: string; square: string; piece: string }
 }
 
 export interface OwnScanInput {
@@ -40,17 +43,36 @@ export function ownScans(mode: ScanMode, { startFen, moves, me, evals }: OwnScan
   const c = new Chess(startFen)
   const yes: OwnScan[] = []
   const no: OwnScan[] = []
+  let last: Move | null = null
   for (const [ply, uci] of moves.entries()) {
     if (yes.length === PER_KIND && no.length === PER_KIND) break
     const fen = c.fen()
     const usable = c.turn() === me && ply >= FIRST_PLY && !c.inCheck()
+    const rival = last
     const m = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] })
+    last = m
     const before = evals[ply]
     const after = evals[ply + 1]
     if (!usable || !before?.best || !after) continue
     const win = winPercent(toCp(before.score))
     const loss = win - winPercent(-toCp(after.score))
     const spot = { ply, fen, san: m.san }
+
+    if (mode === 'recaptura') {
+      if (loss < 15 || !rival?.captured) continue
+      const back = recaptures(fen, rival.to)
+      if (back.length === 0) continue
+      const isMate = 'mate' in before.score && before.score.mate > 0
+      const line = sansOf(fen, before.pv.slice(0, isMate ? 5 : 3))
+      const best = sanOf(fen, before.best)
+      const r = { fen, square: rival.to, best, line }
+      const isBack = back.some((x) => x.san === best)
+      const list = isBack ? no : yes
+      // Solo si lo que pasó se puede explicar mirando el tablero.
+      if (list.length === PER_KIND || missReason(r, m.san) === null || (isBack && !prize(r))) continue
+      list.push({ ...spot, target: isBack ? null : before.best.slice(2, 4), best, cp: toCp(before.score), line, took: { from: rival.from, square: rival.to, piece: rival.captured } })
+      continue
+    }
 
     if (mode === 'jaque') {
       // Solo con jaque bueno: de los que no sirven no hay evaluación guardada.

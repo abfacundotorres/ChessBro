@@ -9,6 +9,7 @@ import { winPercent } from '../../engine/analysis'
 import { isGoodAlternative } from '../../engine/gameCards'
 import { checkSquareOf, sanToFigurine, tryMove, type MoveInput } from '../../engine/game'
 import { checkPrize, explainBadCheck } from '../../engine/checkMove'
+import { goodReason, missReason, trouble } from '../../engine/recapture'
 import { moveOf } from '../../engine/routine'
 import { explainSave, judgeScan, pickCapture, type ScanAnswer } from '../../engine/scan'
 import { ENGINE_CHECK_MS, evaluateWithin } from '../../lib/stockfish'
@@ -19,14 +20,14 @@ import { Stars } from '../../ui/Stars'
 
 const ROUND = 10
 
-interface CheckAnswer extends ScanAnswer {
+interface PlayedAnswer extends ScanAnswer {
   /** Posición que se muestra al corregir y la jugada que llevó ahí. */
   view: { from: string; to: string; fen: string }
   line?: string[]
 }
 
 /** Corrige «¿Tenés un jaque bueno?»: `san` es el jaque jugado, o null si dijo que ninguno sirve. */
-function judgeCheck(scan: Scan, san: string | null, good: boolean): CheckAnswer {
+function judgeCheck(scan: Scan, san: string | null, good: boolean): PlayedAnswer {
   const { line, bait } = scan.check!
   const prize = line[0] ? checkPrize(scan.fen, line) : null
   if (!prize) {
@@ -41,6 +42,22 @@ function judgeCheck(scan: Scan, san: string | null, good: boolean): CheckAnswer 
   const next = prize.kind === 'doblete' || prize.kind === 'despues' ? moveOf(moveOf(view.fen, line[1]!).fen, line[2]!) : null
   return { ok: good, text: lead + prize.text, arrow: next && { from: next.from, to: next.to }, view, line: line.length > 1 ? line : undefined }
 }
+
+/** Corrige «Te comieron, ¿y ahora?». */
+function judgeRecapture(scan: Scan, san: string, good: boolean): PlayedAnswer {
+  const r = { ...scan.recap!, fen: scan.fen }
+  if (good) return { ok: true, text: goodReason(r, san), arrow: null, view: moveOf(scan.fen, san) }
+  const best = sanToFigurine(r.best)
+  const reason = missReason(r, san) ?? 'No perdés nada enseguida, pero el motor ve algo bastante mejor.'
+  const lost = trouble(scan.fen, san)
+  // Si se pierde algo, se ve en el tablero después de tu jugada; si no, se muestra la buena.
+  const seen = lost !== null && reason.endsWith(lost.text)
+  const text = reason.includes(best) || reason.startsWith('Había que') ? reason : `${reason} La mejor era ${best}.`
+  const b = moveOf(scan.fen, r.best)
+  return seen ? { ok: false, text, arrow: { from: lost.from, to: lost.to }, view: moveOf(scan.fen, san) } : { ok: false, text, arrow: { from: b.from, to: b.to }, view: { ...scan.prev!, fen: scan.fen } }
+}
+
+const TOOK: Record<string, string> = { p: 'un peón', n: 'el caballo', b: 'el alfil', r: 'la torre', q: 'la dama' }
 
 /** Vista rápida: tocá la pieza que está suelta o decí que no hay ninguna. */
 export function ScanGame({ game, onExit }: { game: Game; onExit: () => void }) {
@@ -70,8 +87,8 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
   const [right, setRight] = useState(0)
   const [combo, setCombo] = useState(0)
   const [best, setBest] = useState(0)
-  const [answer, setAnswer] = useState<(ScanAnswer & { tapped: string | null; view?: CheckAnswer['view']; line?: string[] }) | null>(null)
-  /** En «jaque»: aviso al jugar algo que no es jaque, o mientras el motor mira. */
+  const [answer, setAnswer] = useState<(ScanAnswer & { tapped: string | null; view?: PlayedAnswer['view']; line?: string[] }) | null>(null)
+  /** En los que se juegan: aviso al jugar algo que no es jaque, o mientras el motor mira. */
   const [note, setNote] = useState<'no-es-jaque' | 'mirando' | null>(null)
   /** Segundo paso de «cuidar»: la jugada para salvar la pieza. `ok` queda en null mientras el motor la mira. */
   const [save, setSave] = useState<{ san: string; fen: string; from: string; to: string; ok: boolean | null; text: string } | null>(null)
@@ -101,7 +118,8 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
 
   function reply(square: string | null) {
     if (answer || note === 'mirando') return
-    if (scan!.mode === 'jaque') return closeCheck(null, false)
+    if (scan!.mode === 'jaque') return close(judgeCheck(scan!, null, false))
+    if (scan!.mode === 'recaptura') return
     // Tocar la pieza que se va a mover vale lo mismo que tocar la casilla de llegada.
     const tapped = scan!.move && square === scan!.move.from ? scan!.move.to : square
     const a = judgeScan(scanFen(scan!), scan!.mode, tapped)
@@ -111,31 +129,33 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
     if (!scan!.save) score(a.ok)
   }
 
-  function closeCheck(san: string | null, good: boolean) {
-    const a = judgeCheck(scan!, san, good)
+  function close(a: PlayedAnswer) {
     setNote(null)
     setAnswer({ ...a, tapped: null })
     void markSeen(scan!.id).catch((e: unknown) => console.error(e))
     score(a.ok)
   }
 
-  function onCheck(m: MoveInput): boolean {
+  function onPlay(m: MoveInput): boolean {
     if (answer || note === 'mirando') return false
     const mv = tryMove(scan!.fen, m)
     if (!mv) return false
-    if (!/[+#]$/.test(mv.san)) {
+    const isCheck = scan!.mode === 'jaque'
+    if (isCheck && !/[+#]$/.test(mv.san)) {
       setNote('no-es-jaque')
       return false
     }
-    const { line, ok, cp } = scan!.check!
-    if (mv.san === line[0] || mv.san.endsWith('#') || ok) closeCheck(mv.san, mv.san === line[0] || mv.san.endsWith('#') || ok!.includes(mv.san))
+    const { ok, cp, best } = isCheck ? { ...scan!.check!, best: scan!.check!.line[0] } : scan!.recap!
+    const finish = (good: boolean) => close(isCheck ? judgeCheck(scan!, mv.san, good) : judgeRecapture(scan!, mv.san, good))
+    if (mv.san === best || mv.san.endsWith('#')) finish(true)
+    else if (ok) finish(ok.includes(mv.san))
     else {
       setNote('mirando')
       void evaluateWithin(mv.fen, 12, ENGINE_CHECK_MS)
-        .then((e) => closeCheck(mv.san, isGoodAlternative(cp ?? 0, e.score, winPercent)))
+        .then((e) => finish(isGoodAlternative(cp ?? 0, e.score, winPercent)))
         .catch((e: unknown) => {
           console.error(e)
-          setNote(null) // sin motor no se puede juzgar: queda para probar otro
+          setNote(null) // sin motor no se puede juzgar: queda para probar otra
         })
     }
     return true
@@ -180,12 +200,12 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
   }
 
   const saving = answer !== null && scan.save !== undefined && save === null
-  const checking = scan.mode === 'jaque'
+  const playing = scan.mode === 'jaque' || scan.mode === 'recaptura'
   const boardFen = answer?.view ? answer.view.fen : save ? save.fen : answer ? scanFen(scan) : scan.fen
   const blue = 'rgba(36, 120, 255, 0.85)'
   const arrow = save ? null : answer ? answer.arrow : scan.move
   const marks: Record<string, 'ok' | 'bad'> = {}
-  if (answer && !save && !checking) {
+  if (answer && !save && !playing) {
     if (answer.tapped && !answer.ok) marks[answer.tapped] = 'bad'
     if (scan.target) marks[scan.target] = 'ok'
   }
@@ -202,7 +222,10 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
             </span>
           )}
         </p>
-        <h1 className="text-lg font-bold leading-tight">{game.question}</h1>
+        <h1 className="text-lg font-bold leading-tight">
+          {scan.recap && `Te comieron ${TOOK[scan.recap.took]} en ${scan.recap.square}. `}
+          {game.question}
+        </h1>
         <p className="text-sm text-muted">{game.hint}</p>
       </header>
       <Board
@@ -211,9 +234,9 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
         orientation={scan.color === 'w' ? 'white' : 'black'}
         lastMove={answer?.view ?? save ?? (answer && scan.move ? scan.move : scan.prev)}
         checkSquare={checkSquareOf(boardFen)}
-        movableColor={saving || (checking && !answer) ? scan.color : null}
-        onMove={checking ? onCheck : onSave}
-        onSquareTap={saving || checking ? undefined : reply}
+        movableColor={saving || (playing && !answer) ? scan.color : null}
+        onMove={playing ? onPlay : onSave}
+        onSquareTap={saving || playing ? undefined : reply}
         marks={marks}
         arrows={arrow ? [{ startSquare: arrow.from, endSquare: arrow.to, color: blue }] : undefined}
       />
@@ -256,9 +279,11 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
       ) : (
         <>
           {note && <p className="text-center text-sm" role="status">{note === 'mirando' ? 'Consultando al motor…' : 'Esa jugada no da jaque. Buscá uno o tocá el botón.'}</p>}
-          <button type="button" className="btn" onClick={() => reply(null)}>
-            {game.none}
-          </button>
+          {game.none && (
+            <button type="button" className="btn" onClick={() => reply(null)}>
+              {game.none}
+            </button>
+          )}
         </>
       )}
     </>

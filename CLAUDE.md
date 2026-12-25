@@ -73,6 +73,7 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - `src/engine/brake.ts` (freno de mano de «Jugar»: cuándo frena, falsas alarmas y conteo; se guarda en `play.brake` de la partida), `engine/hanging.ts` + `features/plan/Hanging.tsx` (medidor de piezas colgadas) y
   `engine/ownScans.ts` + `data/ownScans.ts` (posiciones de los juegos de vista rápida sacadas de tus partidas analizadas, sin motor; `scans.seen` en `settings` evita repetirlas).
 - `src/engine/checkMove.ts` (qué gana un jaque según su línea y por qué otro no sirve) + `content/checkSpots.json` (70 posiciones propias de «¿Tenés un jaque bueno?», modo `jaque` de `ScanGame`; las verifica `content/__tests__/checkSpots.test.ts`). Herramienta: `src/test/checkSpots.test.ts` (`CHECK_IN`, `CHECK_OUT`, `CHECK_SHARD`, `CHECK_N`).
+- `src/engine/recapture.ts` (recapturar, con qué, o algo mejor: motivos calculados desde el tablero) + `content/recaptureSpots.json` (82 posiciones propias de «Te comieron, ¿y ahora?», modo `recaptura` de `ScanGame`; las verifica `content/__tests__/recaptureSpots.test.ts`). Herramienta: `src/test/recapture.test.ts` (`RECAP_IN`, `RECAP_GOOD`, `RECAP_OUT`, `RECAP_SHARD`).
 - `src/features/routine/` (`/rutina`, tarjeta en Hoy: `features/home/RoutineCard.tsx`) + `content/routine.ts` y `routineSpots.json` (con las de `guardSpots` y `checkSpots`, 128 posiciones propias sin pista) + `engine/routine.ts` (qué pregunta faltó, calculado desde el tablero) + `data/routine.ts` (resultados en `settings`). Herramienta: `src/test/routine.test.ts` (`ROUTINE_OUT`, `ROUTINE_SHARD`).
 
 ## Convenciones
@@ -168,3 +169,4 @@ Licencia GPL-3.0-or-later (obligatoria por Stockfish). Deploy en GitHub Pages po
 - [x] H70 «¿Te están por comer algo?» en el medio juego: 63 posiciones propias y un segundo paso, salvar la pieza en el tablero, con la explicación de qué logró tu jugada; las partidas analizadas también suman
 - [x] H71 «La rutina» en Hoy: 6 posiciones propias mezcladas y sin pista (99 en total, más las de tus partidas analizadas); al fallar dice cuál de las tres preguntas lo habría evitado
 - [x] H72 «¿Tenés un jaque bueno?»: 70 posiciones propias (29 con un jaque que ganaba y no se dio, 41 con un jaque que no servía), también en La rutina y con las partidas analizadas
+- [x] H73 «Te comieron, ¿y ahora?»: 82 posiciones propias para decidir si recapturar, con qué pieza, o hacer algo mejor; las partidas analizadas también suman
