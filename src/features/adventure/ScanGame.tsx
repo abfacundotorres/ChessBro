@@ -9,6 +9,7 @@ import { winPercent } from '../../engine/analysis'
 import { isGoodAlternative } from '../../engine/gameCards'
 import { checkSquareOf, sanToFigurine, tryMove, type MoveInput } from '../../engine/game'
 import { checkPrize, explainBadCheck } from '../../engine/checkMove'
+import { explainGift, giftAdvice, type GiftKind } from '../../engine/gift'
 import { goodReason, missReason, trouble } from '../../engine/recapture'
 import { moveOf } from '../../engine/routine'
 import { explainSave, judgeScan, pickCapture, type ScanAnswer } from '../../engine/scan'
@@ -87,6 +88,8 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
   const [right, setRight] = useState(0)
   const [combo, setCombo] = useState(0)
   const [best, setBest] = useState(0)
+  /** Solo en «jugar»: cómo se regalaba el material en las que fallaste. */
+  const [missed, setMissed] = useState<GiftKind[]>([])
   const [answer, setAnswer] = useState<(ScanAnswer & { tapped: string | null; view?: PlayedAnswer['view']; line?: string[] }) | null>(null)
   /** En los que se juegan: aviso al jugar algo que no es jaque, o mientras el motor mira. */
   const [note, setNote] = useState<'no-es-jaque' | 'mirando' | null>(null)
@@ -96,6 +99,7 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
 
   if (!scan) {
     const stars = scanStars(right, round.length)
+    const advice = giftAdvice(missed)
     return (
       <section className="flex flex-col items-center gap-3 rounded-xl bg-surface p-5 text-center" aria-label="Resultado">
         <Guide name={game.guide} size={88} mood={stars > 0 ? 'contento' : 'pensando'} />
@@ -104,6 +108,7 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
         </p>
         <Stars n={stars} className="pop text-3xl" />
         <p className="text-sm text-muted">{best >= 3 ? `Tu mejor racha: ${best} seguidas.` : 'Tomate tu tiempo: acá no corre el reloj.'}</p>
+        {advice && <p className="text-sm font-semibold">{advice}</p>}
         <div className="grid w-full grid-cols-2 gap-2">
           <button type="button" className="btn-primary" onClick={onAgain}>
             Otra ronda
@@ -123,6 +128,11 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
     // Tocar la pieza que se va a mover vale lo mismo que tocar la casilla de llegada.
     const tapped = scan!.move && square === scan!.move.from ? scan!.move.to : square
     const a = judgeScan(scanFen(scan!), scan!.mode, tapped)
+    const gift = scan!.mode === 'jugar' && scan!.target ? explainGift(scan!.fen, scan!.move!.san) : null
+    if (gift) {
+      a.text = gift.text
+      if (!a.ok) setMissed([...missed, gift.kind])
+    }
     setAnswer({ ...a, tapped })
     void markSeen(scan!.id).catch((e: unknown) => console.error(e))
     // Si hay que salvar la pieza, el punto se decide con la jugada.

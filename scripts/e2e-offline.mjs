@@ -253,6 +253,21 @@ await go('/aventura/vista/jugar')
 await page.click('button:has-text("Es segura, la juego")')
 await page.waitForSelector('text=/¡Bien visto!|No era/', { timeout: 10000 })
 check(true, 'aventura: «¿La jugás?» corrige la jugada propuesta')
+// Decir siempre «es segura» falla en todas las que regalan algo: cada una explica cómo.
+let gifts = 0
+let explained = 0
+for (let k = 1; k <= 10; k++) {
+  if (k > 1) {
+    await page.click('button:has-text("Es segura, la juego")')
+    await page.waitForSelector('text=/¡Bien visto!|No era/', { timeout: 10000 })
+  }
+  if (await page.locator('text=No era').count()) {
+    gifts++
+    if (/pieza que moviste|cuidaba|abriste el camino|ya estaba en peligro/.test(await page.locator('section.note-in').innerText())) explained++
+  }
+  await page.click(k === 10 ? 'button:has-text("Ver resultado")' : 'button:has-text("Siguiente")')
+}
+check(gifts >= 3 && explained === gifts, `aventura: «¿La jugás?» dice cómo se regalaba (${explained} de ${gifts})`)
 const boardPieces = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-square]')].flatMap((q) => {
   const p = q.querySelector('[data-piece]')
   return p ? [[q.getAttribute('data-square'), p.getAttribute('data-piece')]] : []

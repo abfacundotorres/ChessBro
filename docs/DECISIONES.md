@@ -1075,3 +1075,11 @@
 - Por eso, en vez de otro juego, un medidor: siete situaciones por partida contra un punto de partida fijo. Es de 150 partidas (75 de cada sitio, anteriores al 24 de diciembre de 2026) analizadas a profundidad 14, igual que la app; las 600 a profundidad 10 dieron casi lo mismo.
 - Se ordena por puntos de probabilidad de ganar perdidos por partida, no por cantidad. Un error puede contar en varias situaciones, así que no se suman.
 - Compara desde 20 partidas nuevas (mira hasta 100) con un margen del 99 %, por ser siete comparaciones. Con 30 partidas, lo que tu jugada regala tendría que bajar de 0,69 a unas 0,25 por partida para notarse. En lo poco frecuente dice «Faltan partidas para saberlo».
+
+## H75 — Cómo se regala material
+- La situación más cara (H74) es la jugada que regala material: 410 casos en las 600 partidas. En 224 (55 %) la pieza movida termina donde la comen (77 de ellas, capturando). El resto pierde algo que quedó atrás: lo que cuidaba (14 %), una línea que se abrió (8 %) u otras causas, como una defensa clavada.
+- Se amplió «¿La jugás?» en vez de sumar otro juego: 162 posiciones, mitad seguras. Ahora hay capturas, y repartidas entre las dos respuestas para que capturar no la delate (`gift.test.ts`).
+- El tipo se calcula en el tablero (`engine/gift.ts`): si lo que se pierde ya estaba en peligro, gana esa explicación. Si no se puede asegurar una causa, no se dice nada.
+- Al terminar la ronda se aconseja solo si hay 2 o más fallas del mismo tipo y ninguna otra empata.
+- El freno de mano de «Jugar» usa la misma explicación. Las posiciones que el freno no reconoce como pieza colgada quedaron afuera, para que los dos digan lo mismo.
+- Las posiciones de partidas analizadas siguen sin capturas: falta decidir con qué criterio elegirlas sin motor.
