@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js'
 import { hashString } from './daily'
 import { sanToFigurine } from './game'
+import { giftOf } from './gift'
 import { feedbackFor } from './playCoach'
 import type { PositionEval } from './analysis'
 import { captures, explainCapture, judgeScan, pickCapture } from './scan'
@@ -49,7 +50,7 @@ export function brakeFor({ fenBefore, played, before, after, seed }: BrakeInput)
   if (error) {
     if (error.kind !== 'hanging' || error.severity === 'inaccuracy' || !after.best) return null
     const cap = pickCapture(fen, 'jugar', after.best.slice(2, 4))
-    if (cap && cap.gain > 0) return { kind: 'real', text: explainCapture(fen, 'jugar', cap) }
+    if (cap && cap.gain > 0) return { kind: 'real', text: `${giftOf(fenBefore, m.san, cap.from, cap.to).how} ${explainCapture(fen, 'jugar', cap)}`.trim() }
     const san = new Chess(fen).move({ from: after.best.slice(0, 2), to: after.best.slice(2, 4), promotion: after.best[4] }).san
     return { kind: 'real', text: `Con ${sanToFigurine(san)} el rival empieza una serie de jugadas que te gana material.` }
   }

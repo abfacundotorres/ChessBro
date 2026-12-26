@@ -18,7 +18,7 @@ describe('freno de mano', () => {
     const b = brakeFor({ fenBefore: ITALIAN, played: 'f3g5', before: ev(30, ['d2d3']), after: ev(-20, ['d7d5']), seed: 'x' })
     expect(b?.kind).not.toBe('real')
     const bad = brakeFor({ fenBefore: ITALIAN, played: 'c4a6', before: ev(30, ['d2d3']), after: ev(350, ['b7a6', 'd2d3', 'd7d6']), seed: 'x' })
-    expect(bad).toEqual({ kind: 'real', text: 'El peón de b7 ataca tu alfil de a6 y nadie lo cuida.' })
+    expect(bad).toEqual({ kind: 'real', text: 'Es la pieza que moviste: fuiste a una casilla atacada. El peón de b7 ataca tu alfil de a6 y nadie lo cuida.' })
   })
   it('las falsas alarmas son solo jugadas seguras, no dependen de reintentar y salen más o menos una de cada ocho', () => {
     const at = (seed: string, played = 'd2d3') => brakeFor({ fenBefore: ITALIAN, played, before: ev(30, ['d2d3']), after: ev(-28, ['f8c5']), seed })
