@@ -36,7 +36,7 @@ const check = (ok, what) => {
 }
 
 const ROUTES = [
-  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/rutina', '/taller', '/aventura', '/aventura/duelo/dama', '/aventura/vista/cuidar', '/aventura/vista/jugar', '/aventura/vista/mate', '/aventura/vista/jaque', '/aventura/vista/recaptura', '/aventura/duelo/final', '/ganadas', '/ganadas/jugar/mate-g7-f6', '/ajustes',
+  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/rutina', '/taller', '/aventura', '/aventura/duelo/dama', '/aventura/vista/cuidar', '/aventura/vista/jugar', '/aventura/vista/mate', '/progreso', '/aventura/vista/jaque', '/aventura/vista/recaptura', '/aventura/duelo/final', '/ganadas', '/ganadas/jugar/mate-g7-f6', '/ajustes',
   '/repertorio', '/repertorio/w-italiana-c3', '/repertorio/repaso', '/plan', '/finales/lucena', '/finales/philidor', '/tablero',
 ]
 
@@ -485,6 +485,33 @@ await sq('d1').click()
 await sq('d8').click()
 await page.waitForSelector('text=Sin soltar la ventaja y sin pistas', { timeout: 20000 })
 check(true, 'rematar: una posición de tus partidas se gana y se reconoce sin ayudas')
+
+// «Qué te cuesta más»: con una partida nueva muestra el punto de partida; con 20 o más, compara. Las copias se borran.
+await go('/progreso')
+await page.waitForSelector('text=/Punto de partida: \\d+ partidas tuyas/', { timeout: 20000 })
+const themeRows = await page.locator('ol > li:has-text("por partida")').count()
+const cloneGames = (n) => page.evaluate((n) => new Promise((res, rej) => {
+  const r = indexedDB.open('chessbro')
+  r.onsuccess = () => {
+    const d = r.result
+    const t = d.transaction('games', 'readwrite')
+    const st = t.objectStore('games')
+    const q = st.get('e2e-g1')
+    q.onsuccess = () => {
+      for (let i = 0; i < Math.abs(n); i++) if (n > 0) st.put({ ...q.result, id: `e2e-copia-${i}` })
+      else st.delete(`e2e-copia-${i}`)
+    }
+    t.oncomplete = () => { d.close(); res(undefined) }
+    t.onerror = () => rej(t.error)
+  }
+  r.onerror = () => rej(r.error)
+}), n)
+await cloneGames(20)
+await page.reload()
+await page.waitForSelector('text=/Tus últimas 2\\d partidas nuevas/', { timeout: 20000 })
+const firstTheme = await page.locator('ol > li:has-text("por partida")').first().innerText()
+check(themeRows === 7 && /Tenías un jaque que ganaba/.test(firstTheme) && /Empeoró/.test(firstTheme), 'progreso: «Qué te cuesta más» compara las partidas nuevas con el punto de partida')
+await cloneGames(-20)
 
 // 5) Lección con mini-juego.
 await go('/lecciones/peones')

@@ -1067,3 +1067,11 @@
 - Solo entran las que se explican mirando el tablero: la pieza que recaptura se pierde, había algo más valioso o se suelta otra cosa. Las que solo entiende el motor se sacaron.
 - No se sumó a La rutina: con cinco tipos y seis posiciones, un sexto tipo la volvería previsible.
 - Las partidas analizadas suman hasta 2 y 2.
+
+## H74 — «Qué te cuesta más»
+- Se buscó si el tiempo explica los errores (747 partidas con reloj, desde la jugada 7, posiciones entre −6 y +6). En la mitad de las derrotas a 3 minutos sobraba más de la mitad del reloj; a 10 minutos, el 83 % (mediana). Pero el rival termina parecido, y el 36 % de los errores se jugó en menos de 4 s con más de un tercio del reloj: el resto, no.
+- Con más tiempo no se ve que falle menos: 19,5 % de error a 10 minutos (149 partidas, casi todas de mayo de 2025) contra 18,3 % a 3 minutos (150, meses después); los márgenes se pisan y las épocas son distintas. Cuando algo propio estaba atacado, falló cerca del 30 % pensando 1 s o 12 s. Pensar más se junta con posiciones difíciles, así que no prueba que no sirva; tampoco alcanza para armar un ejercicio de reloj. No se guardan los relojes.
+- Tampoco cambian los errores según la hora, el color, la cantidad de partidas seguidas ni venir de perder.
+- Por eso, en vez de otro juego, un medidor: siete situaciones por partida contra un punto de partida fijo. Es de 150 partidas (75 de cada sitio, anteriores al 24 de diciembre de 2026) analizadas a profundidad 14, igual que la app; las 600 a profundidad 10 dieron casi lo mismo.
+- Se ordena por puntos de probabilidad de ganar perdidos por partida, no por cantidad. Un error puede contar en varias situaciones, así que no se suman.
+- Compara desde 20 partidas nuevas (mira hasta 100) con un margen del 99 %, por ser siete comparaciones. Con 30 partidas, lo que tu jugada regala tendría que bajar de 0,69 a unas 0,25 por partida para notarse. En lo poco frecuente dice «Faltan partidas para saberlo».
