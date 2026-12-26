@@ -1,0 +1,41 @@
+{
+  "games": 150,
+  "until": 1798038637000,
+  "themes": {
+    "atacada": {
+      "perGame": 0.293,
+      "variance": 0.464,
+      "cost": 10.027
+    },
+    "regalo": {
+      "perGame": 0.687,
+      "variance": 0.713,
+      "cost": 23.687
+    },
+    "gratis": {
+      "perGame": 0.373,
+      "variance": 0.531,
+      "cost": 11.407
+    },
+    "jaque": {
+      "perGame": 0.153,
+      "variance": 0.225,
+      "cost": 8.48
+    },
+    "recaptura": {
+      "perGame": 0.48,
+      "variance": 0.533,
+      "cost": 11.607
+    },
+    "mate": {
+      "perGame": 0.113,
+      "variance": 0.115,
+      "cost": 6.067
+    },
+    "apertura": {
+      "perGame": 1.007,
+      "variance": 1.282,
+      "cost": 22.3
+    }
+  }
+}

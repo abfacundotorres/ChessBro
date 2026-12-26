@@ -192,9 +192,12 @@ export function Games() {
           )}
           {train && (
             <Link to={`/tactica?tema=${train}`} className="btn-primary flex items-center justify-center">
-              Entrenar lo que más te cuesta
+              Entrenar con puzzles
             </Link>
           )}
+          <Link to="/progreso" className="btn flex items-center justify-center">
+            Qué te cuesta más y si mejora
+          </Link>
         </section>
       )}
 

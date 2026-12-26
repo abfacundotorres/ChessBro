@@ -9,6 +9,7 @@ import { StreakChip } from '../../ui/StreakChip'
 import { FOCUS, MIN_GAMES, type Patterns as PatternsData } from '../../engine/patterns'
 import { Diagnosis } from '../home/Diagnosis'
 import { Hanging } from './Hanging'
+import { Themes } from './Themes'
 import { Trend } from './Trend'
 import { IconTile, iconForRoute } from '../../ui/Icon'
 
@@ -100,6 +101,10 @@ export function Progress() {
           ))}
         </ul>
         <p className="mt-3 text-xs text-muted">Además, repasá lo que vence: {input.counts.repReviews} posiciones del repertorio repasadas esta semana.</p>
+      </Details>
+
+      <Details title="Qué te cuesta más" open>
+        <Themes />
       </Details>
 
       <Details title="Tus errores">
