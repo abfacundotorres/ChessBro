@@ -1090,3 +1090,13 @@
 - Son 10 días, seguidos o no: saltear uno no reinicia nada. Cuenta la primera ronda del día; las demás son práctica.
 - Al final compara los primeros 5 días con los últimos 5 y habla de cambio solo desde 2 puntos sobre 10: con 50 posiciones por mitad, menos puede ser suerte. En los juegos con menos de 100 posiciones algunas se repiten, así que la mejora puede ser en parte memoria; por eso el texto remite a las partidas.
 - «Próximo reto» aparece recién con la ronda del foco hecha. En estilo Serio no se muestra, igual que la aventura.
+
+## H77 — «Tu última partida»
+- Motivo: aprender de una partida propia pedía importar, analizar por tandas, abrirla y buscar los errores. Ahora es un toque desde Hoy.
+- Pide a Lichess y Chess.com solo cuando entrás a la pantalla (no al abrir la app). Sin conexión, o a los 20 s, sigue con lo guardado y lo avisa.
+- Ofrece la más nueva sin repasar entre las últimas 10 importadas. Las jugadas contra la app no entran: ya tienen su resumen.
+- Hasta 3 momentos (errores serios, sin imprecisiones), en el orden de la partida. Se acepta cualquier jugada que pierda menos de 10 puntos frente a la mejor, como en el resto de la app.
+- La explicación sale del tablero cuando se ve ahí (la misma cuenta que La rutina); si no, dice cuánto costó y cómo seguía la buena, sin consejos generales que pueden no venir al caso.
+- Al final, una sola situación con su juego: la que más costó en esos momentos.
+- Comentarios de errores: frases que empezaban en minúscula, la «flecha azul» nombrada en pantallas que no la tienen (Taller y Cerrar partidas ganadas) y «pone a salvo», que podía nombrar otra pieza.
+- Mientras analiza se pide que la pantalla no se apague (Wake Lock); si el navegador no lo permite, se analiza igual.

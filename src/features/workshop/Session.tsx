@@ -45,5 +45,21 @@ export function Session(props: SessionProps) {
 function Batch({ items, progress, labels, onAgain, onExit }: SessionProps & { onAgain: () => void }) {
   // La tanda se elige al entrar: el avance que se guarda en el medio no la reordena.
   const [batch] = useState(() => practiceOrder(items, (i) => i.id, progress).slice(0, SESSION))
-  return <Trainer items={batch} labels={labels} onAgain={onAgain} onExit={onExit} />
+  const end = (clean: number) => (
+    <div className="flex flex-col gap-3 rounded-xl bg-surface p-5 text-center">
+      <p className="text-lg font-semibold">
+        {clean} de {batch.length} a la primera
+      </p>
+      <p className="text-sm text-muted">Las que fallaste van a salir primero la próxima vez.</p>
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" className="btn" onClick={onAgain}>
+          Otra tanda
+        </button>
+        <button type="button" className="btn-primary" onClick={onExit}>
+          Listo
+        </button>
+      </div>
+    </div>
+  )
+  return <Trainer items={batch} labels={labels} end={end} />
 }

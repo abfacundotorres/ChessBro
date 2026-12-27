@@ -2,9 +2,10 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type GameRecord } from '../../data/db'
-import { CHESSCOM_USER, LICHESS_USER, getSetting, saveImported, setSetting, summarize } from '../../data/games'
-import { USERNAME_RE, fetchLichessGames, type ImportedGame } from '../../data/lichess'
-import { CHESSCOM_USERNAME_RE, fetchChesscomGames } from '../../data/chesscom'
+import { CHESSCOM_USER, LICHESS_USER, getSetting, setSetting, summarize } from '../../data/games'
+import { USERNAME_RE } from '../../data/lichess'
+import { CHESSCOM_USERNAME_RE } from '../../data/chesscom'
+import { importGames } from '../../data/importGames'
 import { KIND_LABELS, KIND_TRAINING, type ErrorKind } from '../../engine/analysis'
 import { formatDayMonth, toDateStr } from '../../engine/dates'
 import { runAnalysis } from './runAnalysis'
@@ -20,10 +21,6 @@ const SOURCE: Record<string, string> = { lichess: 'Lichess', chesscom: 'Chess.co
 /** Cuántas partidas se analizan por tanda (cada una tarda un par de minutos en un celular). */
 const BATCH = 5
 
-function errText(e: unknown, site: string): string {
-  return e instanceof Error && e.name !== 'TypeError' ? e.message : `Sin conexión con ${site}. Probá más tarde.`
-}
-
 export function Games() {
   const lichess = useLiveQuery(() => getSetting(LICHESS_USER), [], undefined)
   const chesscom = useLiveQuery(() => getSetting(CHESSCOM_USER), [], undefined)
@@ -38,23 +35,7 @@ export function Games() {
   async function onImport(users: { lichess: string | null; chesscom: string | null }) {
     setBusy(true)
     setMsg(null)
-    const notes: string[] = []
-    let fresh = 0
-    let found = 0
-    const jobs: [string, string | null, (u: string) => Promise<ImportedGame[]>][] = [
-      ['Lichess', users.lichess, (u) => fetchLichessGames(u, 20)],
-      ['Chess.com', users.chesscom, (u) => fetchChesscomGames(u, 20)],
-    ]
-    for (const [site, user, fetcher] of jobs) {
-      if (!user) continue
-      try {
-        const list = await fetcher(user)
-        found += list.length
-        fresh += await saveImported(list)
-      } catch (e) {
-        notes.push(`${site}: ${errText(e, site)}`)
-      }
-    }
+    const { found, fresh, notes } = await importGames(users)
     const base = found === 0 ? 'No encontré partidas blitz, rápidas o clásicas.' : fresh === 0 ? 'No hay partidas nuevas.' : fresh === 1 ? '1 partida nueva.' : `${fresh} partidas nuevas.`
     setMsg(notes.length === 0 ? base : [found > 0 ? base : '', ...notes].filter(Boolean).join(' '))
     setBusy(false)
@@ -150,6 +131,11 @@ export function Games() {
         </button>
       </header>
       {msg && <p aria-live="polite">{msg}</p>}
+      {!batch && (
+        <Link to="/partidas/repaso" className="btn-primary flex items-center justify-center">
+          Repasar la última
+        </Link>
+      )}
 
       {batch ? (
         <section className="flex flex-col gap-2 rounded-xl bg-surface p-4 text-sm">

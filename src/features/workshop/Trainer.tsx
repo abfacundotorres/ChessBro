@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Board } from '../../ui/Board'
 import { Speak } from '../../ui/Speak'
@@ -42,8 +42,18 @@ export const LEAD_LABELS: TrainerLabels = { prompt: 'Vas ganando. Encontrá una 
 
 type Phase = 'play' | 'checking' | 'usual' | 'wrong' | 'solved'
 
+interface TrainerProps {
+  items: TrainerItem[]
+  labels: TrainerLabels
+  /** Dónde se guarda cada resultado; por defecto, en el avance del Taller. */
+  save?: (id: string, ok: boolean) => void
+  /** Pantalla final, con cuántas salieron a la primera. */
+  end: (clean: number) => ReactNode
+}
+const saveToWorkshop = (id: string, ok: boolean) => void recordWorkshop(id, ok, toDateStr(new Date())).catch((e: unknown) => console.error(e))
+
 /** Una posición por vez: encontrá una jugada mejor que la que venís haciendo. */
-export function Trainer({ items, labels, onAgain, onExit }: { items: TrainerItem[]; labels: TrainerLabels; onAgain: () => void; onExit: () => void }) {
+export function Trainer({ items, labels, save: store = saveToWorkshop, end }: TrainerProps) {
   const [i, setI] = useState(0)
   const [phase, setPhase] = useState<Phase>('play')
   const [failed, setFailed] = useState(false)
@@ -53,30 +63,13 @@ export function Trainer({ items, labels, onAgain, onExit }: { items: TrainerItem
   const recorded = useRef<Set<string>>(new Set())
   const item = items[i]
 
-  if (!item) {
-    return (
-      <div className="flex flex-col gap-3 rounded-xl bg-surface p-5 text-center">
-        <p className="text-lg font-semibold">
-          {clean} de {items.length} a la primera
-        </p>
-        <p className="text-sm text-muted">Las que fallaste van a salir primero la próxima vez.</p>
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" className="btn" onClick={onAgain}>
-            Otra tanda
-          </button>
-          <button type="button" className="btn-primary" onClick={onExit}>
-            Listo
-          </button>
-        </div>
-      </div>
-    )
-  }
+  if (!item) return end(clean)
 
   function save(ok: boolean) {
     if (recorded.current.has(item!.id)) return
     recorded.current.add(item!.id)
     if (ok) setClean((c) => c + 1)
-    void recordWorkshop(item!.id, ok, toDateStr(new Date())).catch((e: unknown) => console.error(e))
+    store(item!.id, ok)
   }
   function solve(mv: { san: string; fen: string }) {
     setPlayed(mv)

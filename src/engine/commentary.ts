@@ -94,7 +94,9 @@ function factsOf(e: MoveError): Facts | null {
       const c = new Chess(e.fenBefore)
       const m = c.move(squareOf(e.bestUci))
       const remaining = threats(c, me)
-      const saves = threatsBefore.length > 0 && remaining.length < threatsBefore.length ? threatsBefore[0]! : null
+      // La pieza que de verdad dejó de estar en peligro (la que se fue de ahí, o la que quedó cuidada).
+      const still = new Set(remaining.map((t) => t.square))
+      const saves = remaining.length < threatsBefore.length ? (threatsBefore.find((t) => !still.has(t.square === m.from ? m.to : t.square)) ?? null) : null
       const backRank = me === 'w' ? '1' : '8'
       best = {
         piece: m.piece,
@@ -173,11 +175,12 @@ function what(e: MoveError, f: Facts | null, seed: number): string {
     fact.push(`Enrocar ${f.castle} acá no era lo que pedía la posición.`, `El enroque ${f.castle} quedó fuera de tiempo: había algo más urgente.`)
   } else {
     const by = f ? `${the(f.piece)} a ${f.to}` : san
+    const By = f ? by[0]!.toUpperCase() + by.slice(1) : san
     const generic: Record<string, string[]> = {
       missedTactic: [`Había una jugada forzada (jaque o captura) que ganaba algo, y no la jugaste.`, `Acá existía una táctica: una captura o un jaque que cambiaba la partida.`],
-      opening: [`En la apertura cada jugada tiene que sumar: ${by} no suma lo suficiente.`, `${by} no ayuda a desarrollar ni a controlar el centro.`],
-      endgame: [`En los finales un solo tiempo cuenta, y acá se perdió uno.`, `${by} no es lo más preciso en este final.`],
-      positional: [`No pierde material de inmediato, pero tu posición queda un poco peor.`, `${by} deja una posición menos cómoda que la que había.`],
+      opening: [`En la apertura cada jugada tiene que sumar: ${by} no suma lo suficiente.`, `${By} no ayuda a desarrollar ni a controlar el centro.`],
+      endgame: [`En los finales un solo tiempo cuenta, y acá se perdió uno.`, `${By} no es lo más preciso en este final.`],
+      positional: [`No pierde material de inmediato, pero tu posición queda un poco peor.`, `${By} deja una posición menos cómoda que la que había.`],
       hanging: [`Dejaste material al alcance del rival.`, `Esa jugada regala algo de material.`],
     }
     fact.push(...(generic[e.kind] ?? generic.positional!))
@@ -208,7 +211,7 @@ function why(e: MoveError, f: Facts | null, seed: number): string {
 }
 
 // ───────────── ¿Qué debí jugar? ─────────────
-function best(e: MoveError, f: Facts | null, seed: number): string {
+function best(e: MoveError, f: Facts | null, seed: number, onBoard = true): string {
   const b = fig(e.bestSan)
   const intro = pick(e, seed, 'bi', [`La mejor era ${b}.`, `Lo que sugiere el motor es ${b}.`, `Tu mejor opción: ${b}.`, `En esa posición convenía ${b}.`])
   const why: string[] = []
@@ -223,6 +226,7 @@ function best(e: MoveError, f: Facts | null, seed: number): string {
     if (x.develops) why.push('saca una pieza que seguía en casa')
   }
   const detail = why.length > 0 ? ` ${pick(e, seed, 'bd', ['Esa jugada', 'Con ella', 'Fijate que'])} ${why.join(' y ')}.` : ''
+  if (!onBoard) return `${intro}${detail}`
   const tail = pick(e, seed, 'bt', ['Mirá la flecha azul en el tablero.', 'Está marcada en azul sobre el tablero.', 'Probá ver por qué es mejor: movela mentalmente antes de seguir.', ''])
   return `${intro}${detail} ${tail}`.replace(/\s+/g, ' ').trim()
 }
@@ -268,7 +272,10 @@ export function coachAnswer(e: MoveError, topic: Topic, seed = 0): string {
   }
 }
 
-/** Explicación corta y completa (qué pasó, por qué y qué jugar). */
-export function explainError(e: MoveError, seed = 0): string {
-  return [coachAnswer(e, 'what', seed), coachAnswer(e, 'why', seed), coachAnswer(e, 'best', seed)].join(' ')
+/** La mejor jugada y lo que hace a simple vista (captura, jaque, salva una pieza…), sin consejos generales. */
+export const bestMoveText = (e: MoveError): string => best(e, factsOf(e), 0, false)
+
+/** Explicación corta y completa (qué pasó, por qué y qué jugar). `onBoard`: si la pantalla marca la mejor jugada con una flecha. */
+export function explainError(e: MoveError, seed = 0, onBoard = true): string {
+  return [coachAnswer(e, 'what', seed), coachAnswer(e, 'why', seed), best(e, factsOf(e), seed, onBoard)].join(' ')
 }

@@ -23,6 +23,7 @@ const Lessons = lazy(() => import('./features/lessons/Lessons').then((m) => ({ d
 const LessonView = lazy(() => import('./features/lessons/LessonView').then((m) => ({ default: m.LessonView })))
 const EndgamePlay = lazy(() => import('./features/endgames/EndgamePlay').then((m) => ({ default: m.EndgamePlay })))
 const Games = lazy(() => import('./features/games/Games').then((m) => ({ default: m.Games })))
+const LastGame = lazy(() => import('./features/games/LastGame').then((m) => ({ default: m.LastGame })))
 const GameDetail = lazy(() => import('./features/games/GameDetail').then((m) => ({ default: m.GameDetail })))
 const FreeBoard = lazy(() => import('./features/board/FreeBoard').then((m) => ({ default: m.FreeBoard })))
 const Openings = lazy(() => import('./features/openings/Openings').then((m) => ({ default: m.Openings })))
@@ -76,6 +77,7 @@ function RoutedScreens() {
         <Route path="/misiones/:id" element={<Missions />} />
         <Route path="/misiones/g/:gameId/:ply" element={<Missions />} />
         <Route path="/partidas" element={<Games />} />
+        <Route path="/partidas/repaso" element={<LastGame />} />
         <Route path="/partidas/:id" element={<GameDetail />} />
         <Route path="/tablero" element={<FreeBoard />} />
         <Route path="/ajustes" element={<Settings />} />
