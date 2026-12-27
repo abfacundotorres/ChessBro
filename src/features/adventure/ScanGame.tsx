@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom'
 import type { ScanGame as Game } from '../../content/adventure'
 import { scanFen, scanRound, type Scan } from '../../content/scans'
 import { recordAdventure } from '../../data/adventure'
+import { recordFocus } from '../../data/focus'
 import { loadRound, markSeen } from '../../data/ownScans'
 import { scanStars } from '../../engine/duel'
+import { toDateStr } from '../../engine/dates'
 import { winPercent } from '../../engine/analysis'
 import { isGoodAlternative } from '../../engine/gameCards'
 import { checkSquareOf, sanToFigurine, tryMove, type MoveInput } from '../../engine/game'
@@ -177,6 +179,7 @@ function Play({ game, round, onAgain, onExit }: { game: Game; round: Scan[]; onA
     setBest(Math.max(best, c))
     if (ok) setRight(right + 1)
     if (i + 1 === round.length) {
+      void recordFocus(game.mode, right + (ok ? 1 : 0), round.length, toDateStr(new Date())).catch((e: unknown) => console.error(e))
       const stars = scanStars(right + (ok ? 1 : 0), round.length)
       if (stars > 0) void recordAdventure(`s:${game.mode}`, stars).catch((e: unknown) => console.error(e))
     }

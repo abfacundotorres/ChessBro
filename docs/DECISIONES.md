@@ -1083,3 +1083,10 @@
 - Al terminar la ronda se aconseja solo si hay 2 o más fallas del mismo tipo y ninguna otra empata.
 - El freno de mano de «Jugar» usa la misma explicación. Las posiciones que el freno no reconoce como pieza colgada quedaron afuera, para que los dos digan lo mismo.
 - Las posiciones de partidas analizadas siguen sin capturas: falta decidir con qué criterio elegirlas sin motor.
+
+## H76 — «Tu foco»
+- Motivo: hay más material del que entra en 2 a 5 horas por semana, y «Próximo reto» elegía por estrellas, no por lo que más cuesta. Se ordena lo que hay en vez de sumar otro juego.
+- El foco sale de «Qué te cuesta más» (partidas nuevas si hay 20 o más; si no, el punto de partida), entre las situaciones con juego de vista rápida. Las aperturas quedan en el Taller.
+- Son 10 días, seguidos o no: saltear uno no reinicia nada. Cuenta la primera ronda del día; las demás son práctica.
+- Al final compara los primeros 5 días con los últimos 5 y habla de cambio solo desde 2 puntos sobre 10: con 50 posiciones por mitad, menos puede ser suerte. En los juegos con menos de 100 posiciones algunas se repiten, así que la mejora puede ser en parte memoria; por eso el texto remite a las partidas.
+- «Próximo reto» aparece recién con la ronda del foco hecha. En estilo Serio no se muestra, igual que la aventura.
