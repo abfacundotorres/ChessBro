@@ -395,7 +395,26 @@ await page.waitForSelector('text=/te dan mate: tu rey|No hay mate en una:/', { t
 check(true, 'aventura: «¿Te dan mate?» explica el mate o el jaque')
 await go('/')
 await page.waitForSelector('a:has-text("Próximo reto")', { timeout: 10000 })
-check(true, 'hoy: muestra el próximo reto de la aventura')
+check(true, 'hoy: con el foco del día hecho, muestra el próximo reto de la aventura')
+// «Tu foco»: la ronda de «¿La jugás?» de antes contó como el primer día. Con diez días, muestra el resultado y pasa al siguiente.
+await page.waitForSelector('a:has-text("Tu foco"):has-text("Día 1 de 10 ✓"):has-text("¿La jugás?")', { timeout: 5000 })
+await page.evaluate(() => new Promise((res, rej) => {
+  const r = indexedDB.open('chessbro')
+  r.onsuccess = () => {
+    const d = r.result
+    const t = d.transaction('settings', 'readwrite')
+    t.objectStore('settings').put({ key: 'focus', value: JSON.stringify({ theme: 'regalo', past: [], days: [4, 5, 5, 6, 5, 7, 8, 7, 8, 8].map((right, i) => ({ date: `2026-01-${10 + i}`, right, of: 10 })) }) })
+    t.oncomplete = () => { d.close(); res(undefined) }
+    t.onerror = () => rej(t.error)
+  }
+  r.onerror = () => rej(r.error)
+}))
+await page.reload()
+await page.waitForSelector('text=Mejoraste: pasaste de 5,0 a 7,6', { timeout: 10000 })
+await page.click('button:has-text("Empezar el siguiente foco")')
+await page.waitForSelector('a:has-text("Tu foco"):has-text("Día 1 de 10")', { timeout: 10000 })
+const nextTitle = await page.locator('a:has-text("Tu foco")').innerText()
+check(!/La jugás/.test(nextTitle), 'hoy: el foco cuenta un día por ronda, muestra el resultado y propone otro')
 
 // Partidas ganadas: el ahogado se reconoce y una jugada que mantiene la ventaja resuelve.
 await go('/ganadas?serie=cierre')

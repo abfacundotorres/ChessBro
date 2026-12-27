@@ -15,7 +15,7 @@ import { RoutineCard } from './RoutineCard'
 import { toDateStr } from '../../engine/dates'
 
 /** Aparte: así Hoy no arrastra las posiciones de la aventura en el arranque. */
-const NextChallenge = lazy(() => import('./NextChallenge').then((m) => ({ default: m.NextChallenge })))
+const FocusCard = lazy(() => import('./FocusCard').then((m) => ({ default: m.FocusCard })))
 
 /** Aperturas con líneas a fondo: las únicas que sirven para «apertura del día» (las genéricas no tienen nada para entrenar). */
 /** Aperturas sin líneas a fondo (un test fija esta lista); así Hoy no arrastra las 88 líneas en el arranque. */
@@ -89,7 +89,7 @@ export function Home() {
 
       {juego && (
         <Suspense fallback={null}>
-          <NextChallenge today={today} />
+          <FocusCard today={today} />
         </Suspense>
       )}
 
