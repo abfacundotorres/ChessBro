@@ -6,7 +6,7 @@ const e: MoveError = { ply: 17, san: 'Na5', bestUci: 'f8e7', bestSan: 'Be7', sev
 
 it('no arranca frases en minúscula y habla de la flecha solo donde la hay', () => {
   const kinds = ['opening', 'endgame', 'positional', 'hanging', 'missedTactic'] as const
-  const texts = kinds.flatMap((kind) => Array.from({ length: 30 }, (_, s) => [explainError({ ...e, kind }, s), explainError({ ...e, kind }, s, false)] as const))
+  const texts = kinds.flatMap((kind) => Array.from({ length: 30 }, (_, s) => [explainError({ ...e, kind }, { seed: s }), explainError({ ...e, kind }, { seed: s, onBoard: false })] as const))
   for (const t of texts.flat()) expect(t).not.toMatch(/[.!?] (el|la) (peón|caballo|alfil|torre|dama|rey) a /)
   expect(texts.some(([withArrow]) => /flecha azul|en azul/.test(withArrow))).toBe(true)
   for (const [, plain] of texts) expect(plain).not.toMatch(/flecha|azul|antes de seguir/)

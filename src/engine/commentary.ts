@@ -1,6 +1,7 @@
 import { Chess, type Move, type PieceSymbol, type Square } from 'chess.js'
 import type { MoveError } from './analysis'
 import { sanToFigurine } from './game'
+import { goodLine, seenReason, type ErrorLines } from './seen'
 
 /**
  * Comentarios de errores con aspecto de conversación. NO es un modelo de lenguaje: son plantillas con muchas
@@ -147,7 +148,7 @@ const fig = sanToFigurine
 const attackedBy = (t: Threat) => (t.undefended ? 'sin ninguna defensa' : `por ${a(t.attacker)}, que vale menos`)
 
 // ───────────── ¿Qué pasó? ─────────────
-function what(e: MoveError, f: Facts | null, seed: number): string {
+function what(e: MoveError, f: Facts | null, seed: number, withFact = true): string {
   const san = fig(e.san)
   const opener = {
     blunder: [`Ojo: tu ${san} fue un error grave.`, `Acá se complicó la partida: ${san} fue un error grave.`, `Este fue un momento clave: ${san} es un error grave.`, `Tu ${san} cambió el rumbo de la partida, y no para bien: error grave.`],
@@ -159,6 +160,7 @@ function what(e: MoveError, f: Facts | null, seed: number): string {
   const fact: string[] = []
   if (e.kind === 'allowedMate') fact.push(`Después de esa jugada el rival tiene mate forzado.`, `${san} le abre al rival un mate que ya no se puede evitar.`, `Con ${san} el rey queda en una red de mate.`)
   else if (e.kind === 'missedMate') fact.push(`Tenías mate forzado en esta posición y no lo jugaste.`, `Había mate y se pasó: les pasa a todos, y se entrena.`, `La posición tenía un mate; ${san} lo dejó escapar.`)
+  else if (e.kind === 'missedTactic') fact.push(`Había una captura o un jaque que te daba ventaja, y no lo jugaste.`, `Acá existía una táctica: una captura o un jaque que cambiaba la partida.`)
   else if (f?.exposed) {
     const x = f.exposed
     fact.push(
@@ -170,22 +172,21 @@ function what(e: MoveError, f: Facts | null, seed: number): string {
     const x = f.ignored
     fact.push(`Ya tenías ${the(x.type)} en ${x.square} bajo ataque y ${san} no lo resolvió.`, `La amenaza sobre ${the(x.type)} en ${x.square} ya existía antes de tu jugada, y siguió ahí.`)
   } else if (f?.captured) {
-    fact.push(`Capturaste ${a(f.captured)} en ${f.to}, pero la captura te costó más de lo que ganaste.`, `La captura en ${f.to} parecía tentadora, pero había algo mejor.`)
+    fact.push(`Capturaste ${a(f.captured)} en ${f.to}, pero no era lo mejor.`, `La captura en ${f.to} parecía tentadora, pero había algo mejor.`)
   } else if (f?.castle) {
     fact.push(`Enrocar ${f.castle} acá no era lo que pedía la posición.`, `El enroque ${f.castle} quedó fuera de tiempo: había algo más urgente.`)
   } else {
     const by = f ? `${the(f.piece)} a ${f.to}` : san
     const By = f ? by[0]!.toUpperCase() + by.slice(1) : san
     const generic: Record<string, string[]> = {
-      missedTactic: [`Había una jugada forzada (jaque o captura) que ganaba algo, y no la jugaste.`, `Acá existía una táctica: una captura o un jaque que cambiaba la partida.`],
-      opening: [`En la apertura cada jugada tiene que sumar: ${by} no suma lo suficiente.`, `${By} no ayuda a desarrollar ni a controlar el centro.`],
+      opening: [`En la apertura cada jugada tiene que sumar: ${by} no suma lo suficiente.`, `Todavía estabas en la apertura, y había algo mejor para hacer.`],
       endgame: [`En los finales un solo tiempo cuenta, y acá se perdió uno.`, `${By} no es lo más preciso en este final.`],
       positional: [`No pierde material de inmediato, pero tu posición queda un poco peor.`, `${By} deja una posición menos cómoda que la que había.`],
       hanging: [`Dejaste material al alcance del rival.`, `Esa jugada regala algo de material.`],
     }
     fact.push(...(generic[e.kind] ?? generic.positional!))
   }
-  parts.push(pick(e, seed, 'fact', fact))
+  if (withFact) parts.push(pick(e, seed, 'fact', fact))
 
   if (e.severity !== 'inaccuracy' && e.kind !== 'allowedMate') {
     const n = Math.round(e.winLoss)
@@ -198,16 +199,19 @@ function what(e: MoveError, f: Facts | null, seed: number): string {
 const WHY: Record<MoveError['kind'], string[]> = {
   allowedMate: ['Un mate no se puede arreglar después: por eso lo primero siempre es mirar los jaques del rival.', 'Cuando el rey no tiene casillas libres, un solo jaque alcanza. Revisá las salidas de tu rey antes de mover.', 'Los mates se arman con pocas piezas: dama, torre o un caballo bien ubicados. Contá cuántas del rival apuntan a tu rey.'],
   missedMate: ['Un mate vale más que cualquier ventaja de material: termina la partida.', 'Si hay jaques, probalos todos: a veces el mate está en el menos obvio.', 'Ganar material cuando había mate es ganar una partida larga en lugar de una corta.'],
-  hanging: ['Una pieza atacada y sin protección se pierde sin que el rival tenga que pensar nada.', 'En ajedrez el material es la base de todo: cada pieza regalada es una ventaja menos.', 'Entre dos piezas atacadas, el rival siempre se lleva la que quedó sin defensa.'],
-  missedTactic: ['Las tácticas aparecen cuando hay jaques, capturas o amenazas; si no las buscás, pasan de largo.', 'Con una táctica una sola jugada cambia la evaluación entera. Es lo que más rendimiento da entrenar.', 'La jugada que ganaba era forzada: el rival no tenía buena respuesta. Eso es lo que hay que aprender a ver.'],
-  opening: ['En la apertura el objetivo es desarrollar, ocupar el centro y enrocar. Cada tiempo que perdés lo aprovecha el rival.', 'Mover la misma pieza dos veces o sacar la dama temprano regala tiempo.', 'Una apertura desordenada se paga más adelante con piezas mal ubicadas.'],
-  endgame: ['En el final cada tiempo vale oro: una jugada de más o de menos define quién gana la carrera.', 'En los finales el rey es una pieza activa: hay que acercarlo al centro y a los peones.', 'Los peones pasados mandan en el final. Un tiempo perdido puede dejar pasar uno.'],
-  positional: ['No se pierde nada a la vista, pero la posición queda con piezas peor ubicadas o un peón débil.', 'Estas jugadas "tranquilas" son las más difíciles de ver: el costo aparece varias jugadas después.', 'Una pieza activa vale más que una pasiva; acá la elegida quedó menos útil.'],
+  hanging: ['Perder una pieza por nada suele pesar más que cualquier plan.', 'En ajedrez el material es la base de todo: cada pieza regalada es una ventaja menos.'],
+  missedTactic: ['Las tácticas aparecen cuando hay jaques, capturas o amenazas; si no las buscás, pasan de largo.', 'La mejor jugada era un jaque o una captura: por eso conviene mirarlos todos antes de decidir.'],
+  opening: ['En la apertura el objetivo es desarrollar, ocupar el centro y enrocar.', 'No se ve en una sola jugada: compará qué hace la tuya y qué hace la mejor.'],
+  endgame: ['En el final cada tiempo vale oro: una jugada de más o de menos puede cambiar el resultado.', 'En los finales queda poco material, así que una diferencia chica alcanza para ganar o perder.'],
+  positional: ['No se ve en una sola jugada: el costo aparece unas jugadas después.', 'Es de los errores más difíciles de ver, porque no hay una respuesta inmediata que lo castigue.'],
 }
-function why(e: MoveError, f: Facts | null, seed: number): string {
-  const out = [pick(e, seed, 'why', WHY[e.kind])]
-  if (f?.exposed && e.kind === 'hanging') out.push(pick(e, seed, 'why2', ['Cuando una pieza queda en la mira, el rival no necesita ningún plan: solo la captura.', 'La pregunta clave es siempre: "¿qué le estoy dejando al rival?".']))
-  return out.join(' ')
+function why(e: MoveError, seed: number, lines?: ErrorLines): string {
+  const seen = seenReason(e, lines)
+  if (seen) return seen
+  const good = goodLine(e, lines)
+  // Tras un enroque, el consejo de «enrocar» se contradice con el error.
+  const list = e.kind === 'opening' && e.san.startsWith('O-O') ? WHY.opening.slice(1) : WHY[e.kind]
+  return `${pick(e, seed, 'why', list)}${good && e.kind !== 'allowedMate' ? ` La línea buena seguía así: ${good}.` : ''}`
 }
 
 // ───────────── ¿Qué debí jugar? ─────────────
@@ -255,14 +259,14 @@ function avoid(e: MoveError, _f: Facts | null, seed: number): string {
   return `${pick(e, seed, 'a1', AVOID[e.kind])} ${pick(e, seed, 'a2', ['Con práctica esto se vuelve un hábito.', 'No hace falta pensar más tiempo, sino mirar lo correcto.', 'Es un error muy común en este nivel, y se corrige.', 'Lo bueno es que ya lo detectaste: eso es la mitad del trabajo.'])}`
 }
 
-/** Respuesta a una pregunta sobre un error. `seed` cambia la redacción. */
-export function coachAnswer(e: MoveError, topic: Topic, seed = 0): string {
+/** Respuesta a una pregunta sobre un error. `seed` cambia la redacción; `lines`, si se conocen, dan motivos más concretos. */
+export function coachAnswer(e: MoveError, topic: Topic, seed = 0, lines?: ErrorLines): string {
   const f = factsOf(e)
   switch (topic) {
     case 'what':
       return what(e, f, seed)
     case 'why':
-      return why(e, f, seed)
+      return why(e, seed, lines)
     case 'best':
       return best(e, f, seed)
     case 'rival':
@@ -275,7 +279,14 @@ export function coachAnswer(e: MoveError, topic: Topic, seed = 0): string {
 /** La mejor jugada y lo que hace a simple vista (captura, jaque, salva una pieza…), sin consejos generales. */
 export const bestMoveText = (e: MoveError): string => best(e, factsOf(e), 0, false)
 
-/** Explicación corta y completa (qué pasó, por qué y qué jugar). `onBoard`: si la pantalla marca la mejor jugada con una flecha. */
-export function explainError(e: MoveError, seed = 0, onBoard = true): string {
-  return [coachAnswer(e, 'what', seed), coachAnswer(e, 'why', seed), best(e, factsOf(e), seed, onBoard)].join(' ')
+/**
+ * Explicación corta y completa (qué pasó, por qué y qué jugar). Si el motivo se ve en el tablero, va ese y nada más.
+ * `onBoard`: si la pantalla marca la mejor jugada con una flecha.
+ */
+export function explainError(e: MoveError, { seed = 0, onBoard = true, lines }: { seed?: number; onBoard?: boolean; lines?: ErrorLines } = {}): string {
+  const f = factsOf(e)
+  const seen = seenReason(e, lines)
+  const bestText = best(e, f, seed, onBoard)
+  if (!seen) return [what(e, f, seed), why(e, seed, lines), bestText].join(' ')
+  return [what(e, f, seed, false), seen, seen.includes(fig(e.bestSan)) ? '' : bestText].filter(Boolean).join(' ')
 }

@@ -578,6 +578,16 @@ const kept = await page.locator('[aria-label="Con qué quedarte"]').innerText()
 check(/0 de 1 a la primera/.test(kept) && /Tu jugada regala material/.test(kept), 'última partida: se rejuega el error y dice con qué quedarse')
 await go('/')
 await page.waitForSelector('text=Hoy ya repasaste una', { timeout: 10000 })
+// Cargar un PGN sin conexión: entra la partida del usuario y repetir el archivo no la duplica.
+await go('/partidas')
+await page.click('summary:has-text("Traer desde un archivo")')
+const pgnFile = { name: 'partidas.pgn', mimeType: 'application/x-chess-pgn', buffer: Buffer.from('[Event "rated blitz game"]\n[Site "https://lichess.org/e2epgn01"]\n[White "e2e-usuario"]\n[Black "Rival PGN"]\n[Result "1-0"]\n[UTCDate "2026.01.02"]\n[UTCTime "10:00:00"]\n[TimeControl "180+0"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 1-0\n') }
+await page.setInputFiles('input[type=file]', pgnFile)
+await page.waitForSelector('text=1 partida nueva.', { timeout: 10000 })
+await page.waitForSelector('text=vs Rival PGN', { timeout: 10000 })
+await page.setInputFiles('input[type=file]', pgnFile)
+await page.waitForSelector('text=No hay partidas nuevas en el archivo.', { timeout: 10000 })
+check((await page.locator('text=vs Rival PGN').count()) === 1, 'partidas: carga un archivo PGN sin conexión y no repite')
 check(true, 'hoy: la última partida queda marcada como repasada')
 
 // 5) Lección con mini-juego.

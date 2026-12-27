@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { coachAnswer, TOPICS, type Topic } from '../../engine/commentary'
 import type { MoveError } from '../../engine/analysis'
+import type { ErrorLines } from '../../engine/seen'
 import { FOCUS } from '../../engine/patterns'
 import { lessonById } from '../../content/lessons'
 import { styledLesson } from '../../content/styled'
@@ -9,7 +10,7 @@ import { useStyle } from '../../data/style'
 import { Speak } from '../../ui/Speak'
 
 /** Conversación sobre un error: arranca con "¿Qué pasó?" y vas preguntando lo que quieras. Reiniciar con `key`. */
-export function Coach({ error }: { error: MoveError }) {
+export function Coach({ error, lines }: { error: MoveError; lines?: ErrorLines }) {
   const [shown, setShown] = useState<Topic[]>(['what'])
   const [seed, setSeed] = useState(0)
   const rest = TOPICS.filter((t) => !shown.includes(t.key))
@@ -23,8 +24,8 @@ export function Coach({ error }: { error: MoveError }) {
         <div key={k} className="flex flex-col gap-2">
           {i > 0 && <p className="self-end rounded-2xl bg-accent px-3 py-1.5 text-xs text-white">{TOPICS.find((t) => t.key === k)!.label}</p>}
           <div className="flex flex-col gap-2 rounded-2xl bg-surface p-3">
-            <p>{coachAnswer(error, k, seed)}</p>
-            <Speak text={coachAnswer(error, k, seed)} auto={i === shown.length - 1} />
+            <p>{coachAnswer(error, k, seed, lines)}</p>
+            <Speak text={coachAnswer(error, k, seed, lines)} auto={i === shown.length - 1} />
           </div>
         </div>
       ))}

@@ -39,7 +39,7 @@ function mineItem(w: WorkshopItem): TrainerItem {
     alt: [],
     bestCp: w.bestCp,
     usual: w.played,
-    why: explainError(e, 0, false),
+    why: explainError(e, { onBoard: false }),
     link: { to: `/partidas/${encodeURIComponent(w.gameId)}?ply=${e.ply}`, label: 'Ver la partida' },
   }
 }
