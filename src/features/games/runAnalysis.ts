@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js'
 import type { PositionEval } from '../../engine/analysis'
 import { getEngine } from '../../lib/stockfish'
+import { keepAwake } from '../../lib/wakeLock'
 import { saveAnalysis } from '../../data/games'
 import type { GameRecord } from '../../data/db'
 import { toDateStr } from '../../engine/dates'
@@ -29,11 +30,16 @@ export async function runAnalysis(
   }
   const total = fens.length
   const evals: PositionEval[] = []
-  for (let i = 0; i < total; i++) {
-    const fen = fens[i]!
-    const terminal = i === total - 1 ? terminalEval(new Chess(fen)) : null
-    evals.push(terminal ?? (await engine.evaluate(fen, ANALYSIS_DEPTH, signal)))
-    onProgress(i + 1, total)
+  const release = await keepAwake()
+  try {
+    for (let i = 0; i < total; i++) {
+      const fen = fens[i]!
+      const terminal = i === total - 1 ? terminalEval(new Chess(fen)) : null
+      evals.push(terminal ?? (await engine.evaluate(fen, ANALYSIS_DEPTH, signal)))
+      onProgress(i + 1, total)
+    }
+  } finally {
+    release()
   }
   return saveAnalysis(game.id, evals, ANALYSIS_DEPTH, toDateStr(new Date()))
 }

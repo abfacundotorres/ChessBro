@@ -36,7 +36,7 @@ const check = (ok, what) => {
 }
 
 const ROUTES = [
-  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/aperturas', '/aperturas/ruy', '/rutina', '/taller', '/aventura', '/aventura/duelo/dama', '/aventura/vista/cuidar', '/aventura/vista/jugar', '/aventura/vista/mate', '/progreso', '/aventura/vista/jaque', '/aventura/vista/recaptura', '/aventura/duelo/final', '/ganadas', '/ganadas/jugar/mate-g7-f6', '/ajustes',
+  '/', '/aprender', '/lecciones', '/lecciones/peones', '/lecciones/piezas-mov', '/lecciones/trampas', '/lecciones/lucena', '/lecciones/calculo', '/tactica', '/partidas', '/partidas/repaso', '/aperturas', '/aperturas/ruy', '/rutina', '/taller', '/aventura', '/aventura/duelo/dama', '/aventura/vista/cuidar', '/aventura/vista/jugar', '/aventura/vista/mate', '/progreso', '/aventura/vista/jaque', '/aventura/vista/recaptura', '/aventura/duelo/final', '/ganadas', '/ganadas/jugar/mate-g7-f6', '/ajustes',
   '/repertorio', '/repertorio/w-italiana-c3', '/repertorio/repaso', '/plan', '/finales/lucena', '/finales/philidor', '/tablero',
 ]
 
@@ -546,6 +546,39 @@ await page.waitForSelector('text=/Tus últimas 2\\d partidas nuevas/', { timeout
 const firstTheme = await page.locator('ol > li:has-text("por partida")').first().innerText()
 check(themeRows === 7 && /Tenías un jaque que ganaba/.test(firstTheme) && /Empeoró/.test(firstTheme), 'progreso: «Qué te cuesta más» compara las partidas nuevas con el punto de partida')
 await cloneGames(-20)
+
+// «Tu última partida» sin conexión: avisa que no pudo traer, analiza la guardada con el motor y se rejuega el error (6.♗a6).
+await page.evaluate(() => new Promise((res, rej) => {
+  const moves = 'e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d3 f8c5 c2c3 d7d6 c4a6 b7a6 e1g1 e8g8'.split(' ')
+  const now = Date.now()
+  const r = indexedDB.open('chessbro')
+  r.onsuccess = () => {
+    const d = r.result
+    const t = d.transaction(['games', 'settings'], 'readwrite')
+    t.objectStore('settings').put({ key: 'lichessUser', value: 'e2e-usuario' })
+    t.objectStore('games').put({ id: 'e2e-ultima', source: 'lichess', createdAt: now + 60000, speed: 'rapid', rated: true, status: 'resign', white: { name: 'yo', rating: 600 }, black: { name: 'Rival', rating: 650 }, winner: 'black', me: 'w', startFen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', moves, opening: null, importedAt: now })
+    t.oncomplete = () => { d.close(); res(undefined) }
+    t.onerror = () => rej(t.error)
+  }
+  r.onerror = () => rej(r.error)
+}))
+await go('/')
+await page.reload()
+await page.click('a:has-text("Rejugá lo que más te costó")')
+await page.waitForSelector('text=Tu jugada 6', { timeout: 90000 })
+check(await page.locator('text=/Sin conexión con Lichess/').isVisible(), 'última partida: sin conexión avisa y sigue con la guardada')
+await sq('c4').click()
+await sq('a6').click()
+await page.waitForSelector('text=Esa es la que jugaste en la partida', { timeout: 10000 })
+await sq('e1').click()
+await sq('g1').click()
+await page.waitForSelector('text=En la partida jugaste:', { timeout: 15000 })
+await page.click('button:has-text("Terminar")')
+const kept = await page.locator('[aria-label="Con qué quedarte"]').innerText()
+check(/0 de 1 a la primera/.test(kept) && /Tu jugada regala material/.test(kept), 'última partida: se rejuega el error y dice con qué quedarse')
+await go('/')
+await page.waitForSelector('text=Hoy ya repasaste una', { timeout: 10000 })
+check(true, 'hoy: la última partida queda marcada como repasada')
 
 // 5) Lección con mini-juego.
 await go('/lecciones/peones')
