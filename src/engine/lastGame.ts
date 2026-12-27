@@ -3,7 +3,7 @@ import { toCp, winPercent, type GameAnalysis, type MoveError, type PositionEval 
 import { bestMoveText } from './commentary'
 import { sanToFigurine } from './game'
 import { keyMoments } from './keyMoments'
-import { explainMiss } from './routine'
+import { sansOf, seenReason } from './seen'
 import { themesOf, type ThemeId } from './themes'
 
 /** «Tu última partida» (H77): los momentos que más costaron, para rejugarlos, y con qué quedarse. */
@@ -20,26 +20,9 @@ export interface ReplayMoment {
 
 const WINNING = 70
 
-function sansOf(fen: string, pv: readonly string[]): string[] {
-  const c = new Chess(fen)
-  const out: string[] = []
-  for (const u of pv) {
-    try {
-      out.push(c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san)
-    } catch {
-      break
-    }
-  }
-  return out
-}
-
 function whyOf(e: MoveError, ev: PositionEval, reply: string | null): string {
-  if (themesOf({ error: e, bestPv: ev.pv, reply }).some((t) => t !== 'apertura')) {
-    const line = sansOf(e.fenBefore, ev.pv.slice(0, 5))
-    const mate = line.findIndex((s) => s.endsWith('#'))
-    const miss = explainMiss(e.fenBefore, e.san, e.bestSan, line.slice(0, mate === -1 ? 3 : mate + 1))
-    if (miss.q !== 0) return miss.text.includes(sanToFigurine(e.bestSan)) ? miss.text : `${miss.text} La mejor era ${sanToFigurine(e.bestSan)}.`
-  }
+  const seen = seenReason(e, { bestPv: ev.pv, reply })
+  if (seen) return seen.includes(sanToFigurine(e.bestSan)) ? seen : `${seen} La mejor era ${sanToFigurine(e.bestSan)}.`
   const san = sanToFigurine(e.san)
   const good = sansOf(e.fenBefore, ev.pv.slice(0, 5)).map(sanToFigurine).join(' ')
   if (e.kind === 'allowedMate') return `Después de ${san} el rival tiene mate forzado. ${bestMoveText(e)}`

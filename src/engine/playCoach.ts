@@ -43,7 +43,7 @@ export function feedbackFor({ fenBefore, played, before, after, prevUci = null, 
   const err = summary.errors[0]
   if (err) {
     const e: MoveError = { ...err, prevUci, fenBeforePrev }
-    return { tone: e.severity, headline: HEADLINE[e.severity], text: explainError(e), bestUci: e.bestUci, bestSan: e.bestSan, error: e }
+    return { tone: e.severity, headline: HEADLINE[e.severity], text: explainError(e, { lines: { bestPv: before.pv, reply: after.best } }), bestUci: e.bestUci, bestSan: e.bestSan, error: e }
   }
   const loss = Math.max(0, winPercent(toCp(before.score)) - winPercent(-toCp(after.score)))
   if (before.best === played) return { tone: 'best', headline: '¡La mejor jugada!', text: 'Es la que más recomienda el motor.', bestUci: null, bestSan: null, error: null }

@@ -39,7 +39,8 @@ export function pgnMoves(pgn: string): string[] {
 /** Nombre de la apertura desde la URL de ECO ("Italian-Game-Two-Knights-4.Ng5" → "Italian Game Two Knights"). */
 export function openingFromEco(url: string | undefined): string | null {
   if (!url) return null
-  const slug = url.split('/openings/')[1]
+  // «…Defense...4.e4-d6»: a veces las jugadas vienen pegadas al nombre con puntos.
+  const slug = url.split('/openings/')[1]?.split('...')[0]
   if (!slug) return null
   const words = decodeURIComponent(slug).split('-')
   const cut = words.findIndex((w) => /^\d+\./.test(w))

@@ -1100,3 +1100,9 @@
 - Al final, una sola situación con su juego: la que más costó en esos momentos.
 - Comentarios de errores: frases que empezaban en minúscula, la «flecha azul» nombrada en pantallas que no la tienen (Taller y Cerrar partidas ganadas) y «pone a salvo», que podía nombrar otra pieza.
 - Mientras analiza se pide que la pantalla no se apague (Wake Lock); si el navegador no lo permite, se analiza igual.
+
+## H78 — Archivo PGN y comentarios concretos
+- Prueba real (27/12/2026) con cuentas públicas: el código de la app baja partidas de Chess.com. Lichess contesta 404 a la descarga de cualquier usuario desde el entorno de desarrollo, aunque `/api/user/…` funciona; no se sabe si pasa en el teléfono.
+- Ante un 404 de Lichess la app consulta si el usuario existe y lo dice bien. La salida es cargar un PGN: no depende de la descarga ni de tener conexión.
+- Del archivo se toman las 100 más nuevas (blitz o más lentas): analizar un historial entero en el teléfono llevaría horas. Los ids son los de la descarga, así no se duplican. Hace falta tener cargado el usuario, para saber de qué lado jugaste.
+- Comentarios de errores: si el motivo se ve en el tablero, se dice ese y nada más. Si no se ve, no se inventa: consejo general que valga siempre y la línea buena del motor. Se quitaron frases que afirmaban cosas de la jugada sin comprobarlas («la elegida quedó menos útil», «un peón débil», «mover la misma pieza dos veces», «la jugada que ganaba era forzada»).

@@ -128,7 +128,7 @@ export function GameDetail() {
         {evalHere && <span className="font-mono tabular-nums">{scoreText(evalHere.score, fen.split(' ')[1] === 'w')}</span>}
       </div>
 
-      {focus && ply === focus.ply && <Coach key={`${game.id}-${focus.ply}`} error={focus} />}
+      {focus && ply === focus.ply && <Coach key={`${game.id}-${focus.ply}`} error={focus} lines={evals && { bestPv: evals[focus.ply]?.pv ?? [], reply: evals[focus.ply + 1]?.best ?? null }} />}
 
       {progress ? (
         <div className="flex flex-col gap-2 rounded-xl bg-surface p-4">

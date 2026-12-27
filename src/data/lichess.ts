@@ -34,7 +34,7 @@ export interface GamePlayer {
 export interface ImportedGame {
   id: string
   /** De dónde vino (las partidas viejas no lo traen: son de Lichess). */
-  source?: 'lichess' | 'chesscom' | 'app'
+  source?: 'lichess' | 'chesscom' | 'app' | 'pgn'
   createdAt: number
   speed: string
   rated: boolean
@@ -117,7 +117,11 @@ export async function fetchLichessGames(username: string, max = 20, signal?: Abo
     headers: { Accept: 'application/x-ndjson' },
     signal,
   })
-  if (res.status === 404) throw new Error('No encontré ese usuario en Lichess.')
+  if (res.status === 404) {
+    // Desde algunas conexiones Lichess contesta 404 a la descarga aunque el usuario exista: no hay que decirle que no existe.
+    const user = await fetch(`https://lichess.org/api/user/${encodeURIComponent(username)}`, { signal })
+    throw new Error(user.ok ? 'El usuario existe, pero Lichess no deja bajar sus partidas desde esta conexión. En Partidas podés cargar un archivo PGN.' : 'No encontré ese usuario en Lichess.')
+  }
   if (res.status === 429) throw new Error('Lichess pidió esperar un minuto. Probá de nuevo en un rato.')
   if (!res.ok) throw new Error(`Lichess respondió ${res.status}.`)
   return parseNdjson(await res.text(), username)

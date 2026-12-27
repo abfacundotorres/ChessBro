@@ -26,7 +26,7 @@ describe('entrenador: comentarios', () => {
     for (const t of TOPICS) expect(coachAnswer(HANG, t.key).length).toBeGreaterThan(30)
     const variants = new Set([0, 1, 2, 3, 4, 5, 6, 7].map((s) => coachAnswer(HANG, 'what', s)))
     expect(variants.size).toBeGreaterThanOrEqual(4)
-    const whyVariants = new Set([0, 1, 2, 3, 4, 5].map((s) => coachAnswer(HANG, 'why', s)))
+    const whyVariants = new Set([0, 1, 2, 3, 4, 5].map((s) => coachAnswer({ ...HANG, san: 'Kd2', kind: 'positional' }, 'why', s)))
     expect(whyVariants.size).toBeGreaterThanOrEqual(2)
   })
   it('es determinístico', () => {
@@ -39,5 +39,24 @@ describe('entrenador: comentarios', () => {
   })
   it.each(['allowedMate', 'missedMate', 'hanging', 'missedTactic', 'opening', 'endgame', 'positional'] as const)('%s: todas las preguntas', (kind) => {
     for (const t of TOPICS) for (let s = 0; s < 4; s++) expect(coachAnswer({ ...HANG, kind }, t.key, s)).toBeTruthy()
+  })
+})
+
+describe('motivos que se ven en el tablero', () => {
+  it('dice qué te comen, sin consejos de relleno', () => {
+    expect(coachAnswer(HANG, 'why')).toMatch(/peón de c6 ataca tu dama de d5/)
+    expect(explainError(HANG)).toMatch(/45 puntos.*peón de c6 ataca tu dama de d5/)
+  })
+  it('no aconseja enrocar cuando el error fue enrocar', () => {
+    const e: MoveError = { ply: 12, san: 'O-O', bestUci: 'c2c3', bestSan: 'c3', severity: 'blunder', kind: 'opening', winLoss: 23, fenBefore: 'rnbqkbnr/p5pp/3p1p2/1ppPp3/4P3/1B3N2/PPP2PPP/RNBQK2R w KQkq - 0 7', prevUci: null, fenBeforePrev: null }
+    for (let s = 0; s < 8; s++) expect(coachAnswer(e, 'why', s)).not.toMatch(/enrocar/)
+  })
+  it('si no se ve, no inventa un motivo y muestra la línea buena', () => {
+    const e: MoveError = { ply: 47, san: 'Qd5', bestUci: 'f5f4', bestSan: 'f4', severity: 'blunder', kind: 'positional', winLoss: 32, fenBefore: '3q1r1k/2p1n2p/6p1/5p2/4p2P/1Q2B3/2P2P1P/1R4K1 b - - 0 24', prevUci: null, fenBeforePrev: null }
+    for (let s = 0; s < 8; s++) {
+      const t = coachAnswer(e, 'why', s, { bestPv: ['f5f4', 'b3c3'], reply: 'b3c3' })
+      expect(t).toMatch(/La línea buena seguía así: f4 ♕c3\+\.$/)
+      expect(t).not.toMatch(/pieza activa|peón débil|misma pieza/)
+    }
   })
 })

@@ -42,7 +42,7 @@ function mineItem(l: LostLead): TrainerItem {
     alt: [],
     bestCp: l.before,
     usual: [e.san],
-    why: explainError(e, 0, false),
+    why: explainError(e, { onBoard: false }),
     link: { to: `/partidas/${encodeURIComponent(l.gameId)}?ply=${e.ply}`, label: 'Ver la partida' },
     play: `/ganadas/partida/${encodeURIComponent(l.gameId)}/${e.ply}`,
   }

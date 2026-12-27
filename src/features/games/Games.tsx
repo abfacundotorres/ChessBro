@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type GameRecord } from '../../data/db'
-import { CHESSCOM_USER, LICHESS_USER, getSetting, setSetting, summarize } from '../../data/games'
+import { CHESSCOM_USER, LICHESS_USER, getSetting, saveImported, setSetting, summarize } from '../../data/games'
 import { USERNAME_RE } from '../../data/lichess'
 import { CHESSCOM_USERNAME_RE } from '../../data/chesscom'
 import { importGames } from '../../data/importGames'
@@ -17,7 +17,7 @@ export function resultText(g: GameRecord): { text: string; tone: 'win' | 'loss' 
 }
 
 const SPEED: Record<string, string> = { blitz: 'Blitz', rapid: 'Rápida', classical: 'Clásica', correspondence: 'Por correspondencia', daily: 'Diaria', practice: 'Práctica' }
-const SOURCE: Record<string, string> = { lichess: 'Lichess', chesscom: 'Chess.com', app: 'Contra ChessBro' }
+const SOURCE: Record<string, string> = { lichess: 'Lichess', chesscom: 'Chess.com', app: 'Contra ChessBro', pgn: 'Archivo' }
 /** Cuántas partidas se analizan por tanda (cada una tarda un par de minutos en un celular). */
 const BATCH = 5
 
@@ -39,6 +39,28 @@ export function Games() {
     const base = found === 0 ? 'No encontré partidas blitz, rápidas o clásicas.' : fresh === 0 ? 'No hay partidas nuevas.' : fresh === 1 ? '1 partida nueva.' : `${fresh} partidas nuevas.`
     setMsg(notes.length === 0 ? base : [found > 0 ? base : '', ...notes].filter(Boolean).join(' '))
     setBusy(false)
+  }
+
+  async function onFile(file: File | undefined, users: { lichess: string | null; chesscom: string | null }) {
+    if (!file) return
+    setBusy(true)
+    setMsg(null)
+    try {
+      const { parsePgnFile } = await import('../../data/pgn')
+      const r = parsePgnFile(await file.text(), [users.lichess, users.chesscom])
+      const fresh = await saveImported(r.games)
+      if (r.total === 0) setMsg('Ese archivo no parece un PGN de partidas.')
+      else if (r.usable === 0) setMsg(`El archivo trae ${r.total} partidas, pero ninguna blitz, rápida o clásica con tu usuario.`)
+      else {
+        const news = fresh === 0 ? 'No hay partidas nuevas en el archivo.' : fresh === 1 ? '1 partida nueva.' : `${fresh} partidas nuevas.`
+        setMsg(r.usable > r.games.length ? `${news} Tomé las ${r.games.length} más recientes de ${r.usable}.` : news)
+      }
+    } catch (e) {
+      console.error(e)
+      setMsg('No se pudo leer el archivo.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function onAnalyzePending() {
@@ -186,6 +208,32 @@ export function Games() {
           </Link>
         </section>
       )}
+
+      <details className="rounded-xl bg-surface p-4 text-sm">
+        <summary className="cursor-pointer font-semibold">Traer desde un archivo</summary>
+        <div className="mt-2 flex flex-col gap-2">
+          <p className="text-muted">Si la descarga falla, cargá un PGN de Lichess o Chess.com. Las que ya tenés no se repiten.</p>
+          {lichess && (
+            <a href={`https://lichess.org/@/${encodeURIComponent(lichess)}/download`} target="_blank" rel="noreferrer" className="btn flex items-center justify-center">
+              Descargar mi PGN en Lichess
+            </a>
+          )}
+          <label className={`btn flex cursor-pointer items-center justify-center focus-within:outline-2 ${busy ? 'opacity-50' : ''}`}>
+            Elegir archivo PGN
+            <input
+              type="file"
+              accept=".pgn,.txt,application/x-chess-pgn,text/plain"
+              className="sr-only"
+              disabled={busy}
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                e.target.value = ''
+                void onFile(file, { lichess, chesscom })
+              }}
+            />
+          </label>
+        </div>
+      </details>
 
       {games.length === 0 ? (
         <p className="text-muted">Todavía no hay partidas importadas.</p>
